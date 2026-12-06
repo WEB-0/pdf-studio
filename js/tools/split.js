@@ -1,0 +1,112 @@
+// PDF 나누기 — 한 쪽씩 · N쪽마다 · 범위 · 홀짝 · 책갈피 기준 · 반으로
+import { baseName, padNum, safeName, UserError, tick } from '../core/files.js';
+import { loadPdf, newPdf, savePdf, parsePages, openDoc, readOutline } from '../core/pdf.js';
+import { h } from '../core/dom.js';
+
+// 쪽 수와 최상위 책갈피는 파일마다 한 번만 읽습니다.
+const infoCache = new WeakMap();
+function info(file) {
+  if (!infoCache.has(file)) {
+    infoCache.set(file, (async () => {
+      const doc = await openDoc(file);
+      try { return { total: doc.numPages, outline: await readOutline(doc) }; }
+      finally { doc.destroy(); }
+    })());
+  }
+  return infoCache.get(file);
+}
+
+const span = (a, b) => (a === b ? `${a + 1}` : `${a + 1}-${b + 1}`);
+const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+
+/** 옵션에 따라 [{ label, pages:[0부터] }] 를 만듭니다. label 은 파일 이름 뒤에 붙습니다. */
+async function plan(file, opts) {
+  const { total, outline } = await info(file);
+  const mode = opts.mode;
+  if (total < 2 && mode !== 'ranges') throw new UserError('한 쪽짜리 문서라서 나눌 수 없습니다.');
+  const groups = [];
+  if (mode === 'each') {
+    for (let i = 0; i < total; i++) groups.push({ label: padNum(i + 1, total), pages: [i] });
+  } else if (mode === 'every') {
+    const n = Math.max(1, Math.floor(opts.n) || 1);
+    for (let a = 0; a < total; a += n) { const b = Math.min(total, a + n) - 1; groups.push({ label: span(a, b), pages: range(a, b) }); }
+  } else if (mode === 'ranges') {
+    const parts = String(opts.ranges || '').split(/[,\n]+/).map(s => s.replace(/\s*([-~–])\s*/g, '$1').trim()).filter(Boolean);
+    if (!parts.length) throw new UserError('나눌 범위를 적어 주세요. 예: 1-3, 4-8, 9-');
+    for (const part of parts) {
+      const pages = parsePages(part, total);
+      const asc = pages.every((p, i) => i === 0 || p === pages[i - 1] + 1);
+      groups.push({ label: asc ? span(pages[0], pages[pages.length - 1]) : part.replace(/\s+/g, '+'), pages });
+    }
+  } else if (mode === 'oddeven') {
+    groups.push({ label: '홀수', pages: range(0, total - 1).filter(i => i % 2 === 0) });
+    groups.push({ label: '짝수', pages: range(0, total - 1).filter(i => i % 2 === 1) });
+  } else if (mode === 'outline') {
+    if (!outline.length) throw new UserError('이 PDF에는 책갈피가 없습니다. 다른 방법을 고르거나 ‘책갈피 넣기’로 먼저 만들어 주세요.');
+    // 같은 쪽에서 시작하는 책갈피는 하나로 봅니다.
+    const starts = [];
+    for (const it of [...outline].sort((a, b) => a.page - b.page)) {
+      if (!starts.length || starts[starts.length - 1].page !== it.page) starts.push(it);
+    }
+    if (starts[0].page > 0) starts.unshift({ title: '앞부분', page: 0 });
+    starts.forEach((it, k) => {
+      const end = (k + 1 < starts.length ? starts[k + 1].page : total) - 1;
+      const title = safeName(it.title || '제목 없음').replace(/\s+/g, ' ').slice(0, 50);
+      groups.push({ label: `${padNum(k + 1, starts.length)}_${title}`, pages: range(it.page, end) });
+    });
+  } else {   // half
+    const at = Math.min(total - 1, opts.at > 0 ? Math.floor(opts.at) : Math.ceil(total / 2));
+    groups.push({ label: `앞_${span(0, at - 1)}`, pages: range(0, at - 1) });
+    groups.push({ label: `뒤_${span(at, total - 1)}`, pages: range(at, total - 1) });
+  }
+  return groups.filter(g => g.pages.length);
+}
+
+const def = {
+  action: 'PDF 나누기',
+  help: [
+    'PDF를 넣고 나누는 방법을 고릅니다.',
+    '‘범위 지정’은 쉼표마다 파일 하나가 됩니다. 예: 1-3, 4-8, 9-',
+    '아래 ‘이렇게 나뉩니다’를 확인하고 ‘PDF 나누기’를 누릅니다. 여러 파일은 ZIP으로 한꺼번에 받을 수 있어요.',
+  ],
+  options: [
+    {
+      id: 'mode', type: 'select', label: '나누는 방법', default: 'each',
+      choices: [['each', '한 쪽씩 모두 나누기'], ['every', '몇 쪽씩 묶어서 나누기'], ['ranges', '범위 지정'], ['oddeven', '홀수 쪽 · 짝수 쪽으로'], ['outline', '책갈피(목차) 기준으로'], ['half', '앞 · 뒤 두 파일로']],
+    },
+    { id: 'n', type: 'number', label: '한 파일에 담을 쪽 수', default: 2, min: 1, max: 9999, unit: '쪽', showIf: o => o.mode === 'every' },
+    { id: 'ranges', type: 'text', label: '범위', default: '', placeholder: '1-3, 4-8, 9-', showIf: o => o.mode === 'ranges', hint: '쉼표마다 파일 하나: 1-3, 4-8, 9-  (떨어진 쪽을 한 파일에 담으려면 띄어쓰기: 1-3 7)' },
+    { id: 'at', type: 'number', label: '앞 파일에 담을 쪽 수', default: 0, min: 0, max: 99999, unit: '쪽', showIf: o => o.mode === 'half', hint: '0이면 정확히 절반으로 나눕니다.' },
+    { type: 'note', label: '양면 스캔본은 ‘홀수 쪽 · 짝수 쪽으로’ 나누면 앞면과 뒷면을 따로 받을 수 있습니다.', showIf: o => o.mode === 'oddeven' },
+    { type: 'note', label: '가장 위 단계 책갈피가 시작하는 쪽마다 파일을 나눕니다. 파일 이름은 책갈피 제목이 됩니다.', showIf: o => o.mode === 'outline' },
+  ],
+  // 미리 보기: 어떤 파일들이 나오는지 목록으로
+  async preview({ files, opts }) {
+    const groups = await plan(files[0], opts);
+    const base = baseName(files[0].name);
+    const MAX = 60;
+    return h('div', { class: 'og-plan' },
+      h('div', { class: 'og-plan-h' }, `이렇게 나뉩니다 — 파일 ${groups.length}개`),
+      h('div', { class: 'og-plan-list' },
+        groups.slice(0, MAX).map(g => h('div', { class: 'og-plan-item' },
+          h('span', { class: 'og-plan-name', title: `${base}_${g.label}.pdf` }, `${base}_${g.label}.pdf`),
+          h('span', { class: 'og-plan-n' }, `${g.pages.length}쪽`))),
+        groups.length > MAX ? h('div', { class: 'og-plan-item muted' }, `… 외 ${groups.length - MAX}개`) : null));
+  },
+  async run({ files, opts, progress }) {
+    const file = files[0];
+    const groups = await plan(file, opts);
+    const src = await loadPdf(file);
+    const base = baseName(file.name);
+    const outputs = [];
+    for (let k = 0; k < groups.length; k++) {
+      progress(k / groups.length, `${k + 1} / ${groups.length} 파일 만드는 중`);
+      const out = await newPdf();
+      (await out.copyPages(src, groups[k].pages)).forEach(p => out.addPage(p));
+      outputs.push({ name: `${base}_${groups[k].label}.pdf`, bytes: await savePdf(out), note: `${groups[k].pages.length}쪽` });
+      await tick();
+    }
+    return outputs;
+  },
+};
+export default def;

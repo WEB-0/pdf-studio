@@ -1,0 +1,29 @@
+/* 변환 도구(cv-): 글자 미리 보기 · 표 미리 보기 · 한글 문서 쪽 목록 · 문서 틀 */
+.cv-textprev,.cv-gridprev,.cv-docprev{width:100%;align-self:stretch;justify-self:stretch;text-align:left}
+.cv-textprev-cap{font-size:12px;font-weight:600;color:var(--muted);margin-bottom:8px}
+.cv-textprev pre{margin:0;background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 16px;font:13px/1.65 inherit;white-space:pre-wrap;word-break:break-word;max-height:520px;overflow:auto;color:var(--ink)}
+
+.cv-docprev{background:#fff;border:1px solid var(--line);border-radius:10px;padding:26px 30px;max-height:560px;overflow:auto;box-shadow:0 2px 14px #23416b14}
+.cv-docprev p{margin:0 0 .55em;line-height:1.6;color:#111;white-space:pre-wrap;word-break:break-word}
+
+.cv-grid-scroll{overflow:auto;max-height:520px;background:#fff;border:1px solid var(--line);border-radius:10px}
+.cv-grid{border-collapse:collapse;font-size:12.5px;min-width:100%}
+.cv-grid td{border:1px solid var(--line);padding:5px 9px;white-space:nowrap;color:var(--ink);max-width:320px;overflow:hidden;text-overflow:ellipsis}
+.cv-grid td.num{text-align:right;font-variant-numeric:tabular-nums}
+.cv-grid tr:nth-child(even) td{background:#fafbfd}
+
+.cv-filebar{display:flex;align-items:center;gap:8px;margin-bottom:12px;min-width:0;color:var(--ink)}
+.cv-filebar .ui-icon{width:20px;height:20px;flex:none;color:var(--blue)}
+.cv-filebar-name{font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.cv-filebar .grow{flex:1}
+
+.cv-pages{background:var(--surface);border-radius:12px;padding:18px;max-height:76vh;overflow:auto;display:flex;flex-direction:column;align-items:center;gap:18px}
+.cv-page{width:100%;max-width:760px;position:relative}
+.cv-page-in{background:#fff;box-shadow:0 2px 14px #23416b1f;width:100%}
+.cv-page-in img{display:block;width:100%;height:100%;user-select:none}
+.cv-page-no{display:block;text-align:center;font-size:11.5px;color:var(--muted);margin-top:6px;font-variant-numeric:tabular-nums}
+.cv-actions{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.work-side .cv-actions .btn-block{margin-top:0}
+
+.cv-doc-holder{background:#e9edf3;border-radius:12px;overflow:hidden}
+.cv-doc-frame{display:block;width:100%;height:76vh;border:0;background:#e9edf3}

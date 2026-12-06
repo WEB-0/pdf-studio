@@ -1,0 +1,21 @@
+/* 배치 도구(모아 찍기·소책자·포스터·반으로 자르기·문서 정보) — ly- */
+.ly-pv{display:flex;gap:14px;justify-content:center;align-items:flex-start;width:100%}
+.ly-pv.col{flex-direction:column;align-items:center}
+.ly-pv-item{margin:0;display:flex;flex-direction:column;align-items:center;gap:7px;min-width:0;flex:1 1 0;max-width:100%}
+.ly-pv.col .ly-pv-item{flex:none}
+.ly-pv-item canvas{max-height:520px}
+.ly-pv-item figcaption{font-size:12px;color:var(--muted);text-align:center;line-height:1.5}
+
+.ly-info{width:100%;border-collapse:collapse;font-size:13.5px}
+.ly-info th,.ly-info td{padding:9px 10px;border-bottom:1px solid var(--line-2);text-align:left;vertical-align:middle;line-height:1.5}
+.ly-info tr:last-child th,.ly-info tr:last-child td{border-bottom:0}
+.ly-info tbody th{width:132px;font-weight:600;color:var(--ink-2);font-size:12.5px;white-space:nowrap}
+.ly-info td{color:var(--ink);word-break:break-all}
+.ly-info td .inp{width:100%}
+.ly-info thead th{font-size:11.5px;color:var(--faint);font-weight:650;letter-spacing:.04em}
+.ly-info tr.ly-hit td{color:var(--blue-d);font-weight:600}
+.ly-info tr.ly-hit th{box-shadow:inset 3px 0 0 var(--blue)}
+.ly-ok{color:var(--green);font-weight:600}
+.ly-cmp td{width:38%}
+.ly-foot{display:flex;justify-content:flex-end;margin-top:14px}
+@media (max-width:640px){.ly-pv{flex-direction:column;align-items:center}.ly-info tbody th{width:96px;white-space:normal}}

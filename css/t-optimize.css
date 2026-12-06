@@ -1,0 +1,18 @@
+/* 용량·보안 묶음(op-) — 암호 만들기, 복구 화면 */
+.op-pw-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
+.op-pw{display:flex;flex-direction:column;gap:14px}
+.op-pw .panel-h{margin-bottom:0}
+.op-pw-out{display:block;font-family:var(--mono);font-size:22px;font-weight:600;letter-spacing:.02em;line-height:1.4;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);padding:18px 16px;text-align:center;word-break:break-all;user-select:all;color:var(--ink)}
+.op-pw-out.empty{font-family:var(--font);font-size:13.5px;font-weight:500;color:var(--muted)}
+.op-pw-bar{gap:8px}
+.op-meter{display:flex;gap:3px}
+.op-meter i{width:22px;height:6px;border-radius:3px;background:var(--line)}
+.op-meter[data-lv="1"] i:nth-child(-n+1){background:var(--red)}
+.op-meter[data-lv="2"] i:nth-child(-n+2){background:#e0a020}
+.op-meter[data-lv="3"] i:nth-child(-n+3){background:var(--green)}
+.op-meter[data-lv="4"] i{background:var(--green)}
+.op-meter-lab{font-size:12.5px;font-weight:600;color:var(--ink-2)}
+.op-pw-foot{margin-top:18px}
+.op-pw-foot .link{font-size:inherit}
+.work-side .note.op-first{margin-top:0}
+@media (max-width:820px){.op-pw-grid{grid-template-columns:1fr}.op-pw-out{font-size:18px}}

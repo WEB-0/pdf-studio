@@ -1,0 +1,83 @@
+/* 이미지 편집형 도구(자르기·모자이크·배경 투명·보정·문서 사진) — ix- */
+.ix-loading{display:flex;flex-direction:column;align-items:center;gap:12px;padding:64px 20px}
+.ix-pane{display:flex;flex-direction:column;gap:14px;padding:16px}
+.ix-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ix-bar .spacer{flex:1}
+.ix-tip{font-size:12.5px;color:var(--muted)}
+.ix-wrap{display:flex;justify-content:center;align-items:center;background:var(--surface);border-radius:var(--r-md);padding:16px;min-height:240px;position:relative}
+.ix-wrap canvas{display:block;box-shadow:0 2px 14px #23416b1f}
+.ix-wrap.bg-white{background:#fff;box-shadow:inset 0 0 0 1px var(--line)}
+.ix-wrap.bg-paper{background:#f7f1e1}
+.ix-wrap.bg-dark{background:#263247}
+.ix-wrap.bg-checker canvas,.ix-wrap.bg-white canvas,.ix-wrap.bg-paper canvas,.ix-wrap.bg-dark canvas{box-shadow:0 0 0 1px #8fa3bf55}
+.ix-wrap.pick canvas{cursor:crosshair}
+.ix-stage{max-width:none}
+.ix-stage>canvas{max-width:none}
+.ix-side-h{font-size:12.5px;font-weight:600;color:var(--ink-2);margin-bottom:6px}
+.ix-side .form{margin-top:15px}
+.ix-side .ix-again{margin-top:8px}
+.ix-side .btn-block+.btn-block{margin-top:8px}
+
+/* 비율 고르기 */
+.ix-chips{display:flex;flex-wrap:wrap;gap:6px}
+.ix-chips .chip{padding:5px 11px}
+.ix-chips .chip.on{background:var(--blue);border-color:var(--blue);color:#fff}
+
+/* 자를 영역 숫자 */
+.ix-nums{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ix-nums label{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);min-width:0}
+.ix-nums label span{width:28px;flex-shrink:0}
+.ix-nums .inp{padding:7px 8px;font-variant-numeric:tabular-nums}
+.ix-rot{display:flex;gap:8px;margin-top:10px}
+.ix-rot .btn{flex:1}
+
+/* 여러 장: 작은 그림 줄 */
+.ix-strip{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 6px;align-items:stretch}
+.ix-th{position:relative;flex-shrink:0}
+.ix-th-b{display:grid;place-items:center;height:64px;min-width:48px;padding:3px;border:1.5px solid var(--line);border-radius:8px;background:#fff;transition:border-color .16s,box-shadow .16s}
+.ix-th-b canvas{height:54px;width:auto;display:block;border-radius:4px}
+.ix-th-b:hover{border-color:var(--blue-200)}
+.ix-th.on .ix-th-b{border-color:var(--blue);box-shadow:0 0 0 2px #2268e830}
+.ix-th-x{position:absolute;right:-5px;top:-5px;width:18px;height:18px;border-radius:50%;border:0;background:#273b5b;color:#fff;font-size:12px;line-height:18px;padding:0;text-align:center;opacity:0;transition:opacity .16s}
+.ix-th:hover .ix-th-x,.ix-th-x:focus-visible{opacity:1}
+.ix-th-badge{position:absolute;left:4px;bottom:4px;background:var(--blue);color:#fff;font-size:10.5px;font-weight:650;border-radius:999px;padding:1px 6px;line-height:1.5;pointer-events:none}
+.ix-th-add{flex-shrink:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:64px;min-width:64px;border:1.5px dashed var(--blue-200);border-radius:8px;background:var(--blue-50);color:var(--blue-d);font-size:11.5px;font-weight:550}
+.ix-th-add .ui-icon{width:16px;height:16px}
+.ix-th-add:hover{background:var(--blue-100)}
+
+/* 모자이크: 상자 안이 그대로 보이게 */
+.box-layer.ix-clear .box{background:transparent;border-color:#fff;box-shadow:0 0 0 1.5px var(--blue)}
+.box-layer.ix-clear .box.on{box-shadow:0 0 0 2px var(--blue)}
+
+/* 배경색 지우기: 지금 고른 배경색 */
+.ix-bgrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ix-bgsw{width:26px;height:26px;border-radius:7px;border:2px solid #fff;box-shadow:0 0 0 1px var(--line);flex-shrink:0}
+.ix-bgrow .muted{font-size:12px}
+
+/* 문서 사진: 네 귀퉁이 */
+.ix-quad{position:relative;display:inline-block;line-height:0;touch-action:none;user-select:none}
+.ix-quad>canvas{display:block}
+.ix-quad svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.ix-quad .q-dim{fill:#10203a73}
+.ix-quad .q-line{fill:none;stroke:#fff;stroke-width:3.5;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.ix-quad .q-line2{fill:none;stroke:var(--blue);stroke-width:2;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.ix-qh{position:absolute;width:44px;height:44px;margin:-22px;border-radius:50%;cursor:grab;touch-action:none;display:grid;place-items:center;background:transparent;border:0;padding:0}
+.ix-qh::after{content:"";width:20px;height:20px;border-radius:50%;background:#fff;border:3px solid var(--blue);box-shadow:0 2px 8px #11274255;transition:transform .12s}
+.ix-qh:hover::after,.ix-qh.drag::after{transform:scale(1.2)}
+.ix-qh.drag{cursor:grabbing}
+.ix-qh.drag::after{background:var(--blue-100)}
+.ix-loupe{position:absolute;top:10px;left:10px;width:120px;height:120px;border-radius:50%;border:3px solid #fff;box-shadow:0 6px 22px #11274266;pointer-events:none;background:#fff;z-index:3}
+.ix-loupe.right{left:auto;right:10px}
+.ix-out{display:grid;place-items:center;background:var(--surface);border-radius:var(--r-md);padding:10px;min-height:160px;cursor:zoom-in;border:0;width:100%}
+.ix-out canvas{max-width:100%;max-height:300px;width:auto;height:auto;display:block;box-shadow:0 2px 12px #23416b26;background:#fff}
+.ix-out.loading canvas{opacity:.55}
+.ix-big{display:grid;place-items:center;background:var(--surface);border-radius:var(--r-md);padding:12px}
+.ix-big canvas{max-width:100%;height:auto;display:block;box-shadow:0 2px 14px #23416b26}
+
+@media(max-width:860px){
+  .ix-wrap{padding:10px;min-height:180px}
+  .ix-th-x{opacity:1}
+}
+
+/* 자르기: 상자 밖을 어둡게 하는 그림자가 그림 밖으로 번지지 않게 */
+.ix-stage .box-layer.dim{overflow:hidden}

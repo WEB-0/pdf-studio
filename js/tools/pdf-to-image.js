@@ -1,0 +1,55 @@
+// PDF를 이미지로 — 쪽마다 JPG·PNG·WEBP
+import { baseName, padNum, UserError, tick } from '../core/files.js';
+import { openDoc, renderPage, parsePages } from '../core/pdf.js';
+import { encode, newCanvas } from '../core/image.js';
+
+export default {
+  action: '이미지로 바꾸기',
+  help: [
+    'PDF를 넣습니다.',
+    '형식과 해상도를 고릅니다. 화면용은 150, 인쇄용은 300을 권합니다.',
+    '여러 쪽이면 ZIP 하나로 모두 받을 수 있습니다.',
+  ],
+  options: (ctx) => [
+    { id: 'format', type: 'seg', label: '형식', choices: [['jpg', 'JPG'], ['png', 'PNG'], ['webp', 'WEBP']], default: ctx.preset.format || 'jpg' },
+    { id: 'dpi', type: 'select', label: '해상도', default: 150, choices: [[72, '72 — 화면용, 작게'], [110, '110 — 메신저·누리집용'], [150, '150 — 보통 (권장)'], [200, '200 — 선명하게'], [300, '300 — 인쇄용']] },
+    { id: 'quality', type: 'range', label: '화질', min: 40, max: 100, step: 5, default: 90, unit: '%', showIf: o => o.format !== 'png' },
+    { id: 'pages', type: 'pages', label: '바꿀 쪽' },
+    { id: 'join', type: 'check', label: '세로로 이어 붙여 한 장으로', hint: '여러 쪽을 긴 이미지 하나로 만듭니다.', default: false },
+  ],
+  async run({ files, opts, progress }) {
+    const file = files[0], base = baseName(file.name);
+    const doc = await openDoc(file);
+    try {
+      const idx = parsePages(opts.pages, doc.numPages);
+      const q = opts.quality / 100;
+      if (opts.join) {
+        const canvases = [];
+        for (let k = 0; k < idx.length; k++) {
+          progress(k / idx.length, `${k + 1} / ${idx.length}쪽 그리는 중`);
+          canvases.push(await renderPage(doc, idx[k] + 1, { dpi: opts.dpi }));
+          await tick();
+        }
+        const w = Math.max(...canvases.map(c => c.width));
+        const hgt = canvases.reduce((s, c) => s + c.height, 0);
+        if (hgt > 32000 || w * hgt > 1.6e8) throw new UserError('이어 붙인 이미지가 너무 큽니다. 해상도를 낮추거나 쪽 수를 줄여 주세요.');
+        const big = newCanvas(w, hgt), ctx = big.getContext('2d');
+        ctx.fillStyle = '#fff';
+        ctx.fillRect(0, 0, w, hgt);
+        let y = 0;
+        for (const c of canvases) { ctx.drawImage(c, (w - c.width) / 2, y); y += c.height; c.width = c.height = 0; }
+        progress(1, '저장 중');
+        return { name: `${base}_이어붙임.${opts.format}`, blob: await encode(big, opts.format, q) };
+      }
+      const out = [];
+      for (let k = 0; k < idx.length; k++) {
+        progress(k / idx.length, `${k + 1} / ${idx.length}쪽 바꾸는 중`);
+        const c = await renderPage(doc, idx[k] + 1, { dpi: opts.dpi });
+        out.push({ name: `${base}_${padNum(idx[k] + 1, doc.numPages)}.${opts.format}`, blob: await encode(c, opts.format, q), note: `${c.width}×${c.height}` });
+        c.width = c.height = 0;
+        await tick();
+      }
+      return out;
+    } finally { doc.destroy(); }
+  },
+};

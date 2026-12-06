@@ -1,0 +1,61 @@
+// PDF 글자 추출 — 본문 글자만 뽑아 TXT로
+import { baseName, UserError, tick } from '../core/files.js';
+import { openDoc, pageText, parsePages } from '../core/pdf.js';
+import { h } from '../core/dom.js';
+
+/** 한 쪽의 글자. 줄마다 빈 줄이 끼어 나오는 문서는 빈 줄을 걷어 냅니다. */
+async function readPage(doc, n) {
+  const t = await pageText(doc, n);
+  const lines = t.split('\n').filter(l => l.trim()).length;
+  const gaps = (t.match(/\n\n/g) || []).length;
+  return lines > 2 && gaps >= (lines - 1) * 0.8 ? t.replace(/\n{2,}/g, '\n') : t;
+}
+
+export default {
+  action: '글자 추출하기',
+  help: [
+    'PDF를 넣습니다.',
+    '일부 쪽만 필요하면 ‘추출할 쪽’에 “1-3, 5” 처럼 적습니다.',
+    '결과 화면에서 바로 복사하거나 TXT 파일로 내려받습니다.',
+  ],
+  options: [
+    { id: 'pages', type: 'pages', label: '추출할 쪽', hint: '비워 두면 모든 쪽에서 추출합니다.' },
+    { id: 'marks', type: 'check', label: '쪽 구분 표시 넣기', hint: '쪽이 바뀌는 곳에 “── 3쪽 ──” 줄을 넣습니다.', default: false },
+  ],
+  note: '스캔한 문서처럼 글자가 그림으로 들어 있는 PDF에서는 추출되지 않습니다. 그럴 때는 ‘글자 인식 (OCR)’ 도구를 써 주세요. 표나 여러 단으로 된 문서는 글자 순서가 원본과 다를 수 있습니다.',
+  // 고른 범위의 첫 쪽에서 뽑힌 글자를 보여 줍니다.
+  async preview({ files, opts }) {
+    const doc = await openDoc(files[0]);
+    try {
+      let first = 0;
+      try { first = parsePages(opts.pages, doc.numPages)[0]; } catch { /* 적는 중일 수 있음 */ }
+      const text = await readPage(doc, first + 1);
+      return h('div', { class: 'cv-textprev' },
+        h('div', { class: 'cv-textprev-cap' }, `${first + 1}쪽에서 찾은 글자`),
+        text ? h('pre', null, text.length > 3000 ? text.slice(0, 3000) + '\n…' : text)
+          : h('p', { class: 'muted' }, '이 쪽에는 추출할 수 있는 글자가 없습니다.'));
+    } finally { doc.destroy(); }
+  },
+  async run({ files, opts, progress }) {
+    const file = files[0];
+    const doc = await openDoc(file);
+    try {
+      const idx = parsePages(opts.pages, doc.numPages);
+      const parts = [];
+      let found = 0, empty = 0;
+      for (let k = 0; k < idx.length; k++) {
+        if (k % 5 === 0) { progress(k / idx.length, `${k + 1} / ${idx.length}쪽 읽는 중`); await tick(); }
+        const t = await readPage(doc, idx[k] + 1);
+        if (t) found++; else empty++;
+        if (opts.marks) parts.push(`── ${idx[k] + 1}쪽 ──` + (t ? '\n' + t : ''));
+        else if (t) parts.push(t);
+      }
+      if (!found) throw new UserError('추출할 수 있는 글자가 없습니다. 스캔한 문서라면 ‘글자 인식 (OCR)’ 도구를 먼저 써 주세요.');
+      const text = parts.join('\n\n') + '\n';
+      return {
+        name: baseName(file.name) + '.txt', text,
+        note: `글자 ${text.replace(/\s/g, '').length.toLocaleString('ko-KR')}자` + (empty ? ` · 글자가 없는 쪽 ${empty}개` : ''),
+      };
+    } finally { doc.destroy(); }
+  },
+};

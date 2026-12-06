@@ -1,0 +1,1607 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>서명·도장 만들기 — 내 마음대로 PDF</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Caveat:wght@600&family=Do+Hyeon&family=Dokdo&family=Gaegu:wght@700&family=Gowun+Batang:wght@400;700&family=Jua&family=Kirang+Haerang&family=Nanum+Brush+Script&family=Nanum+Myeongjo:wght@700;800&family=Nanum+Pen+Script&family=Noto+Serif+KR:wght@700&family=Song+Myung&family=Yeon+Sung&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+
+<style>
+:root{
+  --paper:#FCFCFA;
+  --panel:#FFFFFF;
+  --wash:#F4F4F1;
+  --ink:#17181C;
+  --ink-2:#5E626B;
+  --ink-3:#8C9099;
+  --rule:#E6E6E1;
+  --rule-soft:#F0F0EC;
+  --seal:#C8102E;
+  --seal-deep:#8E0B20;
+  --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  --ui: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "맑은 고딕", system-ui, sans-serif;
+  --display: "Gowun Batang", "Nanum Myeongjo", serif;
+  --radius:12px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:var(--ui);
+  background:var(--paper);
+  color:var(--ink);
+  line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+  font-size:14px;
+}
+button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:4px}
+
+/* ─────────── Header ─────────── */
+.masthead{
+  border-bottom:1px solid var(--rule);
+  background:var(--panel);
+}
+.masthead-in{
+  max-width:1320px;margin:0 auto;padding:30px 28px 26px;
+  display:flex;align-items:flex-end;justify-content:space-between;gap:32px;
+}
+.eyebrow{
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;
+  color:var(--ink-3);text-transform:uppercase;margin-bottom:12px;
+  display:flex;align-items:center;gap:9px;
+}
+.eyebrow::before{content:"";width:16px;height:1px;background:var(--seal);display:block}
+h1{
+  font-family:var(--display);font-weight:700;font-size:38px;letter-spacing:-.01em;
+  margin:0 0 10px;line-height:1.2;
+}
+h1 .dot{color:var(--seal)}
+.lede{margin:0;color:var(--ink-2);font-size:14.5px;max-width:560px}
+.lede b{color:var(--ink);font-weight:600}
+
+.hero-seal{
+  flex-shrink:0;display:flex;flex-direction:column;align-items:center;gap:10px;
+  padding:16px 22px;border:1px solid var(--rule);border-radius:var(--radius);
+  background:
+    repeating-linear-gradient(0deg, transparent 0 22px, var(--rule-soft) 22px 23px);
+}
+.hero-seal .cap{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;color:var(--ink-3)}
+.hero-seal canvas{display:block}
+
+/* ─────────── Shell ─────────── */
+.shell{max-width:1320px;margin:0 auto;display:grid;grid-template-columns:330px minmax(0,1fr)}
+.sidebar{
+  border-right:1px solid var(--rule);
+  background:var(--panel);
+  align-self:start;position:sticky;top:0;max-height:100vh;overflow-y:auto;
+}
+.stage{padding:24px 28px 90px;min-width:0}
+
+/* ─────────── Sidebar ─────────── */
+.sec{padding:20px 22px;border-bottom:1px solid var(--rule-soft)}
+.sec:last-child{border-bottom:none}
+.sec-title{
+  font-family:var(--mono);font-size:10px;letter-spacing:.15em;text-transform:uppercase;
+  color:var(--ink-3);margin:0 0 14px;display:flex;align-items:center;gap:8px;
+}
+.sec-title .num{color:var(--seal);font-weight:600}
+
+.field{margin-bottom:14px}
+.field:last-child{margin-bottom:0}
+.lab{display:flex;align-items:baseline;justify-content:space-between;font-size:12px;font-weight:600;color:var(--ink-2);margin-bottom:6px}
+.lab .val{font-family:var(--mono);font-size:11px;color:var(--ink-3);font-weight:400}
+.inp{
+  width:100%;padding:9px 11px;border:1px solid var(--rule);border-radius:8px;background:#fff;
+  transition:border-color .14s, box-shadow .14s;
+}
+.inp:focus{outline:none;border-color:var(--ink);box-shadow:0 0 0 3px rgba(23,24,28,.07)}
+.inp.big{font-size:19px;padding:12px 13px;font-family:var(--display);font-weight:700;letter-spacing:.04em}
+.hint{font-size:11.5px;color:var(--ink-3);margin-top:5px;line-height:1.45}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+.swatches{display:flex;align-items:center;gap:7px}
+.sw{width:24px;height:24px;border-radius:50%;cursor:pointer;border:2px solid transparent;box-shadow:inset 0 0 0 1px rgba(0,0,0,.09);transition:transform .12s}
+.sw:hover{transform:scale(1.1)}
+.sw.on{border-color:#fff;box-shadow:0 0 0 2px var(--ink), inset 0 0 0 1px rgba(0,0,0,.09)}
+.sw-custom{width:24px;height:24px;padding:0;border:1px dashed var(--rule);border-radius:50%;background:#fff;cursor:pointer;overflow:hidden}
+.sw-custom::-webkit-color-swatch-wrapper{padding:2px}
+.sw-custom::-webkit-color-swatch{border:none;border-radius:50%}
+
+input[type=range]{width:100%;accent-color:var(--seal);height:20px}
+
+.switch{display:flex;align-items:center;gap:9px;cursor:pointer;user-select:none;font-size:13px}
+.track{width:36px;height:21px;border-radius:99px;background:rgba(23,24,28,.2);position:relative;transition:background .17s;flex-shrink:0}
+.track::after{content:"";position:absolute;top:2px;left:2px;width:17px;height:17px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.22);transition:transform .17s}
+.track.on{background:var(--seal)}
+.track.on::after{transform:translateX(15px)}
+
+.btn{
+  padding:9px 14px;border:1px solid var(--rule);border-radius:8px;background:#fff;
+  font-size:13px;font-weight:500;cursor:pointer;transition:background .14s,border-color .14s;
+}
+.btn:hover{background:var(--wash);border-color:#d8d8d2}
+.btn-seal{background:var(--seal);border-color:var(--seal);color:#fff}
+.btn-seal:hover{background:var(--seal-deep);border-color:var(--seal-deep)}
+.btn-ink{background:var(--ink);border-color:var(--ink);color:#fff}
+.btn-ink:hover{background:#000;border-color:#000}
+.btn-sm{padding:7px 9px;font-size:12px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap}
+.btn-row .btn{flex:1}
+
+/* ─────────── Tabs ─────────── */
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--rule);margin-bottom:20px;overflow-x:auto}
+.tab{
+  padding:10px 14px;border:none;background:none;cursor:pointer;font-size:13.5px;font-weight:500;
+  color:var(--ink-3);border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap;
+}
+.tab:hover{color:var(--ink-2)}
+.tab.on{color:var(--ink);border-bottom-color:var(--seal);font-weight:600}
+.tab .cnt{font-family:var(--mono);font-size:10.5px;color:var(--ink-3);margin-left:5px}
+
+.stage-bar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.bar-left{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:12.5px;color:var(--ink-2)}
+.seg{display:inline-flex;border:1px solid var(--rule);border-radius:8px;overflow:hidden}
+.seg button{padding:6px 11px;border:none;background:#fff;cursor:pointer;font-size:12px;color:var(--ink-2);border-right:1px solid var(--rule)}
+.seg button:last-child{border-right:none}
+.seg button.on{background:var(--ink);color:#fff}
+
+/* ─────────── Cards ─────────── */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(218px,1fr));gap:14px}
+.card{
+  border:1px solid var(--rule);border-radius:var(--radius);background:var(--panel);
+  display:flex;flex-direction:column;overflow:hidden;transition:border-color .16s,box-shadow .16s;
+}
+.card:hover{border-color:#d5d5cf;box-shadow:0 3px 14px rgba(23,24,28,.06)}
+.card-head{
+  display:flex;align-items:center;gap:8px;padding:11px 12px 9px;
+  font-size:12px;font-weight:600;color:var(--ink-2);border-bottom:1px solid var(--rule-soft);
+}
+.card-head .kind{
+  font-family:var(--mono);font-size:9px;letter-spacing:.1em;padding:2px 5px;border-radius:4px;
+  background:var(--wash);color:var(--ink-3);flex-shrink:0;
+}
+.card-head .kind.stamp{background:rgba(200,16,46,.08);color:var(--seal)}
+.card-head .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card-head input[type=checkbox]{accent-color:var(--seal);width:15px;height:15px;cursor:pointer;flex-shrink:0}
+.pv{
+  flex:1;display:flex;align-items:center;justify-content:center;
+  min-height:158px;padding:14px;overflow:hidden;
+}
+.pv canvas{display:block;max-width:100%}
+.card-act{display:flex;gap:1px;border-top:1px solid var(--rule-soft);background:var(--rule-soft)}
+.card-act button{
+  flex:1;padding:9px 4px;border:none;background:var(--panel);cursor:pointer;
+  font-size:12px;color:var(--ink-2);transition:background .13s,color .13s;
+}
+.card-act button:hover{background:var(--wash);color:var(--ink)}
+
+/* preview backgrounds */
+.bg-grid .pv{
+  background-image:
+    linear-gradient(45deg,#EDECE7 25%,transparent 25%),
+    linear-gradient(-45deg,#EDECE7 25%,transparent 25%),
+    linear-gradient(45deg,transparent 75%,#EDECE7 75%),
+    linear-gradient(-45deg,transparent 75%,#EDECE7 75%);
+  background-size:12px 12px;
+  background-position:0 0,0 6px,6px -6px,-6px 0;
+}
+.bg-doc .pv{
+  background:#fff;
+  background-image:repeating-linear-gradient(0deg,transparent 0 25px,#EFEFEA 25px 26px);
+}
+.bg-dark .pv{background:#24262B}
+
+/* ─────────── Draw pad ─────────── */
+.pad-wrap{border:1px solid var(--rule);border-radius:var(--radius);background:var(--panel);overflow:hidden;max-width:720px}
+.pad-top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:12px 14px;border-bottom:1px solid var(--rule-soft);font-size:12.5px;color:var(--ink-2)}
+.pad-top .grp{display:flex;align-items:center;gap:8px}
+.pad-top input[type=range]{width:96px}
+#pad{display:block;width:100%;touch-action:none;cursor:crosshair;
+  background-image:
+    linear-gradient(45deg,#F1F0EB 25%,transparent 25%),
+    linear-gradient(-45deg,#F1F0EB 25%,transparent 25%),
+    linear-gradient(45deg,transparent 75%,#F1F0EB 75%),
+    linear-gradient(-45deg,transparent 75%,#F1F0EB 75%);
+  background-size:14px 14px;background-position:0 0,0 7px,7px -7px,-7px 0;
+}
+.pad-guide{position:relative}
+.pad-guide::after{
+  content:"";position:absolute;left:8%;right:8%;bottom:30%;height:1px;
+  background:repeating-linear-gradient(90deg,#C9C7C0 0 6px,transparent 6px 12px);pointer-events:none;
+}
+.pad-bot{display:flex;gap:8px;padding:12px 14px;border-top:1px solid var(--rule-soft);flex-wrap:wrap}
+
+/* ─────────── Approval sheet ─────────── */
+.doc{
+  background:#fff;border:1px solid var(--rule);border-radius:var(--radius);
+  padding:34px 36px;max-width:720px;
+}
+.doc-org{font-family:var(--display);font-size:15px;letter-spacing:.35em;color:var(--ink-2);text-align:center;margin-bottom:20px}
+.doc-rule{height:2px;background:var(--ink);margin-bottom:4px}
+.doc-rule.thin{height:1px;background:var(--rule);margin:4px 0 22px}
+.appr{border-collapse:collapse;margin:0 0 26px auto;font-size:12px}
+.appr td{border:1px solid var(--ink-2);text-align:center;vertical-align:middle}
+.appr .side{width:26px;padding:6px 3px;font-weight:600;letter-spacing:.3em;writing-mode:vertical-rl;background:var(--wash)}
+.appr .hd{height:24px;width:74px;padding:0 4px;color:var(--ink-2);background:var(--wash);font-size:11px}
+.appr .cel{height:74px;width:74px;padding:0}
+.appr .cel .slot{width:74px;height:74px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.appr .cel canvas{max-width:66px;max-height:66px}
+.doc-title{font-family:var(--display);font-weight:700;font-size:20px;margin:0 0 16px}
+.doc-body{color:var(--ink-2);font-size:13.5px;line-height:1.95;margin:0 0 30px}
+.doc-foot{text-align:center;font-family:var(--display);font-size:15px;letter-spacing:.06em}
+.doc-foot .sigline{display:inline-flex;align-items:center;gap:6px;vertical-align:middle}
+.doc-foot .sigline canvas{max-height:52px;max-width:180px}
+
+/* ─────────── Misc ─────────── */
+.empty{
+  border:1px dashed var(--rule);border-radius:var(--radius);padding:56px 24px;text-align:center;
+  color:var(--ink-3);font-size:13.5px;background:var(--panel);
+}
+.empty .big{font-family:var(--display);font-size:17px;color:var(--ink-2);display:block;margin-bottom:6px}
+.note{
+  display:flex;gap:12px;background:var(--wash);border-radius:var(--radius);padding:15px 16px;
+  font-size:12.5px;color:var(--ink-2);line-height:1.65;margin-top:26px;
+}
+.note b{color:var(--ink);font-weight:600}
+.note .mk{font-family:var(--display);color:var(--seal);font-size:17px;line-height:1.2;flex-shrink:0}
+details.help{margin-top:14px;border:1px solid var(--rule);border-radius:var(--radius);background:var(--panel)}
+details.help summary{padding:13px 16px;cursor:pointer;font-size:13px;font-weight:600;color:var(--ink-2);list-style:none}
+details.help summary::-webkit-details-marker{display:none}
+details.help summary::before{content:"+ ";font-family:var(--mono);color:var(--seal)}
+details.help[open] summary::before{content:"− "}
+.help-body{padding:0 16px 18px;font-size:12.5px;color:var(--ink-2);line-height:1.75}
+.help-body h4{margin:14px 0 5px;font-size:12.5px;color:var(--ink)}
+.help-body ul{margin:0;padding-left:17px}
+.help-body li{margin-bottom:3px}
+
+#toast{
+  position:fixed;left:50%;bottom:26px;transform:translate(-50%,16px);
+  background:var(--ink);color:#fff;padding:11px 18px;border-radius:9px;font-size:13px;
+  opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:90;box-shadow:0 6px 24px rgba(0,0,0,.2);
+}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+
+.loading{font-family:var(--mono);font-size:11px;color:var(--ink-3);letter-spacing:.08em}
+
+@keyframes press{
+  0%{transform:scale(1.3) rotate(-7deg);opacity:0}
+  55%{transform:scale(.96) rotate(0deg);opacity:1}
+  100%{transform:scale(1) rotate(0deg);opacity:1}
+}
+.press{animation:press .36s cubic-bezier(.2,.85,.3,1)}
+
+/* ─────────── Responsive ─────────── */
+@media (max-width:1000px){
+  .shell{grid-template-columns:1fr}
+  .sidebar{position:static;max-height:none;border-right:none;border-bottom:1px solid var(--rule)}
+  .sec{padding:18px 20px}
+  .masthead-in{padding:24px 20px 22px}
+  .stage{padding:20px 20px 80px}
+  .hero-seal{display:none}
+  h1{font-size:29px}
+}
+@media (max-width:520px){
+  h1{font-size:25px}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+  .pv{min-height:128px}
+  .doc{padding:22px 18px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.001ms !important;transition-duration:.001ms !important}
+}
+</style>
+
+<style id="ps-theme">
+/* 도구 모음 사이트와 같은 모양으로 맞추는 덮어쓰기 */
+:root{
+  --paper:#fff; --panel:#fff; --wash:#f4f4f5; --ink:#0a0a0a; --ink-2:#3f3f46; --ink-3:#71717a;
+  --rule:#e4e4e7; --rule-soft:#f0f0f2; --radius:14px;
+  --ease:cubic-bezier(.22,1,.36,1); --spring:cubic-bezier(.34,1.56,.64,1);
+}
+body{letter-spacing:-.01em;word-break:keep-all}
+::selection{background:#18181b;color:#fff}
+.ps-top{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.72);backdrop-filter:saturate(1.6) blur(16px)}
+.ps-top-in{max-width:1320px;margin:0 auto;padding:14px 28px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.ps-brand{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:700;letter-spacing:-.5px;color:var(--ink);text-decoration:none}
+.ps-brand svg{width:28px;height:28px;transition:transform .6s var(--spring)}
+.ps-brand:hover svg{transform:rotate(-12deg) scale(1.08)}
+.ps-right{display:flex;align-items:center;gap:6px}
+.ps-pill{font-size:12px;color:var(--ink-3);border:1px solid var(--rule);border-radius:999px;padding:6px 12px;margin-right:6px}
+.ps-link{font-size:13px;font-weight:550;color:var(--ink-2);text-decoration:none;padding:6px 10px;border-radius:8px;transition:background .2s,color .2s}
+.ps-link:hover{background:var(--wash);color:var(--ink)}
+.ps-crumbs{max-width:1320px;margin:0 auto;padding:18px 28px 0;display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--ink-3)}
+.ps-crumbs a{color:var(--ink-2);font-weight:550;text-decoration:none;padding:5px 10px;border-radius:8px;margin-left:-10px}
+.ps-crumbs a:hover{background:var(--wash);color:var(--ink)}
+.ps-crumbs span::before{content:"/";margin-right:10px;color:#d4d4d8}
+.masthead{border-bottom:0;background:transparent;animation:psRise .5s var(--ease) both}
+.masthead-in{padding:14px 28px 22px;align-items:center}
+.eyebrow{font-family:var(--ui);font-size:12px;letter-spacing:0;text-transform:none;margin-bottom:8px}
+.eyebrow::before{display:none}
+h1{font-family:var(--ui);font-size:30px;font-weight:700;letter-spacing:-.035em;margin-bottom:6px}
+.lede{font-size:14px;color:var(--ink-3)}
+.hero-seal{background:#fff;box-shadow:0 1px 2px #0000000a}
+.hero-seal .cap,.sec-title,.lab .val{font-family:var(--ui);letter-spacing:0;text-transform:none}
+.hero-seal .cap{font-size:11.5px}
+.shell{gap:18px;padding:0 28px 60px;align-items:start}
+.sidebar{border:1px solid var(--rule);border-radius:var(--radius);box-shadow:0 1px 2px #0000000a;top:76px;max-height:calc(100vh - 92px);animation:psRise .5s var(--ease) .05s both}
+.stage{padding:0 0 60px;animation:psRise .5s var(--ease) .12s both}
+.sec-title{font-size:13px;font-weight:650;color:var(--ink-2)}
+.sec-title .num{color:var(--ink-3);font-weight:500;font-variant-numeric:tabular-nums}
+.btn{font-weight:550;color:var(--ink-2);box-shadow:0 1px 2px #0000000a;transition:background .2s,border-color .2s,color .2s,transform .18s var(--ease)}
+.btn:hover{background:var(--wash);border-color:#d4d4d8;color:var(--ink)}
+.btn:active:not(:disabled){transform:scale(.96)}
+.btn-seal,.btn-ink{background:#18181b;border-color:#18181b;color:#fff;box-shadow:0 1px 2px #0003,inset 0 1px 0 #ffffff26}
+.btn-seal:hover,.btn-ink:hover{background:#27272a;border-color:#27272a;color:#fff}
+.inp:focus{box-shadow:0 0 0 3px #18181b14}
+input[type=range]{accent-color:#18181b}
+.track.on{background:#18181b}
+.track::after{transition:transform .35s var(--spring)}
+.sw{transition:transform .25s var(--spring)}
+:focus-visible{outline:3px solid #a1a1aa;border-radius:6px}
+@keyframes psRise{from{opacity:0;transform:translateY(12px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+@media(max-width:900px){.ps-pill,.ps-link:first-of-type{display:none}.shell{padding:0 16px 40px}.sidebar{position:static;max-height:none}.ps-top-in,.ps-crumbs,.masthead-in{padding-left:16px;padding-right:16px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- 도구 모음 사이트와 같은 위쪽 막대 -->
+<div class="ps-top"><div class="ps-top-in">
+  <a href="../" class="ps-brand" aria-label="처음 화면으로">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></svg>
+    <span>내 마음대로 PDF</span>
+  </a>
+  <div class="ps-right">
+    <span class="ps-pill">파일이 서버로 전송되지 않아요</span>
+    <a href="../#/image-remove-bg" class="ps-link">도장 사진 배경 지우기</a>
+    <a href="../" class="ps-link">모든 도구</a>
+  </div>
+</div></div>
+<div class="ps-crumbs"><a href="../">← 모든 도구</a><span>만들기·보기</span></div>
+
+<header class="masthead">
+  <div class="masthead-in">
+    <div>
+      <div class="eyebrow">여의도중학교 · 김가현 제작</div>
+      <h1>서명 · 도장 스튜디오<span class="dot">.</span></h1>
+      <p class="lede">성함만 넣으면 서명 12종과 도장 7종이 한 번에 만들어집니다. 전부 <b>배경 없는 고해상도 PNG</b>라 나이스·한글·워드에 그대로 얹을 수 있어요.</p>
+    </div>
+    <div class="hero-seal">
+      <div class="cap">원형 결재인 미리보기</div>
+      <canvas id="heroSeal"></canvas>
+    </div>
+  </div>
+</header>
+
+<div class="shell">
+
+  <!-- ══════ SIDEBAR ══════ -->
+  <aside class="sidebar">
+
+    <div class="sec">
+      <p class="sec-title"><span class="num">01</span> 이름과 소속</p>
+      <div class="field">
+        <div class="lab">성함</div>
+        <input type="text" id="fName" class="inp big" placeholder="홍길동" autocomplete="off" spellcheck="false">
+      </div>
+      <div class="field">
+        <div class="lab">영문 표기 <span class="val" id="romaHint">자동</span></div>
+        <input type="text" id="fEng" class="inp" placeholder="Hong Gildong" autocomplete="off" spellcheck="false">
+        <p class="hint">성함을 넣으면 국어의 로마자 표기법으로 자동 채워집니다. 여권 표기가 다르면 직접 고쳐 주세요.</p>
+      </div>
+      <div class="two">
+        <div class="field">
+          <div class="lab">소속</div>
+          <input type="text" id="fOrg" class="inp" value="여의도중학교" autocomplete="off">
+        </div>
+        <div class="field">
+          <div class="lab">직위</div>
+          <input type="text" id="fTitle" class="inp" value="교사" autocomplete="off">
+        </div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <p class="sec-title"><span class="num">02</span> 서명 다듬기</p>
+      <div class="field">
+        <div class="lab">먹 색</div>
+        <div class="swatches" id="inkSw">
+          <div class="sw on" data-c="#17181C" style="background:#17181C" title="먹색"></div>
+          <div class="sw" data-c="#1D4ED8" style="background:#1D4ED8" title="파랑"></div>
+          <div class="sw" data-c="#334155" style="background:#334155" title="남회색"></div>
+          <div class="sw" data-c="#3F2E1E" style="background:#3F2E1E" title="고동"></div>
+          <input type="color" class="sw-custom" id="inkPick" value="#17181C" title="직접 고르기">
+        </div>
+      </div>
+      <div class="field">
+        <div class="lab">크기 <span class="val" id="vSigSize">100%</span></div>
+        <input type="range" id="rSigSize" min="60" max="180" value="100" step="5">
+      </div>
+      <div class="field">
+        <div class="lab">기울기 <span class="val" id="vSlant">0°</span></div>
+        <input type="range" id="rSlant" min="-18" max="18" value="0" step="1">
+      </div>
+      <div class="field">
+        <div class="lab">글자 사이 <span class="val" id="vTrack">기본</span></div>
+        <input type="range" id="rTrack" min="0" max="14" value="0" step="1">
+      </div>
+    </div>
+
+    <div class="sec">
+      <p class="sec-title"><span class="num">03</span> 도장 다듬기</p>
+      <div class="field">
+        <div class="lab">인주 색</div>
+        <div class="swatches" id="sealSw">
+          <div class="sw on" data-c="#C8102E" style="background:#C8102E" title="인주 빨강"></div>
+          <div class="sw" data-c="#E23B26" style="background:#E23B26" title="주홍"></div>
+          <div class="sw" data-c="#1D4ED8" style="background:#1D4ED8" title="파랑"></div>
+          <div class="sw" data-c="#17181C" style="background:#17181C" title="검정"></div>
+          <input type="color" class="sw-custom" id="sealPick" value="#C8102E" title="직접 고르기">
+        </div>
+      </div>
+      <div class="field">
+        <div class="lab">글씨체</div>
+        <select id="fSealFont" class="inp">
+          <option value="'Do Hyeon'">도현체 — 두툼한 각진 맛</option>
+          <option value="'Black Han Sans'">검은고딕 — 가장 굵게</option>
+          <option value="'Nanum Myeongjo'" data-w="800">나눔명조 — 전통 인장풍</option>
+          <option value="'Song Myung'">송명체 — 가늘고 단정</option>
+          <option value="'Jua'">주아체 — 둥글둥글</option>
+          <option value="'Noto Serif KR'" data-w="700">본명조 — 또렷한 획</option>
+        </select>
+      </div>
+      <div class="field">
+        <div class="lab">테두리 <span class="val" id="vBorder">4px</span></div>
+        <input type="range" id="rBorder" min="2" max="9" value="4" step="1">
+      </div>
+      <div class="field">
+        <div class="lab">크기 <span class="val" id="vSealSize">100%</span></div>
+        <input type="range" id="rSealSize" min="70" max="170" value="100" step="5">
+      </div>
+      <div class="field">
+        <div class="lab">기울여 찍기 <span class="val" id="vRot">0°</span></div>
+        <input type="range" id="rRot" min="-15" max="15" value="0" step="1">
+      </div>
+      <div class="field">
+        <div class="lab">인주 번짐 <span class="val" id="vTex">35%</span></div>
+        <input type="range" id="rTex" min="0" max="100" value="35" step="5">
+        <p class="hint">손으로 눌러 찍은 듯 거칠게 만듭니다. 0%면 인쇄한 것처럼 매끈해요.</p>
+      </div>
+      <div class="field">
+        <div class="lab">‘인’ 글자 넣기</div>
+        <div class="switch" id="inSwitch"><span class="track on" id="inTrack"></span><span id="inLab">넣음</span></div>
+      </div>
+      <div class="two">
+        <div class="field">
+          <div class="lab">결재 문구</div>
+          <select id="fLabel" class="inp">
+            <option>결재</option><option>검토</option><option>확인</option>
+            <option>승인</option><option>열람</option><option>접수</option><option>제출</option>
+          </select>
+        </div>
+        <div class="field">
+          <div class="lab">날짜</div>
+          <input type="date" id="fDate" class="inp">
+        </div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <p class="sec-title"><span class="num">04</span> 내보내기</p>
+      <div class="field">
+        <div class="lab">해상도</div>
+        <select id="fScale" class="inp">
+          <option value="2">2배 — 화면용</option>
+          <option value="3" selected>3배 — 문서 기본</option>
+          <option value="4">4배 — 크게 쓸 때</option>
+          <option value="6">6배 — 인쇄용</option>
+        </select>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-ink btn-sm" id="btnZip">전체 ZIP 저장</button>
+        <button class="btn btn-sm" id="btnSel">선택만 저장</button>
+      </div>
+      <div class="btn-row" style="margin-top:8px">
+        <button class="btn btn-sm" id="btnSheet">모아보기 시트 저장</button>
+        <button class="btn btn-sm" id="btnReset">설정 되돌리기</button>
+      </div>
+    </div>
+
+  </aside>
+
+  <!-- ══════ STAGE ══════ -->
+  <main class="stage">
+    <nav class="tabs" role="tablist">
+      <button class="tab on" data-tab="all">전체 <span class="cnt" id="cAll">19</span></button>
+      <button class="tab" data-tab="sign">서명 <span class="cnt">12</span></button>
+      <button class="tab" data-tab="stamp">도장 <span class="cnt">7</span></button>
+      <button class="tab" data-tab="draw">직접 그리기</button>
+      <button class="tab" data-tab="doc">결재란에 얹어보기</button>
+    </nav>
+
+    <!-- 갤러리 -->
+    <section id="paneGallery">
+      <div class="stage-bar">
+        <div class="bar-left">
+          <span>미리보기 배경</span>
+          <span class="seg" id="bgSeg">
+            <button data-bg="grid" class="on">투명</button>
+            <button data-bg="doc">문서</button>
+            <button data-bg="white">흰색</button>
+            <button data-bg="dark">어두움</button>
+          </span>
+        </div>
+        <div class="bar-left">
+          <button class="btn btn-sm" id="btnPickAll">전체 선택</button>
+          <button class="btn btn-sm" id="btnPickNone">선택 해제</button>
+          <button class="btn btn-seal btn-sm" id="btnPress">다시 찍기</button>
+        </div>
+      </div>
+
+      <div class="empty" id="emptyBox">
+        <span class="big">왼쪽에 성함을 적어 주세요</span>
+        적는 즉시 서명 12종과 도장 7종이 여기에 나타납니다.
+      </div>
+
+      <div class="grid" id="grid" style="display:none"></div>
+
+      <div class="note">
+        <span class="mk">印</span>
+        <div><b>저장·복사되는 이미지는 배경이 비어 있는 PNG</b>입니다. 문서 글자 위에 겹쳐도 흰 네모가 생기지 않아요. <b>복사</b>를 누르면 파일을 내려받지 않고 곧바로 한글·워드에 붙여넣을 수 있습니다.</div>
+      </div>
+
+      <details class="help">
+        <summary>문서에 넣는 방법과 알아둘 점</summary>
+        <div class="help-body">
+          <h4>한글(HWP)</h4>
+          <ul>
+            <li>붙여넣은 뒤 그림을 누르고 <b>배치 → 글 뒤로</b>로 바꾸면 결재란 칸 위에 자연스럽게 겹칩니다.</li>
+            <li>결재란 칸에 맞추려면 그림 크기를 15~18mm 정도로 잡으면 무난합니다.</li>
+          </ul>
+          <h4>워드</h4>
+          <ul>
+            <li>그림을 누르고 <b>레이아웃 옵션 → 텍스트 뒤</b>를 선택하세요.</li>
+          </ul>
+          <h4>나이스·업무포털</h4>
+          <ul>
+            <li>이미지 등록란은 대개 크기 제한이 있습니다. 해상도를 2~3배로 낮춰 저장하면 용량이 줄어듭니다.</li>
+          </ul>
+          <h4>안전 안내</h4>
+          <ul>
+            <li>입력한 이름은 <b>어디에도 전송되지 않습니다.</b> 모든 그리기와 저장은 이 브라우저 안에서만 이뤄집니다.</li>
+            <li>여기서 만든 이미지는 <b>편의를 위한 이미지 서명</b>입니다. 인감이나 공인 전자서명과 효력이 다르므로, 법적 효력이 필요한 문서는 기관 규정을 먼저 확인하세요.</li>
+            <li>남의 이름으로 도장을 만들어 쓰는 일은 하지 마세요.</li>
+          </ul>
+        </div>
+      </details>
+    </section>
+
+    <!-- 직접 그리기 -->
+    <section id="paneDraw" style="display:none">
+      <div class="stage-bar">
+        <div class="bar-left">마우스나 손가락으로 평소 쓰는 서명을 그대로 그려 보세요. 빠르게 그으면 획이 가늘어집니다.</div>
+      </div>
+      <div class="pad-wrap">
+        <div class="pad-top">
+          <div class="grp"><span>굵기</span><input type="range" id="rPen" min="2" max="14" value="6" step="1"><span class="val" id="vPen" style="font-family:var(--mono);font-size:11px;color:var(--ink-3)">6</span></div>
+          <div class="grp"><span>색</span><input type="color" class="sw-custom" id="penPick" value="#17181C"></div>
+          <div class="grp"><label class="switch" style="font-size:12.5px"><input type="checkbox" id="penGuide" checked style="accent-color:var(--seal)"> 안내선</label></div>
+        </div>
+        <div class="pad-guide" id="padGuide"><canvas id="pad" height="240"></canvas></div>
+        <div class="pad-bot">
+          <button class="btn btn-sm" id="padUndo">한 획 지우기</button>
+          <button class="btn btn-sm" id="padClear">모두 지우기</button>
+          <span style="flex:1"></span>
+          <button class="btn btn-sm" id="padCopy">복사</button>
+          <button class="btn btn-ink btn-sm" id="padSave">PNG 저장</button>
+        </div>
+      </div>
+      <div class="note">
+        <span class="mk">筆</span>
+        <div>저장할 때 <b>빈 여백은 자동으로 잘라냅니다.</b> 태블릿이나 휴대폰에서 그리면 훨씬 자연스러운 선이 나옵니다.</div>
+      </div>
+    </section>
+
+    <!-- 결재란 -->
+    <section id="paneDoc" style="display:none">
+      <div class="stage-bar">
+        <div class="bar-left">
+          <span>결재란 도장</span>
+          <select id="docStamp" class="inp" style="width:auto;padding:6px 9px;font-size:12.5px"></select>
+          <span>아래 서명</span>
+          <select id="docSign" class="inp" style="width:auto;padding:6px 9px;font-size:12.5px"></select>
+        </div>
+      </div>
+      <div class="doc" id="docSheet">
+        <div class="doc-org" id="docOrg">여의도중학교</div>
+        <div class="doc-rule"></div>
+        <div class="doc-rule thin"></div>
+        <table class="appr">
+          <tr>
+            <td class="side" rowspan="2">결재</td>
+            <td class="hd">담당</td><td class="hd">부장</td><td class="hd">교감</td><td class="hd">교장</td>
+          </tr>
+          <tr>
+            <td class="cel"><div class="slot" id="slotA"></div></td>
+            <td class="cel"><div class="slot"></div></td>
+            <td class="cel"><div class="slot"></div></td>
+            <td class="cel"><div class="slot"></div></td>
+          </tr>
+        </table>
+        <h3 class="doc-title">2026학년도 자유학기 운영 계획 제출</h3>
+        <p class="doc-body">1. 관련: 여의도중학교 교육과정 운영 계획<br>
+        2. 위 호와 관련하여 2026학년도 자유학기 프로그램 운영 계획을 붙임과 같이 제출합니다.<br>
+        &nbsp;&nbsp;&nbsp;붙임 1. 운영 계획서 1부.&nbsp; 끝.</p>
+        <div class="doc-foot"><span id="docDate">2026. 8. 27.</span> &nbsp; <span id="docWho">여의도중학교 교사</span> <span class="sigline" id="slotSig"></span></div>
+      </div>
+      <div class="note">
+        <span class="mk">案</span>
+        <div>실제 공문 결재란에 얹었을 때 <b>크기와 색이 어떻게 보이는지</b> 확인하는 화면입니다. 도장이 칸을 넘치면 왼쪽에서 도장 크기를 줄여 보세요.</div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="toast"></div>
+
+<script>
+"use strict";
+
+/* ══════════════════════════════════════════════
+   상태
+   ══════════════════════════════════════════════ */
+const S = {
+  name:"", eng:"", org:"여의도중학교", title:"교사",
+  ink:"#17181C", seal:"#C8102E",
+  sigSize:1, slant:0, track:0,
+  sealFont:"'Do Hyeon'", sealWeight:"", border:4, sealSize:1, rot:0, tex:.35,
+  showIn:true, label:"결재", date:"",
+  scale:3, bg:"grid", tab:"all", engTouched:false
+};
+const PREVIEW_SCALE = 3;
+let fontsReady = false;
+let picked = new Set();
+
+/* ══════════════════════════════════════════════
+   유틸
+   ══════════════════════════════════════════════ */
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+
+let toastTimer;
+function toast(msg){
+  const el = $("#toast"); el.textContent = msg; el.classList.add("on");
+  clearTimeout(toastTimer); toastTimer = setTimeout(()=>el.classList.remove("on"), 2400);
+}
+
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function seedOf(str){let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+
+if(typeof CanvasRenderingContext2D !== "undefined" && !CanvasRenderingContext2D.prototype.roundRect){
+  CanvasRenderingContext2D.prototype.roundRect = function(x,y,w,h,r){
+    r = Math.min(r, w/2, h/2);
+    this.beginPath();
+    this.moveTo(x+r,y); this.arcTo(x+w,y,x+w,y+h,r); this.arcTo(x+w,y+h,x,y+h,r);
+    this.arcTo(x,y+h,x,y,r); this.arcTo(x,y,x+w,y,r); this.closePath();
+    return this;
+  };
+}
+
+const _m = document.createElement("canvas").getContext("2d");
+function metrics(font, text){
+  _m.font = font;
+  const m = _m.measureText(text || " ");
+  const size = parseFloat(font.match(/(\d+(?:\.\d+)?)px/)?.[1] || 16);
+  return {
+    w: m.width,
+    left: m.actualBoundingBoxLeft || 0,
+    right: (m.actualBoundingBoxRight != null ? m.actualBoundingBoxRight : m.width),
+    asc: m.actualBoundingBoxAscent || size*.8,
+    desc: m.actualBoundingBoxDescent || size*.2
+  };
+}
+function charW(font, ch){ _m.font = font; return _m.measureText(ch).width; }
+
+/* 국어의 로마자 표기법 (성씨는 관용 표기 우선) */
+const CHO=["g","kk","n","d","tt","r","m","b","pp","s","ss","","j","jj","ch","k","t","p","h"];
+const JUNG=["a","ae","ya","yae","eo","e","yeo","ye","o","wa","wae","oe","yo","u","wo","we","wi","yu","eu","ui","i"];
+const JONG=["","k","k","k","n","n","n","t","l","l","l","l","l","l","l","l","m","p","p","t","t","ng","t","t","k","t","p","t"];
+const SURNAME={"김":"Kim","이":"Lee","박":"Park","최":"Choi","정":"Jung","강":"Kang","조":"Cho","윤":"Yoon","장":"Jang","임":"Lim",
+"한":"Han","오":"Oh","서":"Seo","신":"Shin","권":"Kwon","황":"Hwang","안":"Ahn","송":"Song","전":"Jeon","홍":"Hong",
+"유":"Yoo","고":"Ko","문":"Moon","양":"Yang","손":"Son","배":"Bae","백":"Baek","허":"Heo","남":"Nam","심":"Shim",
+"노":"Noh","하":"Ha","곽":"Kwak","성":"Sung","차":"Cha","주":"Joo","우":"Woo","구":"Koo","나":"Na","민":"Min",
+"진":"Jin","지":"Ji","엄":"Um","채":"Chae","원":"Won","천":"Chun","방":"Bang","공":"Kong","현":"Hyun","함":"Ham",
+"변":"Byun","염":"Yeom","여":"Yeo","추":"Chu","도":"Do","소":"So","석":"Seok","선":"Sun","설":"Seol","마":"Ma",
+"길":"Gil","연":"Yeon","위":"Wi","표":"Pyo","명":"Myung","기":"Ki","반":"Ban","왕":"Wang","금":"Keum","옥":"Ok",
+"육":"Yook","인":"In","맹":"Maeng","제":"Je","모":"Mo","류":"Ryu","탁":"Tak","국":"Kook","목":"Mok","피":"Pi"};
+const DOUBLE={"남궁":"Namgoong","선우":"Sunwoo","황보":"Hwangbo","제갈":"Jegal","사공":"Sagong","독고":"Dokgo","서문":"Seomun","동방":"Dongbang"};
+
+function romanSyl(ch){
+  const c = ch.charCodeAt(0) - 0xAC00;
+  if(c < 0 || c > 11171) return ch;
+  return CHO[Math.floor(c/588)] + JUNG[Math.floor((c%588)/28)] + JONG[c%28];
+}
+function cap(s){ return s ? s[0].toUpperCase()+s.slice(1) : s; }
+function romanize(name){
+  const n = name.trim();
+  if(!n) return "";
+  if(!/[가-힣]/.test(n)) return n;
+  const two = n.slice(0,2);
+  let surname, rest;
+  if(DOUBLE[two]){ surname = DOUBLE[two]; rest = n.slice(2); }
+  else if(SURNAME[n[0]]){ surname = SURNAME[n[0]]; rest = n.slice(1); }
+  else { surname = cap(romanSyl(n[0])); rest = n.slice(1); }
+  if(!rest) return surname;
+  const given = cap([...rest].map(romanSyl).join(""));
+  return surname + " " + given;
+}
+function initials(name){
+  const n = (name || "").trim();
+  if(!n) return "";
+  if(/[가-힣]/.test(n)){
+    const two = n.slice(0,2);
+    let sur, rest;
+    if(DOUBLE[two]){ sur = DOUBLE[two]; rest = n.slice(2); }
+    else if(SURNAME[n[0]]){ sur = SURNAME[n[0]]; rest = n.slice(1); }
+    else { sur = cap(romanSyl(n[0])); rest = n.slice(1); }
+    return [sur, ...[...rest].map(c=>cap(romanSyl(c)))]
+      .map(p=>p[0].toUpperCase()).join(".") + ".";
+  }
+  return n.split(/\s+/).map(p=>p[0]?.toUpperCase()).filter(Boolean).join(".") + ".";
+}
+
+function fmtDate(iso){
+  if(!iso) return "";
+  const [y,m,d] = iso.split("-");
+  return `${y}.${m}.${d}`;
+}
+function fmtDateLong(iso){
+  if(!iso) return "";
+  const [y,m,d] = iso.split("-");
+  return `${y}. ${+m}. ${+d}.`;
+}
+
+/* ══════════════════════════════════════════════
+   캔버스 기본기
+   ══════════════════════════════════════════════ */
+function renderSpec(spec, scale){
+  const c = document.createElement("canvas");
+  c.width  = Math.max(1, Math.round(spec.w * scale));
+  c.height = Math.max(1, Math.round(spec.h * scale));
+  const ctx = c.getContext("2d");
+  ctx.setTransform(scale,0,0,scale,0,0);
+  spec.draw(ctx, scale);
+  return c;
+}
+function fitSize(canvas, w, h, maxW, maxH){
+  const f = Math.min(1, maxW/w, maxH/h);
+  canvas.style.width  = Math.round(w*f) + "px";
+  canvas.style.height = Math.round(h*f) + "px";
+}
+
+/* 인주 번짐 — 씨앗 고정이라 미리보기와 저장본이 똑같이 나온다 */
+function distress(ctx, w, h, amount, seed){
+  if(amount <= 0) return;
+  const rnd = mulberry32(seed);
+  ctx.save();
+  ctx.globalCompositeOperation = "destination-out";
+  const dots = Math.round(w*h*0.055*amount);
+  for(let i=0;i<dots;i++){
+    const x = rnd()*w, y = rnd()*h, r = (.35 + rnd()*1.7)*(.6+amount);
+    ctx.globalAlpha = .2 + rnd()*.6*amount;
+    ctx.beginPath(); ctx.arc(x,y,r,0,6.2832); ctx.fill();
+  }
+  const patches = Math.round(9*amount);
+  for(let i=0;i<patches;i++){
+    const x = rnd()*w, y = rnd()*h, r = (2 + rnd()*5.5)*(.5+amount);
+    ctx.globalAlpha = .12 + rnd()*.3*amount;
+    ctx.beginPath(); ctx.arc(x,y,r,0,6.2832); ctx.fill();
+  }
+  ctx.restore();
+}
+
+function arcText(ctx, text, cx, cy, r, centerAngle, spread, flip){
+  const chars = [...text]; const n = chars.length;
+  if(!n) return;
+  let step = n > 1 ? spread/(n-1) : 0;
+  let a, rot;
+  if(flip){ a = centerAngle + spread/2; step = -step; rot = -Math.PI/2; }
+  else    { a = centerAngle - spread/2; rot = Math.PI/2; }
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  for(const ch of chars){
+    ctx.save();
+    ctx.translate(cx + Math.cos(a)*r, cy + Math.sin(a)*r);
+    ctx.rotate(a + rot);
+    ctx.fillText(ch, 0, 0);
+    ctx.restore();
+    a += step;
+  }
+}
+
+/* ══════════════════════════════════════════════
+   서명 스펙
+   ══════════════════════════════════════════════ */
+function fontStr(size, family, weight){ return `${weight?weight+" ":""}${size}px ${family}`; }
+
+function sigSpec(family, baseSize, text, opt = {}){
+  const size = Math.round(baseSize * S.sigSize);
+  const weight = opt.weight || "";
+  const f = fontStr(size, family, weight);
+  const track = opt.noTrack ? 0 : S.track;
+  const chars = [...text];
+  const m = metrics(f, text);
+  let bodyW, left;
+  if(track){
+    bodyW = chars.reduce((a,c)=>a+charW(f,c),0) + track*Math.max(0,chars.length-1);
+    left = 0;
+  } else {
+    bodyW = m.left + m.right; left = m.left;
+  }
+  const padX = Math.round(size*.24), padY = Math.round(size*.20);
+  const h = Math.ceil(m.asc + m.desc + padY*2);
+  const k = Math.tan(S.slant*Math.PI/180);
+  const skew = Math.abs(k)*h;
+  const w = Math.ceil(bodyW + padX*2 + skew);
+  const ink = S.ink;
+  return { w, h, kind:"sign", draw(ctx){
+    ctx.save();
+    if(k) ctx.transform(1,0,-k,1, k>0 ? k*h : 0, 0);
+    ctx.font = f; ctx.fillStyle = ink; ctx.textBaseline = "alphabetic"; ctx.textAlign = "left";
+    const x = padX + left, y = padY + m.asc;
+    if(track){ let cx = x; for(const ch of chars){ ctx.fillText(ch, cx, y); cx += charW(f,ch) + track; } }
+    else ctx.fillText(text, x, y);
+    ctx.restore();
+  }};
+}
+
+/* 직함이 붙은 서명 (소속·직위 + 이름 + 밑줄) */
+function titledSigSpec(){
+  const size = Math.round(40 * S.sigSize);
+  const small = Math.max(10, Math.round(size*.30));
+  const nameFont  = fontStr(size, "'Gowun Batang'", "700");
+  const smallFont = fontStr(small, "'Gowun Batang'", "400");
+  const head = [S.org, S.title].filter(Boolean).join(" ");
+  const track = Math.max(4, S.track || 6);
+  const nameChars = [...S.name];
+  const nameW = nameChars.reduce((a,c)=>a+charW(nameFont,c),0) + track*Math.max(0,nameChars.length-1);
+  const headTrack = 2;
+  const headChars = [...head];
+  const headW = headChars.reduce((a,c)=>a+charW(smallFont,c),0) + headTrack*Math.max(0,headChars.length-1);
+  const nm = metrics(nameFont, S.name), hm = metrics(smallFont, head||" ");
+  const padX = Math.round(size*.30), padY = Math.round(size*.24);
+  const gap  = Math.round(size*.20);
+  const ruleGap = Math.round(size*.22);
+  const bodyW = Math.max(nameW, headW);
+  const w = Math.ceil(bodyW + padX*2);
+  const h = Math.ceil(padY + hm.asc + hm.desc + gap + nm.asc + nm.desc + ruleGap + 2 + padY);
+  const ink = S.ink;
+  return { w, h, kind:"sign", draw(ctx){
+    ctx.fillStyle = ink; ctx.textBaseline = "alphabetic"; ctx.textAlign = "left";
+    let y = padY + hm.asc;
+    ctx.globalAlpha = .62; ctx.font = smallFont;
+    let cx = (w - headW)/2;
+    for(const ch of headChars){ ctx.fillText(ch, cx, y); cx += charW(smallFont,ch) + headTrack; }
+    ctx.globalAlpha = 1;
+    y += hm.desc + gap + nm.asc;
+    ctx.font = nameFont;
+    cx = (w - nameW)/2;
+    for(const ch of nameChars){ ctx.fillText(ch, cx, y); cx += charW(nameFont,ch) + track; }
+    y += nm.desc + ruleGap;
+    ctx.fillRect((w-bodyW)/2, y, bodyW, Math.max(1.4, size*.035));
+  }};
+}
+
+/* ══════════════════════════════════════════════
+   도장 스펙 — 안쪽 그림 → 번짐 → 회전
+   ══════════════════════════════════════════════ */
+function sealWrap(bw, bh, paint, seedKey){
+  const rot = S.rot * Math.PI/180;
+  const cos = Math.abs(Math.cos(rot)), sin = Math.abs(Math.sin(rot));
+  const w = Math.ceil(bw*cos + bh*sin) + 2;
+  const h = Math.ceil(bw*sin + bh*cos) + 2;
+  const tex = S.tex, seed = seedOf(seedKey + "|" + S.name + "|" + Math.round(tex*100));
+  return { w, h, kind:"stamp", draw(ctx, scale){
+    const off = document.createElement("canvas");
+    off.width = Math.max(1, Math.round(bw*scale));
+    off.height = Math.max(1, Math.round(bh*scale));
+    const o = off.getContext("2d");
+    o.setTransform(scale,0,0,scale,0,0);
+    o.fillStyle = S.seal; o.strokeStyle = S.seal; o.lineJoin = "round";
+    paint(o, bw, bh);
+    distress(o, bw, bh, tex, seed);
+    ctx.save();
+    ctx.translate(w/2, h/2); ctx.rotate(rot);
+    ctx.drawImage(off, -bw/2, -bh/2, bw, bh);
+    ctx.restore();
+  }};
+}
+function sf(size){ return fontStr(Math.round(size), S.sealFont, S.sealWeight); }
+function centerText(ctx, text, font, cx, cy){
+  ctx.font = font; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillText(text, cx, cy);
+}
+
+/* 1. 사각 직인 */
+function stampRect(){
+  const k = S.sealSize, bw0 = S.border;
+  const size = 30*k;
+  const text = S.name + (S.showIn ? " 인" : "");
+  const f = sf(size);
+  const m = metrics(f, text);
+  const padX = 16*k, padY = 9*k;
+  const bw = Math.ceil(m.left + m.right) + padX*2 + bw0*2;
+  const bh = Math.ceil(m.asc + m.desc) + padY*2 + bw0*2;
+  return sealWrap(bw, bh, (o,W,H)=>{
+    o.lineWidth = bw0;
+    o.roundRect(bw0/2, bw0/2, W-bw0, H-bw0, 5*k); o.stroke();
+    centerText(o, text, f, W/2, H/2);
+  }, "rect");
+}
+
+/* 2. 원형 결재인 */
+function stampCircle(){
+  const k = S.sealSize, bw0 = S.border;
+  const chars = [...S.name];
+  const inCh = S.showIn ? "인" : "";
+  let lines;
+  if(chars.length <= 1) lines = [chars.join("") + inCh];
+  else if(chars.length === 2) lines = [chars[0], chars[1] + inCh];
+  else if(chars.length === 3) lines = [chars.slice(0,2).join(""), chars[2] + inCh];
+  else lines = [chars.slice(0,2).join(""), chars.slice(2).join("") + inCh];
+  const maxLen = Math.max(...lines.map(l=>[...l].length));
+  const size = (maxLen >= 3 ? 20 : 25) * k;
+  const d = Math.ceil((maxLen >= 3 ? 96 : 88) * k) + bw0*2;
+  const f = sf(size);
+  return sealWrap(d, d, (o,W,H)=>{
+    o.lineWidth = bw0;
+    o.beginPath(); o.arc(W/2, H/2, (W-bw0)/2, 0, 6.2832); o.stroke();
+    o.font = f; o.textAlign = "center"; o.textBaseline = "middle";
+    const lh = size*1.12;
+    const y0 = H/2 - (lines.length-1)*lh/2;
+    lines.forEach((l,i)=>o.fillText(l, W/2, y0 + i*lh));
+  }, "circle");
+}
+
+/* 3. 타원 인장 */
+function stampEllipse(){
+  const k = S.sealSize, bw0 = S.border;
+  const size = 25*k;
+  const text = S.name + (S.showIn ? "인" : "");
+  const f = sf(size);
+  const m = metrics(f, text);
+  const bw = Math.ceil((m.left+m.right) * 1.42) + bw0*2 + 14*k;
+  const bh = Math.ceil((m.asc+m.desc) * 2.15) + bw0*2;
+  return sealWrap(bw, bh, (o,W,H)=>{
+    o.lineWidth = bw0;
+    o.beginPath(); o.ellipse(W/2, H/2, (W-bw0)/2, (H-bw0)/2, 0, 0, 6.2832); o.stroke();
+    centerText(o, text, f, W/2, H/2);
+  }, "ellipse");
+}
+
+/* 4. 날짜 결재 도장 */
+function stampDate(){
+  const k = S.sealSize, bw0 = Math.max(2, S.border-1);
+  const bw = Math.ceil(100*k);
+  const rowA = 22*k, rowB = 38*k, rowC = 24*k;
+  const bh = Math.ceil(rowA + rowB + rowC) + bw0*2;
+  const nm = S.name.length <= 4 ? S.name : S.name.slice(0,4);
+  const fL = sf(13*k), fN = sf(nm.length>=4 ? 18*k : 23*k), fD = sf(12.5*k);
+  const dateTxt = fmtDate(S.date);
+  const label = S.label;
+  return sealWrap(bw, bh, (o,W,H)=>{
+    o.lineWidth = bw0;
+    o.roundRect(bw0/2, bw0/2, W-bw0, H-bw0, 6*k); o.stroke();
+    const y1 = bw0 + rowA, y2 = y1 + rowB;
+    o.lineWidth = Math.max(1.6, bw0*.75);
+    o.beginPath(); o.moveTo(bw0/2, y1); o.lineTo(W-bw0/2, y1); o.stroke();
+    o.beginPath(); o.moveTo(bw0/2, y2); o.lineTo(W-bw0/2, y2); o.stroke();
+    o.textAlign = "center"; o.textBaseline = "middle";
+    o.font = fL; o.fillText(label, W/2, bw0 + rowA/2);
+    o.font = fN; o.fillText(nm, W/2, y1 + rowB/2);
+    o.font = fD; o.fillText(dateTxt, W/2, y2 + rowC/2);
+  }, "date");
+}
+
+/* 5. 소속 직인 (3줄) */
+function stampOrg(){
+  const k = S.sealSize, bw0 = S.border;
+  const fO = sf(13*k), fN = sf(26*k), fT = sf(13*k);
+  const org = S.org, title = S.title, nm = S.name + (S.showIn ? "인" : "");
+  const mo = metrics(fO, org), mn = metrics(fN, nm), mt = metrics(fT, title);
+  const bodyW = Math.max(mo.left+mo.right, mn.left+mn.right, mt.left+mt.right);
+  const padX = 16*k, padY = 11*k, gap = 6*k;
+  const bw = Math.ceil(bodyW + padX*2 + bw0*2);
+  const bh = Math.ceil(padY*2 + bw0*2 + (mo.asc+mo.desc) + gap + (mn.asc+mn.desc) + gap + (mt.asc+mt.desc));
+  return sealWrap(bw, bh, (o,W,H)=>{
+    o.lineWidth = bw0;
+    o.roundRect(bw0/2, bw0/2, W-bw0, H-bw0, 5*k); o.stroke();
+    o.textAlign = "center"; o.textBaseline = "alphabetic";
+    let y = bw0 + padY + mo.asc;
+    o.font = fO; o.fillText(org, W/2, y);
+    y += mo.desc + gap + mn.asc;
+    o.font = fN; o.fillText(nm, W/2, y);
+    y += mn.desc + gap + mt.asc;
+    o.font = fT; o.fillText(title, W/2, y);
+  }, "org");
+}
+
+/* 6. 전통 낙관 (세로 2열, 오른쪽부터) */
+function stampSeal(){
+  const k = S.sealSize, bw0 = S.border;
+  const chars = [...S.name];
+  if(S.showIn) chars.push("印");
+  const n = chars.length;
+  const cols = n <= 2 ? 1 : 2;
+  const per = Math.ceil(n/cols);
+  const size = 24*k;
+  const cellW = size*1.24, cellH = size*1.22;
+  const padX = 9*k, padY = 9*k, inner = 4*k;
+  const bw = Math.ceil(cellW*cols + padX*2 + bw0*2 + inner*2);
+  const bh = Math.ceil(cellH*per + padY*2 + bw0*2 + inner*2);
+  const f = sf(size);
+  return sealWrap(bw, bh, (o,W,H)=>{
+    o.lineWidth = bw0;
+    o.roundRect(bw0/2, bw0/2, W-bw0, H-bw0, 3*k); o.stroke();
+    o.lineWidth = Math.max(1, bw0*.42);
+    const g = bw0 + inner;
+    o.roundRect(g, g, W-g*2, H-g*2, 2*k); o.stroke();
+    o.font = f; o.textAlign = "center"; o.textBaseline = "middle";
+    const x0 = W - g - padX;
+    const y0 = g + padY;
+    chars.forEach((ch,i)=>{
+      const col = Math.floor(i/per), row = i % per;
+      o.fillText(ch, x0 - cellW*(col+.5), y0 + cellH*(row+.5));
+    });
+  }, "seal");
+}
+
+/* 7. 관인풍 이중원 */
+function stampGwanin(){
+  const k = S.sealSize, bw0 = S.border;
+  const d = Math.ceil(124*k) + bw0*2;
+  const org = S.org.length > 9 ? S.org.slice(0,9) : S.org;
+  const foot = S.title || (S.showIn ? "印" : "");
+  const fO = sf(12.5*k), fN = sf(S.name.length>=4 ? 24*k : 30*k), fT = sf(11.5*k);
+  return sealWrap(d, d, (o,W,H)=>{
+    const cx = W/2, cy = H/2;
+    o.lineWidth = bw0;
+    o.beginPath(); o.arc(cx, cy, (W-bw0)/2, 0, 6.2832); o.stroke();
+    o.lineWidth = Math.max(1, bw0*.45);
+    o.beginPath(); o.arc(cx, cy, (W-bw0)/2 - 9*k, 0, 6.2832); o.stroke();
+    const r = (W-bw0)/2 - 20*k;
+    o.font = fO;
+    arcText(o, org, cx, cy, r, -Math.PI/2, Math.min(2.5, .34*org.length), false);
+    if(foot){ o.font = fT; arcText(o, foot, cx, cy, r, Math.PI/2, Math.min(1.8, .30*foot.length), true); }
+    centerText(o, S.name, fN, cx, cy);
+  }, "gwanin");
+}
+
+/* ══════════════════════════════════════════════
+   품목 목록
+   ══════════════════════════════════════════════ */
+const ITEMS = [
+  { id:"pen",    group:"sign",  label:"정갈한 펜글씨",  file:"펜글씨",   build:()=>sigSpec("'Nanum Pen Script'", 54, S.name) },
+  { id:"brush",  group:"sign",  label:"힘있는 붓글씨",  file:"붓글씨",   build:()=>sigSpec("'Nanum Brush Script'", 58, S.name) },
+  { id:"dokdo",  group:"sign",  label:"거친 붓펜",      file:"붓펜",     build:()=>sigSpec("'Dokdo'", 56, S.name) },
+  { id:"serif",  group:"sign",  label:"단정한 명조",    file:"명조",     build:()=>sigSpec("'Noto Serif KR'", 34, S.name, {weight:"700"}) },
+  { id:"gowun",  group:"sign",  label:"고운 정자체",    file:"정자체",   build:()=>sigSpec("'Gowun Batang'", 36, S.name, {weight:"700"}) },
+  { id:"gaegu",  group:"sign",  label:"친근한 손글씨",  file:"손글씨",   build:()=>sigSpec("'Gaegu'", 50, S.name, {weight:"700"}) },
+  { id:"yeon",   group:"sign",  label:"부드러운 캘리",  file:"캘리",     build:()=>sigSpec("'Yeon Sung'", 50, S.name) },
+  { id:"kirang", group:"sign",  label:"고풍 캘리",      file:"고풍캘리", build:()=>sigSpec("'Kirang Haerang'", 48, S.name) },
+  { id:"myeong", group:"sign",  label:"전각풍 명조",    file:"전각명조", build:()=>sigSpec("'Nanum Myeongjo'", 34, S.name, {weight:"800"}) },
+  { id:"eng",    group:"sign",  label:"영문 흘림",      file:"영문",     build:()=>sigSpec("'Caveat'", 56, S.eng || romanize(S.name), {noTrack:true}) },
+  { id:"init",   group:"sign",  label:"영문 이니셜",    file:"이니셜",   build:()=>sigSpec("'Caveat'", 52, initials(S.engTouched ? S.eng : S.name), {noTrack:true}) },
+  { id:"titled", group:"sign",  label:"직함 붙인 서명", file:"직함서명", build:()=>titledSigSpec() },
+
+  { id:"s_rect",   group:"stamp", label:"사각 직인",      file:"사각직인", build:stampRect },
+  { id:"s_circle", group:"stamp", label:"원형 결재인",    file:"원형직인", build:stampCircle },
+  { id:"s_ellip",  group:"stamp", label:"타원 인장",      file:"타원인장", build:stampEllipse },
+  { id:"s_date",   group:"stamp", label:"날짜 결재 도장", file:"날짜결재", build:stampDate },
+  { id:"s_org",    group:"stamp", label:"소속 직인",      file:"소속직인", build:stampOrg },
+  { id:"s_seal",   group:"stamp", label:"전통 낙관",      file:"낙관",     build:stampSeal },
+  { id:"s_gwan",   group:"stamp", label:"관인풍 이중원",  file:"관인",     build:stampGwanin }
+];
+const specCache = new Map();
+
+$("#cAll").textContent = ITEMS.length;
+$$(".tab")[1].querySelector(".cnt").textContent = ITEMS.filter(i=>i.group==="sign").length;
+$$(".tab")[2].querySelector(".cnt").textContent = ITEMS.filter(i=>i.group==="stamp").length;
+
+/* ══════════════════════════════════════════════
+   갤러리 그리기
+   ══════════════════════════════════════════════ */
+function buildCards(){
+  const grid = $("#grid");
+  grid.innerHTML = "";
+  ITEMS.forEach(it=>{
+    const card = document.createElement("div");
+    card.className = "card";
+    card.dataset.group = it.group;
+    card.dataset.id = it.id;
+    card.innerHTML = `
+      <div class="card-head">
+        <span class="kind ${it.group==="stamp"?"stamp":""}">${it.group==="stamp"?"SEAL":"SIGN"}</span>
+        <span class="nm">${it.label}</span>
+        <input type="checkbox" data-id="${it.id}" title="선택">
+      </div>
+      <div class="pv"></div>
+      <div class="card-act">
+        <button data-act="copy">복사</button>
+        <button data-act="save">저장</button>
+      </div>`;
+    card.querySelector('[data-act="copy"]').addEventListener("click", ()=>copyItem(it));
+    card.querySelector('[data-act="save"]').addEventListener("click", ()=>saveItem(it));
+    card.querySelector("input").addEventListener("change", e=>{
+      e.target.checked ? picked.add(it.id) : picked.delete(it.id);
+    });
+    grid.appendChild(card);
+  });
+}
+
+function applyBg(){
+  const grid = $("#grid");
+  grid.classList.remove("bg-grid","bg-doc","bg-dark");
+  if(S.bg !== "white") grid.classList.add("bg-" + S.bg);
+}
+
+let rafId = null;
+function scheduleRender(press){
+  if(rafId) cancelAnimationFrame(rafId);
+  rafId = requestAnimationFrame(()=>{ rafId = null; renderAll(press); });
+}
+
+function renderAll(press){
+  const has = !!S.name.trim();
+  $("#emptyBox").style.display = has ? "none" : "block";
+  $("#grid").style.display = has ? "grid" : "none";
+  renderHero();
+  if(!has){ specCache.clear(); return; }
+
+  ITEMS.forEach(it=>{
+    let spec;
+    try { spec = it.build(); } catch(e){ return; }
+    specCache.set(it.id, spec);
+    const card = $(`.card[data-id="${it.id}"]`);
+    if(!card) return;
+    const pv = card.querySelector(".pv");
+    const cv = renderSpec(spec, PREVIEW_SCALE);
+    fitSize(cv, spec.w, spec.h, 200, 132);
+    pv.innerHTML = "";
+    if(press && it.group === "stamp") cv.classList.add("press");
+    pv.appendChild(cv);
+  });
+  refreshDocPane();
+}
+
+/* 머리말 미리보기 도장 */
+function renderHero(){
+  const cv = $("#heroSeal");
+  const ctx = cv.getContext("2d");
+  const saveName = S.name;
+  if(!saveName.trim()) S.name = "홍길동";
+  let spec;
+  try { spec = stampCircle(); } catch(e){ S.name = saveName; return; }
+  S.name = saveName;
+  const s = 3;
+  cv.width = Math.round(spec.w*s); cv.height = Math.round(spec.h*s);
+  ctx.setTransform(s,0,0,s,0,0);
+  ctx.clearRect(0,0,spec.w,spec.h);
+  spec.draw(ctx, s);
+  fitSize(cv, spec.w, spec.h, 104, 104);
+}
+
+/* ══════════════════════════════════════════════
+   저장 · 복사
+   ══════════════════════════════════════════════ */
+function fileBase(){ return (S.name.trim() || "서명"); }
+function saveBlob(blob, filename){
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = filename; a.click();
+  setTimeout(()=>URL.revokeObjectURL(url), 4000);
+}
+function specToBlob(spec, scale){
+  return new Promise(res=>renderSpec(spec, scale).toBlob(res, "image/png"));
+}
+async function saveItem(it){
+  const spec = specCache.get(it.id);
+  if(!spec) return toast("성함을 먼저 적어 주세요.");
+  const blob = await specToBlob(spec, S.scale);
+  saveBlob(blob, `${fileBase()}_${it.file}.png`);
+  toast(`${it.label} 저장했습니다.`);
+}
+async function copyItem(it){
+  const spec = specCache.get(it.id);
+  if(!spec) return toast("성함을 먼저 적어 주세요.");
+  if(!navigator.clipboard || !window.ClipboardItem) return toast("이 브라우저는 복사를 지원하지 않습니다. 저장을 눌러 주세요.");
+  try{
+    const blob = await specToBlob(spec, S.scale);
+    await navigator.clipboard.write([new ClipboardItem({"image/png": blob})]);
+    toast("복사했습니다. 문서에 바로 붙여넣으세요.");
+  }catch(e){ toast("복사에 실패했습니다. 저장을 눌러 주세요."); }
+}
+
+async function zipItems(list, tag){
+  if(!S.name.trim()) return toast("성함을 먼저 적어 주세요.");
+  if(!list.length) return toast("선택된 항목이 없습니다.");
+  if(!window.JSZip){
+    toast("압축 기능을 불러오지 못해 하나씩 저장합니다.");
+    list.forEach((it,i)=>setTimeout(()=>saveItem(it), i*380));
+    return;
+  }
+  toast(`${list.length}개를 압축하는 중…`);
+  const zip = new JSZip();
+  for(const it of list){
+    const spec = specCache.get(it.id);
+    if(!spec) continue;
+    const blob = await specToBlob(spec, S.scale);
+    zip.file(`${fileBase()}_${it.file}.png`, blob);
+  }
+  const out = await zip.generateAsync({type:"blob"});
+  saveBlob(out, `${fileBase()}_${tag}.zip`);
+  toast("압축 파일을 저장했습니다.");
+}
+
+/* 모아보기 시트 */
+async function saveSheet(){
+  if(!S.name.trim()) return toast("성함을 먼저 적어 주세요.");
+  const cols = 3, cellW = 300, cellH = 200, padTop = 92, padSide = 28, s = 2;
+  const rows = Math.ceil(ITEMS.length/cols);
+  const W = padSide*2 + cellW*cols, H = padTop + cellH*rows + 46;
+  const c = document.createElement("canvas");
+  c.width = W*s; c.height = H*s;
+  const ctx = c.getContext("2d");
+  ctx.setTransform(s,0,0,s,0,0);
+  ctx.fillStyle = "#FFFFFF"; ctx.fillRect(0,0,W,H);
+
+  ctx.fillStyle = "#17181C"; ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+  ctx.font = "700 26px 'Gowun Batang', serif";
+  ctx.fillText(`${S.name} 선생님 서명·도장 모아보기`, padSide, 46);
+  ctx.font = "13px system-ui, sans-serif"; ctx.fillStyle = "#8C9099";
+  ctx.fillText(`${S.org} ${S.title}   ·   ${fmtDateLong(S.date)}`, padSide, 68);
+  ctx.strokeStyle = "#E6E6E1"; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(padSide, padTop-16); ctx.lineTo(W-padSide, padTop-16); ctx.stroke();
+
+  ITEMS.forEach((it,i)=>{
+    const spec = specCache.get(it.id);
+    const col = i % cols, row = Math.floor(i/cols);
+    const x = padSide + col*cellW, y = padTop + row*cellH;
+    ctx.strokeStyle = "#F0F0EC";
+    ctx.strokeRect(x+.5, y+.5, cellW-1, cellH-1);
+    ctx.fillStyle = "#8C9099"; ctx.font = "11.5px system-ui, sans-serif"; ctx.textAlign = "left";
+    ctx.fillText(it.label, x+14, y+24);
+    if(!spec) return;
+    const maxW = cellW-40, maxH = cellH-64;
+    const f = Math.min(1, maxW/spec.w, maxH/spec.h);
+    const img = renderSpec(spec, 3);
+    ctx.drawImage(img, x + (cellW - spec.w*f)/2, y + 34 + (maxH - spec.h*f)/2, spec.w*f, spec.h*f);
+  });
+  ctx.fillStyle = "#8C9099"; ctx.font = "11px system-ui, sans-serif"; ctx.textAlign = "center";
+  ctx.fillText("여의도중학교 서명·도장 스튜디오", W/2, H-20);
+
+  const blob = await new Promise(r=>c.toBlob(r,"image/png"));
+  saveBlob(blob, `${fileBase()}_모아보기.png`);
+  toast("모아보기 시트를 저장했습니다.");
+}
+
+/* ══════════════════════════════════════════════
+   직접 그리기
+   ══════════════════════════════════════════════ */
+const pad = $("#pad");
+const pctx = pad.getContext("2d");
+let strokes = [], cur = null, drawing = false, penW = 6, penColor = "#17181C";
+
+function sizePad(){
+  const rect = pad.getBoundingClientRect();
+  const w = Math.max(280, Math.round(rect.width || 640));
+  const h = 240;
+  const dpr = Math.min(3, window.devicePixelRatio || 1) * 2;
+  pad.width = Math.round(w*dpr); pad.height = Math.round(h*dpr);
+  pad.style.height = h + "px";
+  pad._logical = {w, h, dpr};
+  redrawPad();
+}
+function padPoint(e){
+  const r = pad.getBoundingClientRect();
+  return { x: (e.clientX - r.left) * (pad._logical.w / r.width),
+           y: (e.clientY - r.top)  * (pad._logical.h / r.height) };
+}
+function paintStrokes(ctx, scale){
+  ctx.setTransform(scale,0,0,scale,0,0);
+  ctx.lineCap = "round"; ctx.lineJoin = "round";
+  for(const st of strokes){
+    ctx.strokeStyle = st.color; ctx.fillStyle = st.color;
+    if(st.pts.length === 1){
+      const p = st.pts[0];
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.w/2, 0, 6.2832); ctx.fill();
+      continue;
+    }
+    for(let i=1;i<st.pts.length;i++){
+      const a = st.pts[i-1], b = st.pts[i];
+      ctx.lineWidth = (a.w + b.w)/2;
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+    }
+  }
+}
+function redrawPad(){
+  const L = pad._logical; if(!L) return;
+  pctx.setTransform(1,0,0,1,0,0);
+  pctx.clearRect(0,0,pad.width,pad.height);
+  paintStrokes(pctx, L.dpr);
+}
+pad.addEventListener("pointerdown", e=>{
+  pad.setPointerCapture(e.pointerId);
+  drawing = true;
+  const p = padPoint(e);
+  cur = { color: penColor, pts: [{x:p.x, y:p.y, w:penW}] , t: performance.now() };
+  strokes.push(cur);
+  redrawPad();
+});
+pad.addEventListener("pointermove", e=>{
+  if(!drawing || !cur) return;
+  const p = padPoint(e);
+  const last = cur.pts[cur.pts.length-1];
+  const dx = p.x-last.x, dy = p.y-last.y;
+  const dist = Math.hypot(dx,dy);
+  if(dist < 1.1) return;
+  const now = performance.now();
+  const v = dist / Math.max(1, now - cur.t);
+  cur.t = now;
+  const target = penW * Math.max(.38, Math.min(1.28, 1.22 - v*.22));
+  const w = last.w + (target - last.w) * .38;
+  cur.pts.push({x:p.x, y:p.y, w});
+  redrawPad();
+});
+function endStroke(){ drawing = false; cur = null; }
+pad.addEventListener("pointerup", endStroke);
+pad.addEventListener("pointercancel", endStroke);
+pad.addEventListener("pointerleave", ()=>{ if(drawing) endStroke(); });
+
+function trimCanvas(c){
+  const ctx = c.getContext("2d");
+  const d = ctx.getImageData(0,0,c.width,c.height).data;
+  let x0 = c.width, y0 = c.height, x1 = -1, y1 = -1;
+  for(let y=0;y<c.height;y++) for(let x=0;x<c.width;x++){
+    if(d[(y*c.width+x)*4+3] > 6){
+      if(x<x0)x0=x; if(x>x1)x1=x; if(y<y0)y0=y; if(y>y1)y1=y;
+    }
+  }
+  if(x1 < 0) return null;
+  const pad2 = Math.round(Math.max(c.width,c.height)*0.012);
+  x0 = Math.max(0,x0-pad2); y0 = Math.max(0,y0-pad2);
+  x1 = Math.min(c.width-1,x1+pad2); y1 = Math.min(c.height-1,y1+pad2);
+  const out = document.createElement("canvas");
+  out.width = x1-x0+1; out.height = y1-y0+1;
+  out.getContext("2d").drawImage(c, x0, y0, out.width, out.height, 0, 0, out.width, out.height);
+  return out;
+}
+function renderDrawn(){
+  if(!strokes.length) return null;
+  const L = pad._logical;
+  const c = document.createElement("canvas");
+  c.width = Math.round(L.w*S.scale); c.height = Math.round(L.h*S.scale);
+  paintStrokes(c.getContext("2d"), S.scale);
+  return trimCanvas(c);
+}
+$("#padUndo").addEventListener("click", ()=>{ strokes.pop(); redrawPad(); });
+$("#padClear").addEventListener("click", ()=>{ strokes = []; redrawPad(); toast("모두 지웠습니다."); });
+$("#padSave").addEventListener("click", async ()=>{
+  const c = renderDrawn();
+  if(!c) return toast("먼저 서명을 그려 주세요.");
+  const blob = await new Promise(r=>c.toBlob(r,"image/png"));
+  saveBlob(blob, `${fileBase()}_직접그린서명.png`);
+  toast("직접 그린 서명을 저장했습니다.");
+});
+$("#padCopy").addEventListener("click", async ()=>{
+  const c = renderDrawn();
+  if(!c) return toast("먼저 서명을 그려 주세요.");
+  if(!navigator.clipboard || !window.ClipboardItem) return toast("이 브라우저는 복사를 지원하지 않습니다.");
+  try{
+    const blob = await new Promise(r=>c.toBlob(r,"image/png"));
+    await navigator.clipboard.write([new ClipboardItem({"image/png": blob})]);
+    toast("복사했습니다.");
+  }catch(e){ toast("복사에 실패했습니다."); }
+});
+$("#rPen").addEventListener("input", e=>{ penW = +e.target.value; $("#vPen").textContent = penW; });
+$("#penPick").addEventListener("input", e=>{ penColor = e.target.value; });
+$("#penGuide").addEventListener("change", e=>{
+  $("#padGuide").classList.toggle("pad-guide", e.target.checked);
+});
+
+/* ══════════════════════════════════════════════
+   결재란 미리보기
+   ══════════════════════════════════════════════ */
+function fillDocSelects(){
+  const st = $("#docStamp"), sg = $("#docSign");
+  st.innerHTML = ITEMS.filter(i=>i.group==="stamp").map(i=>`<option value="${i.id}">${i.label}</option>`).join("");
+  sg.innerHTML = ITEMS.filter(i=>i.group==="sign").map(i=>`<option value="${i.id}">${i.label}</option>`).join("");
+  st.value = "s_circle"; sg.value = "pen";
+}
+function refreshDocPane(){
+  $("#docOrg").textContent = S.org || "○○학교";
+  $("#docWho").textContent = `${S.org} ${S.title}`.trim();
+  $("#docDate").textContent = fmtDateLong(S.date);
+  const slotA = $("#slotA"), slotSig = $("#slotSig");
+  if(!slotA) return;
+  slotA.innerHTML = ""; slotSig.innerHTML = "";
+  const stSpec = specCache.get($("#docStamp").value);
+  if(stSpec){
+    const cv = renderSpec(stSpec, 3);
+    fitSize(cv, stSpec.w, stSpec.h, 66, 66);
+    slotA.appendChild(cv);
+  }
+  const sgSpec = specCache.get($("#docSign").value);
+  if(sgSpec){
+    const cv = renderSpec(sgSpec, 3);
+    fitSize(cv, sgSpec.w, sgSpec.h, 180, 50);
+    slotSig.appendChild(cv);
+  }
+}
+
+/* ══════════════════════════════════════════════
+   컨트롤 연결
+   ══════════════════════════════════════════════ */
+function bindSwatches(wrapId, pickId, apply){
+  const wrap = $("#"+wrapId);
+  wrap.querySelectorAll(".sw").forEach(sw=>{
+    sw.addEventListener("click", ()=>{
+      wrap.querySelectorAll(".sw").forEach(s=>s.classList.remove("on"));
+      sw.classList.add("on");
+      $("#"+pickId).value = sw.dataset.c;
+      apply(sw.dataset.c); scheduleRender();
+    });
+  });
+  $("#"+pickId).addEventListener("input", e=>{
+    wrap.querySelectorAll(".sw").forEach(s=>s.classList.remove("on"));
+    apply(e.target.value); scheduleRender();
+  });
+}
+bindSwatches("inkSw","inkPick", c=>S.ink=c);
+bindSwatches("sealSw","sealPick", c=>S.seal=c);
+
+$("#fName").addEventListener("input", e=>{
+  S.name = e.target.value.trim();
+  const auto = romanize(S.name);
+  const engEl = $("#fEng");
+  if(!S.engTouched){ engEl.value = auto; S.eng = auto; }
+  $("#romaHint").textContent = S.engTouched ? "직접 입력" : "자동";
+  scheduleRender();
+});
+$("#fEng").addEventListener("input", e=>{
+  S.engTouched = !!e.target.value;
+  if(!e.target.value){ e.target.value = romanize(S.name); }
+  S.eng = e.target.value.trim();
+  $("#romaHint").textContent = S.engTouched ? "직접 입력" : "자동";
+  scheduleRender();
+});
+$("#fOrg").addEventListener("input", e=>{ S.org = e.target.value; scheduleRender(); });
+$("#fTitle").addEventListener("input", e=>{ S.title = e.target.value; scheduleRender(); });
+
+function bindRange(id, valId, key, fmt, transform){
+  $("#"+id).addEventListener("input", e=>{
+    const raw = +e.target.value;
+    S[key] = transform ? transform(raw) : raw;
+    $("#"+valId).textContent = fmt(raw);
+    scheduleRender();
+  });
+}
+bindRange("rSigSize","vSigSize","sigSize", v=>v+"%", v=>v/100);
+bindRange("rSlant","vSlant","slant", v=>v+"°");
+bindRange("rTrack","vTrack","track", v=>v?v+"px":"기본");
+bindRange("rBorder","vBorder","border", v=>v+"px");
+bindRange("rSealSize","vSealSize","sealSize", v=>v+"%", v=>v/100);
+bindRange("rRot","vRot","rot", v=>v+"°");
+bindRange("rTex","vTex","tex", v=>v+"%", v=>v/100);
+
+$("#fSealFont").addEventListener("change", e=>{
+  S.sealFont = e.target.value;
+  S.sealWeight = e.target.selectedOptions[0].dataset.w || "";
+  scheduleRender(true);
+});
+$("#inSwitch").addEventListener("click", ()=>{
+  S.showIn = !S.showIn;
+  $("#inTrack").classList.toggle("on", S.showIn);
+  $("#inLab").textContent = S.showIn ? "넣음" : "뺌";
+  scheduleRender();
+});
+$("#fLabel").addEventListener("change", e=>{ S.label = e.target.value; scheduleRender(); });
+$("#fDate").addEventListener("change", e=>{ S.date = e.target.value; scheduleRender(); });
+$("#fScale").addEventListener("change", e=>{ S.scale = +e.target.value; });
+
+$("#bgSeg").addEventListener("click", e=>{
+  const b = e.target.closest("button"); if(!b) return;
+  $$("#bgSeg button").forEach(x=>x.classList.remove("on"));
+  b.classList.add("on"); S.bg = b.dataset.bg; applyBg();
+});
+$("#btnPickAll").addEventListener("click", ()=>{
+  picked = new Set(ITEMS.map(i=>i.id));
+  $$('.card input[type=checkbox]').forEach(c=>c.checked = true);
+});
+$("#btnPickNone").addEventListener("click", ()=>{
+  picked.clear();
+  $$('.card input[type=checkbox]').forEach(c=>c.checked = false);
+});
+$("#btnPress").addEventListener("click", ()=>scheduleRender(true));
+$("#btnZip").addEventListener("click", ()=>zipItems(ITEMS, "서명도장모음"));
+$("#btnSel").addEventListener("click", ()=>zipItems(ITEMS.filter(i=>picked.has(i.id)), "선택모음"));
+$("#btnSheet").addEventListener("click", saveSheet);
+$("#btnReset").addEventListener("click", resetOptions);
+
+$$(".tab").forEach(t=>{
+  t.addEventListener("click", ()=>{
+    $$(".tab").forEach(x=>x.classList.remove("on"));
+    t.classList.add("on");
+    S.tab = t.dataset.tab;
+    $("#paneGallery").style.display = ["all","sign","stamp"].includes(S.tab) ? "block" : "none";
+    $("#paneDraw").style.display = S.tab === "draw" ? "block" : "none";
+    $("#paneDoc").style.display  = S.tab === "doc" ? "block" : "none";
+    $$(".card").forEach(c=>{
+      c.style.display = (S.tab === "all" || c.dataset.group === S.tab) ? "flex" : "none";
+    });
+    if(S.tab === "draw") sizePad();
+    if(S.tab === "doc") refreshDocPane();
+  });
+});
+$("#docStamp").addEventListener("change", refreshDocPane);
+$("#docSign").addEventListener("change", refreshDocPane);
+
+function resetOptions(){
+  Object.assign(S, {
+    ink:"#17181C", seal:"#C8102E", sigSize:1, slant:0, track:0,
+    sealFont:"'Do Hyeon'", sealWeight:"", border:4, sealSize:1, rot:0, tex:.35, showIn:true
+  });
+  $("#rSigSize").value = 100; $("#vSigSize").textContent = "100%";
+  $("#rSlant").value = 0; $("#vSlant").textContent = "0°";
+  $("#rTrack").value = 0; $("#vTrack").textContent = "기본";
+  $("#rBorder").value = 4; $("#vBorder").textContent = "4px";
+  $("#rSealSize").value = 100; $("#vSealSize").textContent = "100%";
+  $("#rRot").value = 0; $("#vRot").textContent = "0°";
+  $("#rTex").value = 35; $("#vTex").textContent = "35%";
+  $("#fSealFont").selectedIndex = 0;
+  $("#inkPick").value = "#17181C"; $("#sealPick").value = "#C8102E";
+  $$("#inkSw .sw").forEach((s,i)=>s.classList.toggle("on", i===0));
+  $$("#sealSw .sw").forEach((s,i)=>s.classList.toggle("on", i===0));
+  $("#inTrack").classList.add("on"); $("#inLab").textContent = "넣음";
+  scheduleRender(true);
+  toast("설정을 처음 상태로 되돌렸습니다.");
+}
+
+/* 단축키 */
+document.addEventListener("keydown", e=>{
+  if(e.target.matches("input, select, textarea")) return;
+  if(e.key === "s" && (e.metaKey || e.ctrlKey)){ e.preventDefault(); zipItems(ITEMS, "서명도장모음"); }
+});
+
+/* ══════════════════════════════════════════════
+   시작
+   ══════════════════════════════════════════════ */
+(function init(){
+  const t = new Date();
+  const iso = t.getFullYear() + "-" + String(t.getMonth()+1).padStart(2,"0") + "-" + String(t.getDate()).padStart(2,"0");
+  $("#fDate").value = iso; S.date = iso;
+
+  buildCards(); applyBg(); fillDocSelects();
+  renderAll(false);
+  $("#fName").focus();
+
+  const needed = [
+    "48px 'Nanum Pen Script'","48px 'Nanum Brush Script'","48px 'Dokdo'",
+    "700 34px 'Noto Serif KR'","700 34px 'Gowun Batang'","700 48px 'Gaegu'",
+    "48px 'Yeon Sung'","48px 'Kirang Haerang'","800 34px 'Nanum Myeongjo'",
+    "600 48px 'Caveat'","30px 'Do Hyeon'","30px 'Black Han Sans'","30px 'Song Myung'","30px 'Jua'"
+  ];
+  Promise.all(needed.map(f=>document.fonts.load(f, "김가현홍길동印결재").catch(()=>{})))
+    .then(()=>document.fonts.ready)
+    .then(()=>{ fontsReady = true; scheduleRender(false); });
+
+  window.addEventListener("resize", ()=>{ if(S.tab === "draw") sizePad(); });
+  sizePad();
+})();
+</script>
+</body>
+</html>

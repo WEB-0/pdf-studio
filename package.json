@@ -1,0 +1,10 @@
+{
+  "name": "pdf-studio",
+  "private": true,
+  "type": "module",
+  "description": "학교에서 쓰는 PDF·이미지 도구 모음 (빌드 없이 그대로 배포하는 정적 사이트)",
+  "scripts": {
+    "start": "python3 -m http.server 4173",
+    "check": "for f in js/*.js js/core/*.js js/tools/*.js; do node --check \"$f\" || exit 1; done; echo 문법 이상 없음"
+  }
+}

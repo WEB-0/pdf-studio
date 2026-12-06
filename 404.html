@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>찾는 화면이 없습니다</title>
+<style>
+  body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f6f8fc;color:#202a3b;
+    font-family:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;text-align:center;padding:24px}
+  h1{font-size:22px;margin:0 0 8px}
+  p{margin:0 0 20px;color:#5b6678}
+  a{display:inline-block;padding:11px 20px;border-radius:12px;background:#2268e8;color:#fff;text-decoration:none;font-weight:700}
+</style>
+</head>
+<body>
+<main>
+  <h1>찾는 화면이 없습니다</h1>
+  <p>주소가 바뀌었거나 잘못 입력된 것 같아요.</p>
+  <a id="home" href="./">모든 도구 보기</a>
+</main>
+<script>
+  // 저장소 이름이 붙은 주소(계정.github.io/저장소/…)에서도 첫 화면으로 돌아가게 합니다.
+  var seg = location.pathname.split('/')[1] || '';
+  document.getElementById('home').href = /\.github\.io$/.test(location.hostname) && seg ? '/' + seg + '/' : '/';
+</script>
+</body>
+</html>
