@@ -2,6 +2,7 @@
 import { h, fill, icon, confirmBox } from '../core/dom.js';
 import { baseName, download } from '../core/files.js';
 import { dropzone } from '../core/ui.js';
+import { svgCanvas } from './_svg-canvas.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 const BLANK = '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400"></svg>';
@@ -52,17 +53,20 @@ function newShape(svg, type) {
 }
 
 function mount(root, ctx) {
-  let svg, name, url, opened = 0, saved, nodes = [], selected = 0, history = [], step = 0;
+  let svg, name, opened = 0, saved, nodes = [], selected = 0, history = [], step = 0;
   let applyFields = () => {};
-  const release = () => { if (url) URL.revokeObjectURL(url); url = null; };
-  ctx.onCleanup(() => { opened++; release(); });
+  const canvas = svgCanvas({ choose, commit: record });
+  ctx.onCleanup(() => { opened++; canvas.destroy(); });
 
-  const img = h('img', { class: 'svg-preview', alt: '편집 중인 SVG 미리보기' });
-  const pick = h('select', { class: 'inp', onchange: () => {
-    const next = pick.selectedIndex;
+  const pick = h('select', { class: 'inp', onchange: () => choose(pick.selectedIndex) });
+  function choose(index) {
     applyFields();
-    selected = next; pick.selectedIndex = next; showProperties();
-  } });
+    selected = index;
+    history[step].selected = index;
+    pick.selectedIndex = index;
+    canvas.select(index);
+    showProperties();
+  }
   const props = h('div', { class: 'svg-properties' });
   const fileTitle = h('strong', { class: 'svg-filename' });
   const button = (label, glyph, action, cls = '') => h('button', { type: 'button', class: 'btn ' + cls, onclick: action }, icon(glyph), label);
@@ -83,10 +87,6 @@ function mount(root, ctx) {
   }, 'btn-primary');
 
   function paint() {
-    const previous = url;
-    url = URL.createObjectURL(new Blob([history[step].xml], { type: 'image/svg+xml' }));
-    img.src = url;
-    if (previous) URL.revokeObjectURL(previous);
     nodes = drawingElements(svg);
     selected = Math.max(0, Math.min(selected, nodes.length - 1));
     fill(pick, nodes.length ? nodes.map((el, i) => {
@@ -97,6 +97,7 @@ function mount(root, ctx) {
     pick.disabled = remove.disabled = !nodes.length;
     undo.disabled = step === 0;
     redo.disabled = step === history.length - 1;
+    canvas.show(svg, nodes, selected);
     showProperties();
   }
 
@@ -144,11 +145,12 @@ function mount(root, ctx) {
       fields.push(labelFor(title, widget, isText || ['d', 'points', 'transform'].includes(key)));
       controls.push(() => {
         const value = isText ? input.value : input.value.trim();
-        if (value === old) return;
+        if (value === old) return false;
         if (isText) el.textContent = value;
         else if (!value) { el.style.removeProperty(key); el.removeAttribute(key); }
         else if (useStyle) el.style.setProperty(key, value, el.style.getPropertyPriority(key));
         else el.setAttribute(key, value);
+        return true;
       });
     }
     if (['text', 'tspan'].includes(el.localName) && !el.childElementCount) field('content');
@@ -159,8 +161,11 @@ function mount(root, ctx) {
     }
     const apply = h('button', { type: 'submit', class: 'btn' }, '변경 적용');
     applyFields = () => {
-      controls.forEach(applyField => applyField());
-      record();
+      let changed = false;
+      for (const applyField of controls) {
+        if (applyField()) changed = true;
+      }
+      if (changed) record();
     };
     fill(props, h('form', { class: 'svg-fields', onsubmit: event => {
       event.preventDefault();
@@ -171,7 +176,8 @@ function mount(root, ctx) {
   const editor = h('div', { class: 'svg-editor' },
     h('div', { class: 'svg-editor-bar' }, fileTitle, h('div', { class: 'row' }, undo, redo, save)),
     h('div', { class: 'svg-workspace' },
-      h('div', { class: 'svg-board' }, img),
+      h('div', { class: 'svg-artboard' }, h('div', { class: 'svg-board' }, canvas.stage),
+        h('p', { class: 'hint' }, '도형이나 글자를 눌러 끌면 이동합니다. 모서리 손잡이를 끌면 크기가 바뀝니다.')),
       h('section', { class: 'panel svg-inspector' },
         h('h2', null, '요소 편집'),
         h('label', { class: 'svg-field' }, h('span', null, '편집할 요소'), pick), props,
@@ -200,7 +206,7 @@ function mount(root, ctx) {
     }
   }
   function start() {
-    opened++; release(); history = []; nodes = []; svg = null; saved = null; applyFields = () => {};
+    opened++; canvas.clear(); history = []; nodes = []; svg = null; saved = null; applyFields = () => {};
     fill(root, dropzone({ accept: '.svg,image/svg+xml', title: '편집할 SVG 열기',
       hint: 'SVG 파일 한 개를 여기에 놓거나 선택하세요.', onFiles: read }),
       h('div', { class: 'svg-start' }, button('빈 SVG로 시작', 'plus', () => { opened++; open(BLANK, '그림.svg'); })));
@@ -212,6 +218,7 @@ function mount(root, ctx) {
 
 export default { mount, help: [
   'SVG 파일을 열거나 빈 그림에서 시작하세요.',
+  '그림에서 도형이나 글자를 누르고 원하는 위치로 끌어 보세요. 모서리 손잡이를 끌면 비율을 유지하며 크기가 바뀝니다.',
   '편집할 요소를 고른 뒤 색, 좌표, 글자 등을 바꾸고 변경 적용을 누르세요. 사각형, 원, 글자도 추가할 수 있습니다.',
   'SVG 저장을 누르면 편집한 벡터 파일이 내려받아집니다.',
 ] };
