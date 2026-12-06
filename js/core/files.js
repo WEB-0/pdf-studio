@@ -70,21 +70,41 @@ export async function readBytes(file) {
 }
 export const readText = (file, enc = 'utf-8') => file.arrayBuffer().then(b => new TextDecoder(enc).decode(b));
 
+function uniqueOutputNames(outputs) {
+  const names = outputs.map(o => safeName(o.name || '결과'));
+  // 이미 번호가 붙은 원래 이름도 먼저 확보합니다.
+  const reserved = new Set(names);
+  const nextSuffix = new Map();
+  return names.map(name => {
+    if (!nextSuffix.has(name)) {
+      nextSuffix.set(name, 2);
+      return name;
+    }
+    const dot = name.lastIndexOf('.');
+    const stem = dot > 0 ? name.slice(0, dot) : name;
+    const extension = name.slice(stem.length);
+    let suffix = nextSuffix.get(name);
+    let candidate;
+    do {
+      candidate = `${stem} (${suffix++})${extension}`;
+    } while (reserved.has(candidate));
+    nextSuffix.set(name, suffix);
+    reserved.add(candidate);
+    return candidate;
+  });
+}
+
 /**
  * 도구가 돌려준 결과를 { name, blob } 배열로 맞춥니다.
  * 결과 하나는 { name, blob } 또는 { name, bytes } 형태입니다.
  */
 export function normOutputs(out) {
   const list = (Array.isArray(out) ? out : [out]).filter(Boolean);
-  const seen = new Map();
-  return list.map(o => {
-    let name = safeName(o.name || '결과');
+  const names = uniqueOutputNames(list);
+  return list.map((o, i) => {
+    const name = names[i];
     const type = MIME[extOf(name)] || (o.blob && o.blob.type) || 'application/octet-stream';
     const blob = o.blob ? (o.blob.type ? o.blob : new Blob([o.blob], { type })) : new Blob([o.bytes ?? o.text ?? ''], { type });
-    // 같은 이름이 겹치면 (2), (3) … 을 붙입니다.
-    const n = (seen.get(name) || 0) + 1;
-    seen.set(name, n);
-    if (n > 1) name = baseName(name) + ` (${n})` + (extOf(name) ? '.' + extOf(name) : '');
     return { ...o, name, blob };
   });
 }
@@ -108,10 +128,11 @@ export function download(blob, name) {
 export async function zipOutputs(outputs, onProgress) {
   const JSZip = await lib.jszip();
   const zip = new JSZip();
-  for (const o of outputs) {
+  const names = uniqueOutputNames(outputs);
+  for (const [i, o] of outputs.entries()) {
     // 이미 압축된 형식은 다시 압축하지 않습니다.
     const stored = /^(jpe?g|png|webp|pdf|zip|docx|xlsx|pptx|hwpx)$/.test(extOf(o.name));
-    zip.file(o.name, o.blob, { compression: stored ? 'STORE' : 'DEFLATE' });
+    zip.file(names[i], o.blob, { compression: stored ? 'STORE' : 'DEFLATE' });
   }
   return zip.generateAsync({ type: 'blob' }, m => onProgress && onProgress(m.percent / 100));
 }
