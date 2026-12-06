@@ -2,7 +2,7 @@
 
 **사이트 주소** · <https://web-0.github.io/pdf-studio/>
 
-수업 전에 여러 학습지를 한 파일로 묶거나, 학급 소식을 올리기 전에 사진 속 이름표를 가려야 할 때가 있습니다. **내 마음대로 PDF**는 이런 일을 브라우저에서 바로 처리하는 학교용 PDF·이미지 작업실입니다. 설치나 회원가입 없이 66가지 도구를 쓸 수 있습니다.
+수업 전에 여러 학습지를 한 파일로 묶거나, 학급 소식을 올리기 전에 사진 속 이름표를 가려야 할 때가 있습니다. **내 마음대로 PDF**는 이런 일을 브라우저에서 바로 처리하는 학교용 PDF·이미지 작업실입니다. 설치나 회원가입 없이 67가지 도구를 쓸 수 있습니다.
 
 [![내 마음대로 PDF 첫 화면. 학교 업무 바로가기와 도구 검색을 제공합니다.](assets/studio-preview.webp)](https://web-0.github.io/pdf-studio/)
 
@@ -15,6 +15,7 @@
 | 가정통신문 한글 파일을 PDF로 배포하고 싶어요. | [한글 → PDF](https://web-0.github.io/pdf-studio/#/hwp-to-pdf) |
 | 스캔한 명단에서 이름과 전화번호를 가리고 싶어요. | [개인정보 가리기](https://web-0.github.io/pdf-studio/#/redact) |
 | 학급 활동 사진에서 얼굴이나 이름표를 가리고 싶어요. | [모자이크·가리기](https://web-0.github.io/pdf-studio/#/image-mosaic) |
+| 활동지에 넣을 SVG 그림의 색이나 글자를 고치고 싶어요. | [SVG 이미지 편집](https://web-0.github.io/pdf-studio/#/svg-edit) |
 | 첨부 용량 제한에 맞춰 파일을 줄이고 싶어요. | [PDF 용량 줄이기](https://web-0.github.io/pdf-studio/#/compress) · [이미지 용량 줄이기](https://web-0.github.io/pdf-studio/#/image-compress) |
 
 도구 이름이 떠오르지 않으면 검색창에 **도장**, **학습지**, **HEIC**처럼 할 일이나 파일 형식을 입력하세요. 별을 누른 도구는 즐겨찾기에서 다시 열 수 있습니다.

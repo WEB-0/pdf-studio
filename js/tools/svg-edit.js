@@ -1,0 +1,217 @@
+// 편집 모델은 분리된 XML 문서에 보관하고, 미리보기에는 이미지 URL만 전달합니다.
+import { h, fill, icon, confirmBox } from '../core/dom.js';
+import { baseName, download } from '../core/files.js';
+import { dropzone } from '../core/ui.js';
+
+const NS = 'http://www.w3.org/2000/svg';
+const BLANK = '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400"></svg>';
+const shapes = {
+  rect: ['사각형', 'x', 'y', 'width', 'height', 'rx'],
+  circle: ['원', 'cx', 'cy', 'r'],
+  ellipse: ['타원', 'cx', 'cy', 'rx', 'ry'],
+  line: ['선', 'x1', 'y1', 'x2', 'y2'],
+  path: ['경로', 'd'], polygon: ['다각형', 'points'], polyline: ['꺾은선', 'points'],
+  text: ['글자', 'x', 'y', 'font-size'], tspan: ['글자 조각', 'x', 'y', 'font-size'],
+  g: ['그룹', 'transform'], use: ['복제 도형', 'x', 'y'], image: ['삽입 이미지', 'x', 'y', 'width', 'height'],
+};
+const labels = {
+  x: '가로 위치', y: '세로 위치', cx: '중심 X', cy: '중심 Y', r: '반지름', rx: '가로 반지름', ry: '세로 반지름',
+  width: '너비', height: '높이', x1: '시작 X', y1: '시작 Y', x2: '끝 X', y2: '끝 Y', d: '경로 데이터',
+  points: '꼭짓점 좌표', 'font-size': '글자 크기', transform: '변환', fill: '채우기', stroke: '선 색', 'stroke-width': '선 두께',
+};
+const serialize = node => new XMLSerializer().serializeToString(node);
+
+function parse(source) {
+  const doc = new DOMParser().parseFromString(source, 'image/svg+xml');
+  const el = doc.documentElement;
+  if (doc.getElementsByTagName('parsererror').length || el.localName !== 'svg' || el.namespaceURI !== NS) {
+    throw new Error('SVG 그림을 읽지 못했습니다. 파일 형식과 XML 문법을 확인해 주세요.');
+  }
+  return el;
+}
+
+function drawingElements(svg) {
+  return Array.from(svg.querySelectorAll(Object.keys(shapes).join(','))).filter(el =>
+    el.namespaceURI === NS && !el.closest('defs,clipPath,mask,marker,pattern,symbol,foreignObject,metadata'));
+}
+
+function newShape(svg, type) {
+  const box = svg.viewBox.baseVal;
+  const w = box.width || svg.width.baseVal.value || 300;
+  const h = box.height || svg.height.baseVal.value || 150;
+  const x = box.x + w / 2, y = box.y + h / 2;
+  const el = svg.ownerDocument.createElementNS(NS, type);
+  const attrs = {
+    rect: { x: x - w / 5, y: y - h / 6, width: w * .4, height: h / 3, fill: '#557568' },
+    circle: { cx: x, cy: y, r: Math.min(w, h) / 6, fill: '#ae593e' },
+    text: { x, y, 'text-anchor': 'middle', 'font-size': h / 9, fill: '#293c35' },
+  }[type];
+  for (const [key, val] of Object.entries(attrs)) el.setAttribute(key, typeof val === 'number' ? String(+val.toFixed(3)) : val);
+  if (type === 'text') el.textContent = '글자';
+  return el;
+}
+
+function mount(root, ctx) {
+  let svg, name, url, opened = 0, saved, nodes = [], selected = 0, history = [], step = 0;
+  let applyFields = () => {};
+  const release = () => { if (url) URL.revokeObjectURL(url); url = null; };
+  ctx.onCleanup(() => { opened++; release(); });
+
+  const img = h('img', { class: 'svg-preview', alt: '편집 중인 SVG 미리보기' });
+  const pick = h('select', { class: 'inp', onchange: () => {
+    const next = pick.selectedIndex;
+    applyFields();
+    selected = next; pick.selectedIndex = next; showProperties();
+  } });
+  const props = h('div', { class: 'svg-properties' });
+  const fileTitle = h('strong', { class: 'svg-filename' });
+  const button = (label, glyph, action, cls = '') => h('button', { type: 'button', class: 'btn ' + cls, onclick: action }, icon(glyph), label);
+  const undo = button('실행 취소', 'undo', () => restore(step - 1), 'btn-sm');
+  const redo = button('다시 실행', 'redo', () => restore(step + 1), 'btn-sm');
+  const remove = button('선택 요소 삭제', 'trash', () => { if (nodes[selected]) { nodes[selected].remove(); record(); } }, 'btn-sm');
+  const addButtons = [['rect', '사각형', 'square'], ['circle', '원', 'circle'], ['text', '글자', 'text']].map(([type, label, glyph]) =>
+    button(label, glyph, () => {
+      applyFields();
+      svg.append(newShape(svg, type));
+      selected = drawingElements(svg).length - 1;
+      record();
+    }, 'btn-sm'));
+  const save = button('SVG 저장', 'download', () => {
+    applyFields();
+    saved = history[step].xml;
+    download(new Blob([saved], { type: 'image/svg+xml' }), baseName(name) + '_편집.svg');
+  }, 'btn-primary');
+
+  function paint() {
+    const previous = url;
+    url = URL.createObjectURL(new Blob([history[step].xml], { type: 'image/svg+xml' }));
+    img.src = url;
+    if (previous) URL.revokeObjectURL(previous);
+    nodes = drawingElements(svg);
+    selected = Math.max(0, Math.min(selected, nodes.length - 1));
+    fill(pick, nodes.length ? nodes.map((el, i) => {
+      const text = el.id || (['text', 'tspan'].includes(el.localName) ? el.textContent.trim().slice(0, 24) : '');
+      return h('option', { value: String(i) }, (i + 1) + '. ' + shapes[el.localName][0] + (text ? ' · ' + text : ''));
+    }) : h('option', null, '도형이나 글자를 추가하세요'));
+    pick.selectedIndex = selected;
+    pick.disabled = remove.disabled = !nodes.length;
+    undo.disabled = step === 0;
+    redo.disabled = step === history.length - 1;
+    showProperties();
+  }
+
+  function record() {
+    const xml = serialize(svg);
+    if (history[step]?.xml === xml) return;
+    history.splice(step + 1);
+    history.push({ xml, selected });
+    // 큰 그림도 이력을 무제한 보관하지 않습니다.
+    let size = history.reduce((n, entry) => n + entry.xml.length, 0);
+    while (history.length > 1 && (history.length > 25 || size > 8_000_000)) size -= history.shift().xml.length;
+    step = history.length - 1;
+    paint();
+  }
+  function restore(index) {
+    if (!history[index]) return;
+    step = index;
+    svg = parse(history[step].xml);
+    selected = history[step].selected;
+    paint();
+  }
+
+  function showProperties() {
+    const el = nodes[selected];
+    applyFields = () => {};
+    if (!el) { fill(props); return; }
+    const fields = [];
+    const controls = [];
+    const labelFor = (text, control, wide = false) =>
+      h('label', { class: 'svg-field' + (wide ? ' wide' : '') }, h('span', null, text), control);
+    function field(key) {
+      const isText = key === 'content';
+      const isPaint = key === 'fill' || key === 'stroke';
+      const useStyle = !isText && (isPaint || key === 'stroke-width' || key === 'font-size' || el.style.getPropertyValue(key));
+      const old = isText ? el.textContent : el.style.getPropertyValue(key) || el.getAttribute(key) || '';
+      const title = isText ? '글자 내용' : labels[key];
+      const input = h(key === 'd' || key === 'points' ? 'textarea' : 'input',
+        { class: 'inp', value: old, 'aria-label': title, placeholder: isPaint ? '상속' : '', autocomplete: 'off' });
+      let widget = input;
+      if (isPaint) {
+        const color = h('input', { class: 'svg-swatch', type: 'color', value: /^#[\da-f]{6}$/i.test(old) ? old : '#293c35',
+          'aria-label': title + ' 색상표', oninput: e => { input.value = e.target.value; } });
+        widget = h('div', { class: 'svg-paint' }, input, color);
+      }
+      fields.push(labelFor(title, widget, isText || ['d', 'points', 'transform'].includes(key)));
+      controls.push(() => {
+        const value = isText ? input.value : input.value.trim();
+        if (value === old) return;
+        if (isText) el.textContent = value;
+        else if (!value) { el.style.removeProperty(key); el.removeAttribute(key); }
+        else if (useStyle) el.style.setProperty(key, value, el.style.getPropertyPriority(key));
+        else el.setAttribute(key, value);
+      });
+    }
+    if (['text', 'tspan'].includes(el.localName) && !el.childElementCount) field('content');
+    for (const key of shapes[el.localName].slice(1)) field(key);
+    if (el.localName !== 'image') {
+      if (el.localName !== 'line') field('fill');
+      field('stroke'); field('stroke-width');
+    }
+    const apply = h('button', { type: 'submit', class: 'btn' }, '변경 적용');
+    applyFields = () => {
+      controls.forEach(applyField => applyField());
+      record();
+    };
+    fill(props, h('form', { class: 'svg-fields', onsubmit: event => {
+      event.preventDefault();
+      applyFields();
+    } }, fields, apply));
+  }
+
+  const editor = h('div', { class: 'svg-editor' },
+    h('div', { class: 'svg-editor-bar' }, fileTitle, h('div', { class: 'row' }, undo, redo, save)),
+    h('div', { class: 'svg-workspace' },
+      h('div', { class: 'svg-board' }, img),
+      h('section', { class: 'panel svg-inspector' },
+        h('h2', null, '요소 편집'),
+        h('label', { class: 'svg-field' }, h('span', null, '편집할 요소'), pick), props,
+        h('div', { class: 'svg-add' }, h('h3', null, '요소 추가'), h('div', { class: 'row' }, addButtons)),
+        remove)),
+    button('다른 파일 열기', 'upload', async () => {
+      applyFields();
+      if (saved !== history[step].xml && !await confirmBox('다른 파일을 열까요?', '저장하려면 편집 화면에서 SVG 저장을 눌러 주세요.', '다른 파일 열기')) return;
+      start();
+    }));
+  function open(source, filename) {
+    svg = parse(source);
+    name = filename; fileTitle.textContent = name;
+    selected = 0; step = 0;
+    saved = serialize(svg); history = [{ xml: saved, selected }];
+    fill(root, editor); paint();
+  }
+  async function read(files) {
+    const ticket = ++opened;
+    const file = files[0];
+    try {
+      const source = await file.text();
+      if (ticket === opened) open(source, file.name);
+    } catch (error) {
+      if (ticket === opened) ctx.toast(error.message, 'error');
+    }
+  }
+  function start() {
+    opened++; release(); history = []; nodes = []; svg = null; saved = null; applyFields = () => {};
+    fill(root, dropzone({ accept: '.svg,image/svg+xml', title: '편집할 SVG 열기',
+      hint: 'SVG 파일 한 개를 여기에 놓거나 선택하세요.', onFiles: read }),
+      h('div', { class: 'svg-start' }, button('빈 SVG로 시작', 'plus', () => { opened++; open(BLANK, '그림.svg'); })));
+  }
+
+  start();
+  if (ctx.initialFiles?.length) read(ctx.initialFiles);
+}
+
+export default { mount, help: [
+  'SVG 파일을 열거나 빈 그림에서 시작하세요.',
+  '편집할 요소를 고른 뒤 색, 좌표, 글자 등을 바꾸고 변경 적용을 누르세요. 사각형, 원, 글자도 추가할 수 있습니다.',
+  'SVG 저장을 누르면 편집한 벡터 파일이 내려받아집니다.',
+] };

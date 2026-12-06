@@ -51,12 +51,6 @@ button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit
   max-width:1320px;margin:0 auto;padding:30px 28px 26px;
   display:flex;align-items:flex-end;justify-content:space-between;gap:32px;
 }
-.eyebrow{
-  font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;
-  color:var(--ink-3);text-transform:uppercase;margin-bottom:12px;
-  display:flex;align-items:center;gap:9px;
-}
-.eyebrow::before{content:"";width:16px;height:1px;background:var(--seal);display:block}
 h1{
   font-family:var(--display);font-weight:700;font-size:38px;letter-spacing:-.01em;
   margin:0 0 10px;line-height:1.2;
@@ -296,6 +290,8 @@ details.help[open] summary::before{content:"− "}
 @media (prefers-reduced-motion:reduce){
   *{animation-duration:.001ms !important;transition-duration:.001ms !important}
 }
+.creator-credit{padding:16px 24px 24px;text-align:center;color:#66685e;font-size:12px}
+.creator-credit a{color:inherit;margin-inline:5px}
 </style>
 
 <style id="ps-theme">
@@ -315,8 +311,7 @@ body{letter-spacing:-.01em;word-break:keep-all}
 .ps-crumbs{margin-top:20px;font-size:12px;color:var(--ink-3)}
 .ps-crumbs span:before{content:"/";margin-right:14px}
 .masthead{border:0;background:transparent}.masthead-in{align-items:center;padding-block:16px 24px}
-.eyebrow,.hero-seal .cap,.sec-title,.lab .val{font-family:var(--ui);letter-spacing:0;text-transform:none}
-.eyebrow{font-size:12px;margin-bottom:8px}.eyebrow:before{display:none}
+.hero-seal .cap,.sec-title,.lab .val{font-family:var(--ui);letter-spacing:0;text-transform:none}
 h1{font-family:"Studio Batang","AppleMyungjo",Batang,serif;font-size:clamp(28px,3vw,40px);letter-spacing:-.05em}
 .hero-seal{background:#f8eedc}.hero-seal .cap{font-size:12px}
 .shell{gap:18px;padding-bottom:60px;align-items:start}.stage{padding:0;min-width:0}
@@ -348,7 +343,6 @@ input[type=range]{accent-color:var(--action)}
 <header class="masthead">
   <div class="masthead-in">
     <div>
-      <div class="eyebrow">여의도중학교 · 김가현 제작</div>
       <h1>서명 · 도장 스튜디오<span class="dot">.</span></h1>
       <p class="lede">성함만 넣으면 서명 12종과 도장 7종이 한 번에 만들어집니다. 전부 <b>배경 없는 고해상도 PNG</b>라 나이스·한글·워드에 그대로 얹을 수 있어요.</p>
     </div>
@@ -627,6 +621,8 @@ input[type=range]{accent-color:var(--action)}
     </section>
   </main>
 </div>
+
+<footer class="creator-credit">여의도중학교 · 김가현 제작 <a href="mailto:claude@snu.ac.kr">claude@snu.ac.kr</a></footer>
 
 <div id="toast"></div>
 
