@@ -39,11 +39,13 @@ export function fill(el, ...kids) {
 }
 
 // ── 아이콘 (24×24, 선 굵기 1.5) ──────────────────────────────────────────
+// Selected paths adapted from pqoqubbw/icons (MIT), see assets/licenses/pqoqubbw-icons.txt.
 const P = {
+  arrowUpRight: '<path d="M7 7H17v10M7 17 17 7"/>',
   cube: '<path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/>',
-  search: '<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>',
+  search: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
   star: '<path d="m12 3.6 2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8L12 3.6Z"/>',
-  arrowR: '<path d="M5 12h14m-5-5 5 5-5 5"/>',
+  arrowR: '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
   arrowL: '<path d="M19 12H5m5-5-5 5 5 5"/>',
   up: '<path d="m6 14 6-6 6 6"/>',
   down: '<path d="m6 10 6 6 6-6"/>',
@@ -51,11 +53,11 @@ const P = {
   plus: '<path d="M12 5v14M5 12h14"/>',
   minus: '<path d="M5 12h14"/>',
   check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
-  upload: '<path d="M12 16V4m0 0-4 4m4-4 4 4"/><path d="M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3"/>',
-  download: '<path d="M12 4v12m0 0-4-4m4 4 4-4"/><path d="M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3"/>',
+  upload: '<path d="M4.2 15.1A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.2"/><g><path d="M12 13v8"/><path d="m8 17 4-4 4 4"/></g>',
+  download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><g><polyline points="7 10 12 15 17 10"/><path d="M12 15V3"/></g>',
   lock: '<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/>',
   unlock: '<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 7.6-1.7M12 15v2"/>',
-  shield: '<path d="M12 3 5 6v5.5c0 4.3 2.9 7.6 7 9.5 4.1-1.9 7-5.2 7-9.5V6l-7-3Z"/><path d="m9 12 2.2 2.2L15 10.4"/>',
+  shield: '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>',
   file: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z"/><path d="M14 3v5h5"/>',
   files: '<path d="M15 3H9a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7l-4-4Z"/><path d="M15 3v4h4M5 7v12a2 2 0 0 0 2 2h8"/>',
   merge: '<path d="M8 3H5a2 2 0 0 0-2 2v6m13-8h3a2 2 0 0 1 2 2v6M6 8v5l6 4 6-4V8M12 17v5m-3-3 3 3 3-3"/>',
@@ -78,7 +80,7 @@ const P = {
   droplet: '<path d="M12 3.500c3.500 4 5.500 6.800 5.500 9.700a5.500 5.500 0 0 1-11 0c0-2.900 2-5.700 5.500-9.700Z"/>',
   hash: '<path d="M9 4 7 20M17 4l-2 16M4.500 9h16M3.500 15h16"/>',
   header: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M7.500 7h9M7.500 17h9"/>',
-  layers: '<path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12.500 9 5 9-5"/><path d="m3 17 9 5 9-5" opacity=".5"/>',
+  layers: '<path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/>',
   crop: '<path d="M7 2v15h15M2 7h15v15"/>',
   resize: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 15l6-6m0 0h-4m4 0v4"/>',
   info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-9.500v.500"/>',
@@ -112,7 +114,7 @@ const P = {
   scan: '<path d="M4 8V6a2 2 0 0 1 2-2h2m8 0h2a2 2 0 0 1 2 2v2m0 8v2a2 2 0 0 1-2 2h-2m-8 0H6a2 2 0 0 1-2-2v-2M3 12h18"/>',
   idcard: '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M5.500 16c.700-1.500 2-2.300 3.500-2.300s2.800.800 3.500 2.300M15 10h3.500M15 13.500h3.500"/>',
   qr: '<rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2.500v2.500H14zM17.500 17.500H20V20h-2.500zM20 14v1M14 19.500v.500"/>',
-  stamp: '<path d="M9 13V9.500a3 3 0 1 1 6 0V13"/><path d="M6 13h12a1 1 0 0 1 1 1v3H5v-3a1 1 0 0 1 1-1ZM4 20.500h16"/>',
+  stamp: '<path d="M14 13V8.5C14 7 15 7 15 5a3 3 0 0 0-6 0c0 2 1 2 1 3.5V13"/><path d="M20 15.5a2.5 2.5 0 0 0-2.5-2.5h-11A2.5 2.5 0 0 0 4 15.5V17a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1z"/><path d="M5 22h14"/>',
   print: '<path d="M7 8V4h10v4M7 17H5a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2"/><rect x="7" y="14" width="10" height="6" rx="1"/>',
   hwp: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z"/><path d="M14 3v5h5M9 12.500h6M12 12.500V11m-2.500 6.500a2.500 2 0 1 0 5 0 2.500 2 0 0 0-5 0Z"/>',
   help: '<circle cx="12" cy="12" r="9"/><path d="M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.700.400-1 1-1 1.700m0 3v.200"/>',

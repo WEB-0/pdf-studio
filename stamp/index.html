@@ -3,6 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#faf9f5">
 <title>서명·도장 만들기 — 내 마음대로 PDF</title>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -297,55 +299,35 @@ details.help[open] summary::before{content:"− "}
 </style>
 
 <style id="ps-theme">
-/* 도구 모음 사이트와 같은 모양으로 맞추는 덮어쓰기 */
+@font-face{font-family:"Studio Batang";src:url("../assets/studio-headings.woff2") format("woff2");font-weight:700;font-display:swap}
 :root{
-  --paper:#fff; --panel:#fff; --wash:#f4f4f5; --ink:#0a0a0a; --ink-2:#3f3f46; --ink-3:#71717a;
-  --rule:#e4e4e7; --rule-soft:#f0f0f2; --radius:14px;
-  --ease:cubic-bezier(.22,1,.36,1); --spring:cubic-bezier(.34,1.56,.64,1);
+  --paper:#faf9f5;--wash:#f2f1eb;--ink:#242520;--ink-2:#494b43;--ink-3:#66685e;
+  --rule:#dddcd3;--rule-soft:#e9e7df;--radius:12px;--action:#ad3c20
 }
 body{letter-spacing:-.01em;word-break:keep-all}
-::selection{background:#18181b;color:#fff}
-.ps-top{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.72);backdrop-filter:saturate(1.6) blur(16px)}
-.ps-top-in{max-width:1320px;margin:0 auto;padding:14px 28px;display:flex;align-items:center;justify-content:space-between;gap:16px}
-.ps-brand{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:700;letter-spacing:-.5px;color:var(--ink);text-decoration:none}
-.ps-brand svg{width:28px;height:28px;transition:transform .6s var(--spring)}
-.ps-brand:hover svg{transform:rotate(-12deg) scale(1.08)}
-.ps-right{display:flex;align-items:center;gap:6px}
-.ps-pill{font-size:12px;color:var(--ink-3);border:1px solid var(--rule);border-radius:999px;padding:6px 12px;margin-right:6px}
-.ps-link{font-size:13px;font-weight:550;color:var(--ink-2);text-decoration:none;padding:6px 10px;border-radius:8px;transition:background .2s,color .2s}
-.ps-link:hover{background:var(--wash);color:var(--ink)}
-.ps-crumbs{max-width:1320px;margin:0 auto;padding:18px 28px 0;display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--ink-3)}
-.ps-crumbs a{color:var(--ink-2);font-weight:550;text-decoration:none;padding:5px 10px;border-radius:8px;margin-left:-10px}
-.ps-crumbs a:hover{background:var(--wash);color:var(--ink)}
-.ps-crumbs span::before{content:"/";margin-right:10px;color:#d4d4d8}
-.masthead{border-bottom:0;background:transparent;animation:psRise .5s var(--ease) both}
-.masthead-in{padding:14px 28px 22px;align-items:center}
-.eyebrow{font-family:var(--ui);font-size:12px;letter-spacing:0;text-transform:none;margin-bottom:8px}
-.eyebrow::before{display:none}
-h1{font-family:var(--ui);font-size:30px;font-weight:700;letter-spacing:-.035em;margin-bottom:6px}
-.lede{font-size:14px;color:var(--ink-3)}
-.hero-seal{background:#fff;box-shadow:0 1px 2px #0000000a}
-.hero-seal .cap,.sec-title,.lab .val{font-family:var(--ui);letter-spacing:0;text-transform:none}
-.hero-seal .cap{font-size:11.5px}
-.shell{gap:18px;padding:0 28px 60px;align-items:start}
-.sidebar{border:1px solid var(--rule);border-radius:var(--radius);box-shadow:0 1px 2px #0000000a;top:76px;max-height:calc(100vh - 92px);animation:psRise .5s var(--ease) .05s both}
-.stage{padding:0 0 60px;animation:psRise .5s var(--ease) .12s both}
-.sec-title{font-size:13px;font-weight:650;color:var(--ink-2)}
-.sec-title .num{color:var(--ink-3);font-weight:500;font-variant-numeric:tabular-nums}
-.btn{font-weight:550;color:var(--ink-2);box-shadow:0 1px 2px #0000000a;transition:background .2s,border-color .2s,color .2s,transform .18s var(--ease)}
-.btn:hover{background:var(--wash);border-color:#d4d4d8;color:var(--ink)}
-.btn:active:not(:disabled){transform:scale(.96)}
-.btn-seal,.btn-ink{background:#18181b;border-color:#18181b;color:#fff;box-shadow:0 1px 2px #0003,inset 0 1px 0 #ffffff26}
-.btn-seal:hover,.btn-ink:hover{background:#27272a;border-color:#27272a;color:#fff}
-.inp:focus{box-shadow:0 0 0 3px #18181b14}
-input[type=range]{accent-color:#18181b}
-.track.on{background:#18181b}
-.track::after{transition:transform .35s var(--spring)}
-.sw{transition:transform .25s var(--spring)}
-:focus-visible{outline:3px solid #a1a1aa;border-radius:6px}
-@keyframes psRise{from{opacity:0;transform:translateY(12px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
-@media(max-width:900px){.ps-pill,.ps-link:first-of-type{display:none}.shell{padding:0 16px 40px}.sidebar{position:static;max-height:none}.ps-top-in,.ps-crumbs,.masthead-in{padding-left:16px;padding-right:16px}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.ps-top{position:sticky;top:0;z-index:50;border-bottom:1px solid var(--rule);background:var(--paper)}
+.ps-top-in,.ps-crumbs,.masthead-in,.shell{max-width:1320px;margin-inline:auto;padding-inline:clamp(18px,4.5vw,64px)}
+.ps-top-in{display:flex;align-items:center;justify-content:space-between;gap:16px;height:68px}
+.ps-brand{display:inline-flex;align-items:center;gap:10px;font-size:19px;font-weight:760;letter-spacing:-.055em;color:var(--ink);text-decoration:none}
+.ps-right,.ps-crumbs{display:flex;align-items:center;gap:14px}
+.ps-link,.ps-crumbs a{color:var(--ink-2);font-size:13px;font-weight:600;text-decoration:none}
+.ps-link:hover,.ps-crumbs a:hover{color:var(--action)}
+.ps-crumbs{margin-top:20px;font-size:12px;color:var(--ink-3)}
+.ps-crumbs span:before{content:"/";margin-right:14px}
+.masthead{border:0;background:transparent}.masthead-in{align-items:center;padding-block:16px 24px}
+.eyebrow,.hero-seal .cap,.sec-title,.lab .val{font-family:var(--ui);letter-spacing:0;text-transform:none}
+.eyebrow{font-size:12px;margin-bottom:8px}.eyebrow:before{display:none}
+h1{font-family:"Studio Batang","AppleMyungjo",Batang,serif;font-size:clamp(28px,3vw,40px);letter-spacing:-.05em}
+.hero-seal{background:#f8eedc}.hero-seal .cap{font-size:12px}
+.shell{gap:18px;padding-bottom:60px;align-items:start}.stage{padding:0;min-width:0}
+.sidebar{border:1px solid var(--rule);border-radius:var(--radius);top:84px;max-height:calc(100vh - 100px)}
+.sec-title{font-size:14px;font-weight:650}.sec-title .num{color:var(--action)}
+.btn-seal,.btn-ink,.track.on{background:var(--action);color:white;border-color:var(--action)}
+.btn-seal:hover,.btn-ink:hover{background:#88301b;color:white;border-color:#88301b}
+input[type=range]{accent-color:var(--action)}
+:focus-visible{outline:3px solid #996440;outline-offset:2px}
+@media(max-width:1000px){.sidebar{position:static;max-height:none}}
+@media(max-width:620px){.ps-top-in{height:57px}.ps-brand{font-size:16px}.ps-brand img{width:28px;height:28px}.ps-right .ps-link:first-child{display:none}}
 </style>
 </head>
 <body>
@@ -353,16 +335,15 @@ input[type=range]{accent-color:#18181b}
 <!-- 도구 모음 사이트와 같은 위쪽 막대 -->
 <div class="ps-top"><div class="ps-top-in">
   <a href="../" class="ps-brand" aria-label="처음 화면으로">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></svg>
+    <img src="../favicon.svg" width="34" height="34" alt="">
     <span>내 마음대로 PDF</span>
   </a>
   <div class="ps-right">
-    <span class="ps-pill">파일이 서버로 전송되지 않아요</span>
     <a href="../#/image-remove-bg" class="ps-link">도장 사진 배경 지우기</a>
-    <a href="../" class="ps-link">모든 도구</a>
+    <a href="../#/tools" class="ps-link">전체 도구</a>
   </div>
 </div></div>
-<div class="ps-crumbs"><a href="../">← 모든 도구</a><span>만들기·보기</span></div>
+<div class="ps-crumbs"><a href="../#/tools">← 전체 도구</a><span>만들기·보기</span></div>
 
 <header class="masthead">
   <div class="masthead-in">

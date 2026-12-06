@@ -105,10 +105,10 @@ export const TOOLS = [
 
 /** 홈 화면의 “학교에서 자주 하는 일” */
 export const SCENARIOS = [
-  { text: 'PDF 여러 개를 하나로 합치기', id: 'merge' },
-  { text: '학습지 2쪽을 한 장에 모아 찍기', id: 'nup' },
-  { text: '한글(HWP) 파일을 PDF로', id: 'hwp-to-pdf' },
-  { text: '스캔한 문서에서 이름·번호 가리기', id: 'redact' },
+  { text: '여러 학습지를 한 파일로', id: 'merge' },
+  { text: '학습지 두 쪽을 종이 한 장에', id: 'nup' },
+  { text: '가정통신문을 배포용 PDF로', id: 'hwp-to-pdf' },
+  { text: '스캔한 명단에서 이름·번호 지우기', id: 'redact' },
   { text: '용량이 커서 안 보내지는 PDF 줄이기', id: 'compress' },
   { text: '사진을 500KB 이하로 줄이기', id: 'image-compress' },
   { text: '아이폰 사진(HEIC)을 JPG로', id: 'image-convert' },
