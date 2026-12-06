@@ -1,0 +1,350 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <!-- Small pictograms use one ink outline, opaque paper, and a category ink. -->
+  <defs>
+    <g id="sheet">
+      <path d="m8 4 17 .5 7 7-.6 23.5-24-.6Z" fill="#fff7e7"/>
+      <path d="m25 4.5-.2 7.2 7.2-.2Z" fill="#e5cfa6"/>
+    </g>
+    <g id="rules"><path d="m12 16 13 .2M12 21l11 .2m-11 5 8 .2" stroke="#98856b"/></g>
+    <g id="photo">
+      <path d="m3.5 8 32-1 .8 25.7-32 1Z" fill="#fff7e7"/>
+      <path d="m7 12 24.5-.8.6 16.8-24.5.7Z" fill="#e3ede6" stroke="none"/>
+      <path d="m7.4 25 7.2-8.3 4.5 4.4 4-3.9 9 7.2v3.7l-24.5.7Z" fill="currentColor"/>
+      <circle cx="25.7" cy="14.8" r="2" fill="#d7a14e" stroke="none"/>
+    </g>
+    <g id="page-tab">
+      <use href="#sheet"/>
+      <path d="m5 16 25 .3-.2 14.2L5 30Z" fill="currentColor"/>
+    </g>
+    <g id="scan-corners"><path d="M4 14V6h8m15 0h9v8m0 13v8h-9m-15 0H4v-8" stroke-width="2.3"/></g>
+    <g id="eraser-shape">
+      <path d="m5 24 16-17q1.5-1.5 3 0l9 8q1.5 1.5 0 3L18 34h-4Z" fill="#e9c5b1"/>
+      <path d="m15 14 11 10 7-7-11-11Z" fill="currentColor"/>
+      <path d="m7 25 8 7" stroke="#ffead8"/>
+    </g>
+    <g id="press-arrows" stroke="currentColor" stroke-width="2.5">
+      <path d="M20 3v8m-4-4 4 4 4-4m-4 30v-8m-4 4 4-4 4 4"/>
+    </g>
+    <g id="qr-blocks" fill="#35473d" stroke="none">
+      <path fill-rule="evenodd" d="M6 6h12v12H6Zm3 3v6h6V9Zm13-3h12v12H22Zm3 3v6h6V9ZM6 22h12v12H6Zm3 3v6h6v-6Z"/>
+      <path d="M11 11h2v2h-2zm16 0h2v2h-2zM11 27h2v2h-2zm11-5h6v6h-6zm8 0h4v3h-4zm-2 6h6v6h-6zm-6 3h3v3h-3z"/>
+    </g>
+    <g id="two-sheets">
+      <path d="m4 9 20-4 4 25-20 4Z" fill="currentColor"/>
+      <g transform="translate(7 3) scale(.86)"><use href="#sheet"/><use href="#rules"/></g>
+    </g>
+  </defs>
+
+  <!-- 정리 -->
+  <symbol id="split" viewBox="0 0 40 40">
+    <path d="m4 7 13-2 3 8-4 5 4 6-2 8-11 2Z" fill="#fff6e4"/>
+    <path d="m22 6 11 2 3 5-4 20-10-2 2-8-4-6 4-4Z" fill="#e4cfa7"/>
+    <path d="m8 13 5-.8m-4 6 4-.6m15-4 3 .4m-4 5 3 .4"/>
+  </symbol>
+  <symbol id="grid" viewBox="0 0 40 40">
+    <path d="m4 5 13-.5.4 13-13 .4Z" fill="currentColor"/>
+    <path d="m22 4 12 2-2 13-12-2Zm-17 18 13-.4.3 13-13 .4Z" fill="#fff4de"/>
+    <path d="m22 22 13 .5-.5 13-13-.4Z" fill="#d9b98b"/>
+    <path d="m8 11 6-.2m-5 17 5-.2m11-15 4 .6m-4 16 6 .1" stroke="#725e48"/>
+  </symbol>
+  <symbol id="extract" viewBox="0 0 40 40">
+    <g transform="rotate(-8 18 20)"><use href="#sheet"/><use href="#rules"/></g>
+    <path d="M20 19h7v-4l9 7-9 7v-4h-7Z" fill="currentColor"/>
+  </symbol>
+  <symbol id="trash" viewBox="0 0 40 40">
+    <path d="m8 13 24-.3-2 21q-8 2-19 0Z" fill="#ede4cf"/>
+    <path d="m6 10 27-4 .7 5-27 4Z" fill="currentColor"/>
+    <path d="m14 8-.3-3 8-1 .6 3m-7 11 .7 12m5-12v12m6-13-.8 12"/>
+  </symbol>
+  <symbol id="rotate" viewBox="0 0 40 40">
+    <g transform="translate(7 8) scale(.76) rotate(15 20 20)"><use href="#sheet"/><use href="#rules"/></g>
+    <path d="M4 23C2 10 13 3 25 7" fill="none" stroke="currentColor" stroke-width="3"/>
+    <path d="m22 2 8 7-10 2Z" fill="currentColor" stroke="none"/>
+  </symbol>
+  <symbol id="book" viewBox="0 0 40 40">
+    <path d="m2.5 9 16.5 1 17-4 1 24-17 5-17-2Z" fill="currentColor"/>
+    <path d="M5 6q7-1 14 4 6-5 14-6l1 23q-8 1-14 6-6-5-15-5Z" fill="#fff3d8"/>
+    <path d="m19 10 1 23M8 12l7 2m-7 4 7 2m9-7 6-2m-6 8 6-2" stroke="#927c5c"/>
+  </symbol>
+  <symbol id="poster" viewBox="0 0 40 40">
+    <use href="#photo"/><path d="m16 7 .7 26M4 20l32-1" stroke="#fff9eb" stroke-width="3"/>
+    <path d="m16 7 .7 26M4 20l32-1" stroke="#705b44" stroke-dasharray="2 3" stroke-width=".8"/>
+  </symbol>
+  <symbol id="halve" viewBox="0 0 40 40">
+    <path d="M3 8h15l-1 6 2 4-2 5 1 9H3Z" fill="#ffefcf"/>
+    <path d="m23 6 14 2-2 25-14-2 .2-7 2-6-1.7-4Z" fill="#f6e4c0"/>
+    <path d="M6 13h8m-8 5h7m-7 5h5m14-10 7 1m-8 5 7 1m-7 5 5 .6" stroke="currentColor"/>
+  </symbol>
+  <symbol id="bookmark" viewBox="0 0 40 40">
+    <path d="m7 7 23-4 3 28-24 5-3-3Z" fill="currentColor"/>
+    <path d="m10 7 20-4 3 26-21 4Z" fill="#fcf0d9"/>
+    <path d="m19 5 7-1 1 15-4-2-3 3Z" fill="#b9563b"/>
+    <path d="m14 25 13-2" stroke="#a68a65"/>
+  </symbol>
+
+  <!-- 편집 -->
+  <symbol id="edit" viewBox="0 0 40 40">
+    <g transform="translate(-1 3) scale(.88)"><use href="#sheet"/><use href="#rules"/></g>
+    <path d="m15 28 2-8L31 5q2-2 4 0l1 1q2 2 0 4L22 25Z" fill="#d4a74d"/>
+    <path d="m15 28 2-8 5 5Z" fill="#ffe8c1"/><path d="m15 28 1-4 2 2Z" fill="#493f35"/>
+    <path d="m29 8 5 5m-15 9 11-12"/>
+  </symbol>
+  <symbol id="form" viewBox="0 0 40 40">
+    <path d="m7 6 26 .6-.6 29-26-.5Z" fill="#c6a778"/>
+    <path d="m10 9 20 .4-.3 22-20-.3Z" fill="#fff7e7"/>
+    <path d="M14 5h3q0-4 3-4t3 4h3v6H14Z" fill="currentColor"/>
+    <path d="M13 16h3v3h-3Zm0 8h3v3h-3Z" fill="#e6d7ba"/><path d="M20 18h6m-6 8h5"/>
+  </symbol>
+  <symbol id="highlight" viewBox="0 0 40 40">
+    <path d="m3 33 30-1" stroke="#d8a534" stroke-width="4.5"/>
+    <path d="m7 27 4-9L26 4l9 9-15 14-8 2Z" fill="#deb763"/>
+    <path d="m11 18 9 9-8 2-5-2Z" fill="#6a5541"/><path d="m7 27 5 2-6 3Z" fill="#eab83f"/>
+    <path d="m24 7 8 8m-18 5 8-8"/>
+  </symbol>
+  <symbol id="sign" viewBox="0 0 40 40">
+    <path d="M3 32q9-11 10-7c1 3-9 13-3 9s9-9 9-6-1 4 4 2l4-1" stroke="currentColor" stroke-width="2"/>
+    <path d="M15 25l3-12 8-8 9 8-9 9Z" fill="#d5b67e"/>
+    <path d="m24 8 7-6 7 7-7 7Z" fill="currentColor"/>
+    <path d="m16 24 7-8"/><circle cx="23" cy="16" r="1.7" fill="#574739"/>
+  </symbol>
+  <symbol id="droplet" viewBox="0 0 40 40">
+    <g transform="rotate(-6 20 20)"><use href="#sheet"/><use href="#rules"/></g>
+    <path d="M26 12q-2 6-6 11c-5 8 6 13 11 8 5-6-1-12-5-19Z" fill="currentColor"/>
+    <path d="M22 25q-1 3 2 4" stroke="#fdf2d7"/>
+  </symbol>
+  <symbol id="hash" viewBox="0 0 40 40">
+    <use href="#two-sheets"/><path d="M24 22h12v13H24Z" fill="currentColor"/>
+    <path d="M27.3 26q.6-2 2.8-1.8c5 .3 2 4.5-2.5 7h5.8" stroke="#fff5df" stroke-width="1.8"/>
+  </symbol>
+  <symbol id="header" viewBox="0 0 40 40">
+    <use href="#sheet"/><path d="m11 11 10 .2m-10 17 16 .2" stroke="currentColor" stroke-width="3"/>
+    <path d="m12 17 14 .3m-14 4 11 .2" stroke="#ad9b82"/>
+  </symbol>
+  <symbol id="crop" viewBox="0 0 40 40">
+    <path d="m10 9 21 .5-.6 21-21.5.1Z" fill="#e0d2b5"/>
+    <path d="m10 18 7-7 10 10-6 7-10 1Z" fill="currentColor" stroke="none"/>
+    <path d="M8 3v28h28M3 8h28v28" stroke="#4e4337" stroke-width="3.5"/>
+  </symbol>
+  <symbol id="resize" viewBox="0 0 40 40">
+    <path d="M4 4h28v30H4Z" stroke="currentColor" stroke-dasharray="3 3"/>
+    <g transform="translate(5 12) scale(.68)"><use href="#sheet"/><use href="#rules"/></g>
+    <path d="m22 19 12-13m-8 0h8v8" stroke="currentColor" stroke-width="2.5"/>
+  </symbol>
+  <symbol id="layers" viewBox="0 0 40 40">
+    <path d="M3 24 17 13l20 6-14 14Z" fill="currentColor"/>
+    <path d="M3 17 17 6l20 6-14 14Z" fill="#f8e7c6"/>
+    <path d="m12 17 14 4m-10-8 13 4" stroke="#9d8662"/>
+  </symbol>
+  <symbol id="info" viewBox="0 0 40 40">
+    <use href="#sheet"/><use href="#rules"/>
+    <circle cx="28" cy="27" r="9" fill="currentColor"/>
+    <path d="M28 26v6m-2.2 0h4.4" stroke="#fff7e8" stroke-width="2"/>
+    <circle cx="28" cy="22.5" r="1.2" stroke="none" fill="#fff7e8"/>
+  </symbol>
+
+  <!-- 보안과 최적화 -->
+  <symbol id="lock" viewBox="0 0 40 40">
+    <path d="M11 19v-6q0-10 9-10t9 10v6" stroke="#584734" stroke-width="3.6"/>
+    <path d="m6 16 27-.5.6 17.5-27 1Z" fill="#d6b26d"/>
+    <path d="M19 22a2.5 2.5 0 1 1 3 3.2l.5 4H18l1-4q-1.2-1.4 0-3.2Z" fill="#584734"/>
+  </symbol>
+  <symbol id="unlock" viewBox="0 0 40 40">
+    <path d="M20 20V12q0-9 8-9 7 0 7 8" stroke="#584734" stroke-width="3.4"/>
+    <path d="m4 17 24-2 2 18-24 2Z" fill="#debc7a"/>
+    <path d="M15 23a2.5 2.5 0 1 1 3 3l.4 3.6-4 .3.8-4q-1.1-1.2-.2-2.9Z" fill="#584734"/>
+  </symbol>
+  <symbol id="eraser" viewBox="0 0 40 40"><use href="#eraser-shape"/><path d="m23 33 12-.3m-5-3 3 .2" stroke="#a68b6e"/></symbol>
+  <symbol id="flatten" viewBox="0 0 40 40">
+    <path d="m3 28 15-5 18 3-15 6Z" fill="currentColor"/>
+    <path d="m3 22 15-5 18 3-15 6Z" fill="#fff0d9"/>
+    <path d="M20 3v10" stroke="currentColor" stroke-width="3"/><path d="m15 10 5 6 5-6Z" fill="currentColor"/>
+    <path d="M6 35h27" stroke-width="2"/>
+  </symbol>
+  <symbol id="raster" viewBox="0 0 40 40">
+    <use href="#photo"/><path d="M23 20h6v6h-6Zm6 6h6v6h-6Zm-6 6h6v5h-6Z" fill="#f5ddb2"/>
+    <path d="M23 26h6v6h-6Zm6-11h5v5h-5Z" fill="currentColor"/>
+  </symbol>
+  <symbol id="key" viewBox="0 0 40 40">
+    <path fill-rule="evenodd" d="M8 20a9 9 0 1 0 10 10L31 17l3 1 3-3-3-4 2-3-4-4-17 17a9 9 0 0 0-7-1Zm2.5 6a3.5 3.5 0 1 1-.1 7 3.5 3.5 0 0 1 .1-7Z" fill="#d1ac68"/>
+    <path d="m18 24 12-12" stroke="#f9e9bd"/>
+  </symbol>
+  <symbol id="compress" viewBox="0 0 40 40">
+    <path d="m4 17 26-3 6 3-26 4Z" fill="#fff3d9"/>
+    <path d="m4 17 6 4 26-4v6l-26 4-6-4Z" fill="#d9c5a0"/>
+    <path d="m8 22 23-3" stroke="#9c8869"/><use href="#press-arrows"/>
+  </symbol>
+  <symbol id="ocr" viewBox="0 0 40 40">
+    <use href="#scan-corners"/>
+    <path d="M11 13h18v5h-2l-.7-2.2H22v12h3v2H15v-2h3V15.8h-4.3L13 18h-2Z" fill="currentColor" stroke="none"/>
+    <path d="m5 23 30-.7" stroke="#bc634b" stroke-width="1.7"/>
+  </symbol>
+  <symbol id="palette" viewBox="0 0 40 40">
+    <path d="m5 20 24-14 5 9-24 15Z" fill="#514d46"/>
+    <path d="m5 22 27-5 2 10-27 5Z" fill="#92938a"/>
+    <path d="m5 22 28 3-1 11-28-3Z" fill="#ece8df"/>
+    <path d="m21 24-1 10" stroke="#b5b3a7"/><circle cx="9" cy="28" r="1.5" fill="#776755"/>
+  </symbol>
+  <symbol id="invert" viewBox="0 0 40 40">
+    <circle cx="20" cy="20" r="15" fill="#fff5dd"/>
+    <path d="M20 5a15 15 0 0 1 0 30c8-8-8-18 0-30Z" fill="#40524b"/>
+    <circle cx="15" cy="17" r="2.4" fill="#40524b"/><circle cx="26" cy="24" r="2.4" fill="#fff5dd"/>
+  </symbol>
+  <symbol id="wrench" viewBox="0 0 40 40">
+    <path d="M23 6a9 9 0 0 0-7 12L5 28a4.5 4.5 0 1 0 6 7l12-13a9 9 0 0 0 11-12l-7 7-5-2-1-5 6-6Z" fill="currentColor"/>
+    <circle cx="8.5" cy="31.5" r="1.5" fill="#fff4db" stroke="none"/>
+  </symbol>
+  <symbol id="globe" viewBox="0 0 40 40">
+    <circle cx="18" cy="19" r="13.5" fill="#dde6d7"/>
+    <path d="m9 10 5 1 3-4 6 2-1 4-7 2-2 7-4-2 1-6Zm9 12 5-4 6 1 1 5-4 2-2 6-4-3Z" fill="currentColor" stroke="none"/>
+    <path d="M25 5q15 9 5 23-6 8-19 4m9 2-1 3m-7 0h14" stroke-width="2.2"/>
+  </symbol>
+
+  <!-- 파일 형식 변환 -->
+  <symbol id="image-to-pdf" viewBox="0 0 40 40">
+    <g transform="translate(-1 -1) scale(.8) rotate(-9 20 20)"><use href="#photo"/></g>
+    <g transform="translate(12 8) scale(.77)"><use href="#page-tab"/><text x="17" y="26.7" text-anchor="middle" font-family="sans-serif" font-size="10" font-weight="bold" fill="#fff7e8" stroke="none">PDF</text></g>
+  </symbol>
+  <symbol id="doc" viewBox="0 0 40 40">
+    <use href="#two-sheets"/><path d="m19 25 16-.3v10l-16 .3Z" fill="#a4523c"/>
+    <text x="27" y="32.1" text-anchor="middle" font-family="sans-serif" font-size="7.3" font-weight="bold" fill="#fff7e8" stroke="none">PDF</text>
+  </symbol>
+  <symbol id="camera" viewBox="0 0 40 40">
+    <path d="m3 13 8-.2 2.3-4.2 10-.2 3.2 4 9.2-.2.3 18.5L3.5 32Z" fill="#ccb187"/>
+    <path d="m4 17 31-.6.2 10.4-31 .6Z" fill="currentColor"/>
+    <circle cx="21" cy="22" r="7.5" fill="#e6d6b8"/><circle cx="21" cy="22" r="4.4" fill="#45544c"/>
+    <circle cx="22.5" cy="20.4" r="1.3" fill="#fff6e2" stroke="none"/>
+  </symbol>
+  <symbol id="jpg" viewBox="0 0 40 40">
+    <g transform="translate(1 -1) scale(.85)"><use href="#sheet"/><use href="#rules"/></g>
+    <g transform="translate(6 11) scale(.85) rotate(4 20 20)"><use href="#photo"/></g>
+  </symbol>
+  <symbol id="ppt" viewBox="0 0 40 40">
+    <path d="M5 7h30v20H5Z" fill="#fff3dd"/><path d="M4 5h32v4H4Z" fill="#b96340"/>
+    <path d="M20 28v5m-8 3 8-4 9 4"/>
+    <path d="M17 13v7l6 3a7 7 0 1 1-6-10Z" fill="#bc714d"/>
+    <path d="M20 12a7 7 0 0 1 6 7h-6Z" fill="#d9b672"/>
+  </symbol>
+  <symbol id="word" viewBox="0 0 40 40">
+    <use href="#page-tab"/><path d="m9 20 2.7 7 3.4-6 3.2 6 3.4-7" stroke="#fff6e4" stroke-width="2.3"/>
+    <path d="M13 11h7" stroke="#b19a78"/>
+  </symbol>
+  <symbol id="hwpx" viewBox="0 0 40 40">
+    <use href="#page-tab"/><g stroke="#fff6e4" stroke-width="1.55">
+      <path d="M11 19.5h5m-6 2h7m3-3v7l3-.3m-9-.1v2.7h7"/><ellipse cx="13.7" cy="23.8" rx="2.5" ry="1.4"/>
+    </g>
+  </symbol>
+  <symbol id="xlsx" viewBox="0 0 40 40">
+    <use href="#sheet"/><path d="M10 16h18v14H10Z" fill="#e5ead7"/>
+    <path d="M10 16h18v4H10Z" fill="currentColor"/>
+    <path d="M17 20v10m-7-5h18" stroke="#648269"/>
+  </symbol>
+  <symbol id="text" viewBox="0 0 40 40">
+    <g transform="translate(-1 0) scale(.91)"><use href="#sheet"/><use href="#rules"/></g>
+    <path d="M17 20h18v5h-2l-1-2h-3.5v10h3v2h-10v-2h3V23H21l-1 2h-3Z" fill="currentColor" stroke="#fff6df" stroke-width="1"/>
+  </symbol>
+  <symbol id="image" viewBox="0 0 40 40">
+    <g transform="translate(-2 -2) scale(.85)"><use href="#sheet"/></g>
+    <g transform="translate(5 9) scale(.86)"><use href="#photo"/></g>
+    <path d="m28 6 6 1-1 6m1-6-7 5" stroke="currentColor" stroke-width="2"/>
+  </symbol>
+
+  <!-- 이미지 -->
+  <symbol id="image-compress" viewBox="0 0 40 40">
+    <g transform="translate(3 5) scale(.83)"><use href="#photo"/></g>
+    <path d="m3 2 8 8m-6-.5 6 .5-.5-6m26 34-8-8m6 .5-6-.5.5 6" stroke="currentColor" stroke-width="2.5"/>
+  </symbol>
+  <symbol id="swap" viewBox="0 0 40 40">
+    <g transform="translate(.5 2) scale(.8)"><use href="#photo"/></g>
+    <path d="M16 28h15v-5l7 8-8 6v-5H16Z" fill="currentColor"/>
+  </symbol>
+  <symbol id="shrink" viewBox="0 0 40 40">
+    <path d="M5 5h29v28H5Z" stroke="currentColor" stroke-dasharray="3 3"/>
+    <g transform="translate(1 12) scale(.72)"><use href="#photo"/></g>
+    <path d="m23 16 11-11m-6 0h6v6" stroke-width="2.4"/>
+  </symbol>
+  <symbol id="image-crop" viewBox="0 0 40 40">
+    <g transform="translate(3 3) scale(.85)"><use href="#photo"/></g>
+    <path d="M8 4v27h28M3 9h28v27" stroke="#594a36" stroke-width="3"/>
+  </symbol>
+  <symbol id="image-rotate" viewBox="0 0 40 40">
+    <g transform="translate(7 8) scale(.77) rotate(14 20 20)"><use href="#photo"/></g>
+    <path d="M4 23C1 11 13 4 24 8" stroke="currentColor" stroke-width="2.8"/>
+    <path d="m22 3 8 7-10 2Z" fill="currentColor" stroke="none"/>
+  </symbol>
+  <symbol id="mosaic" viewBox="0 0 40 40">
+    <use href="#photo"/>
+    <g stroke="none"><path d="M17 10h14v14H17Z" fill="#d1b38c"/><path d="M17 10h7v7h-7Zm7 7h7v7h-7Z" fill="#655b4c"/><path d="M17 17h7v7h-7Z" fill="#a69477"/></g>
+  </symbol>
+  <symbol id="remove-bg" viewBox="0 0 40 40">
+    <path d="M5 7h29v26H5Z" fill="#fff5e3"/>
+    <path d="M5 7h8v8H5Zm16 0h8v8h-8Zm-8 8h8v8h-8Zm16 0h5v8h-5ZM5 23h8v9H5Zm16 0h8v9h-8Z" fill="#cfc8b7" stroke="none"/>
+    <g transform="translate(10 7) scale(.76)"><use href="#eraser-shape"/></g>
+  </symbol>
+  <symbol id="sliders" viewBox="0 0 40 40">
+    <path d="m4 6 31-.5.5 29-31 .5Z" fill="#f4e7cf"/>
+    <path d="M12 11v19m8-19v19m8-19v19" stroke-width="1.7"/>
+    <path d="M9 14h6v6H9Zm8 8h6v6h-6Zm8-10h6v6h-6Z" fill="currentColor"/>
+  </symbol>
+  <symbol id="scan" viewBox="0 0 40 40">
+    <g transform="translate(5 4) scale(.73) rotate(8 20 20)"><use href="#sheet"/><use href="#rules"/></g>
+    <use href="#scan-corners"/><path d="m3 22 34-.8" stroke="#b15c46" stroke-width="2"/>
+  </symbol>
+  <symbol id="image-watermark" viewBox="0 0 40 40">
+    <use href="#photo"/><path d="M28 16q-2 4-5 9c-5 8 4 12 9 8 4-4 1-10-4-17Z" fill="#99b6b7"/>
+    <path d="M24 28q-1 2 2 3" stroke="#fff5e4"/>
+  </symbol>
+  <symbol id="stitch" viewBox="0 0 40 40">
+    <path d="M3 8h34v24H3Z" fill="#fff6e5"/>
+    <path d="M6 26l5-9 5 5 8-10 10 13v3H6Z" fill="currentColor"/>
+    <path d="M20 9v22" stroke="#fff7e8" stroke-width="2.5"/>
+    <path d="m17 13 6 1m-6 5 6 1m-6 5 6 1" stroke-width="1.7"/>
+  </symbol>
+  <symbol id="scissors" viewBox="0 0 40 40">
+    <path d="m11 24 3-2L34 5q1 4-2 8L17 27Zm10-1L8 5q-1 5 1 9l10 14Z" fill="#d8d6c6"/>
+    <circle cx="11" cy="29" r="5.6" fill="currentColor"/><circle cx="11" cy="29" r="2.6" fill="#fff8ea"/>
+    <circle cx="24" cy="30" r="5.7" fill="currentColor"/><circle cx="24" cy="30" r="2.7" fill="#fff8ea"/>
+    <circle cx="18" cy="22" r="1.4" fill="#a6814e"/>
+  </symbol>
+  <symbol id="idcard" viewBox="0 0 40 40">
+    <path d="m3 9 33-1 .7 23.5-33.5 1Z" fill="#fff1d8"/>
+    <path d="M7 13h13v15H7Z" fill="#d0ded6" stroke="none"/>
+    <circle cx="13.5" cy="17.7" r="3" fill="currentColor"/>
+    <path d="M8.3 26q.5-5 5.2-5t5.2 5Z" fill="currentColor"/>
+    <path d="M24 15h8m-8 5h7m-7 5h6"/>
+  </symbol>
+  <symbol id="image-ocr" viewBox="0 0 40 40">
+    <g transform="translate(2 -1) scale(.88)"><use href="#photo"/></g>
+    <path d="M19 21h17v5h-2l-.8-2.1H30v10h2.5v2H23v-2h3.2v-10h-3.8l-.6 2.1H19Z" fill="#694c4b" stroke="#fff2dc" stroke-width=".8"/>
+  </symbol>
+  <symbol id="shield" viewBox="0 0 40 40">
+    <path d="M20 3C9 3 6 14 11 21l9 14q9-12 11-20c2-7-3-12-11-12Z" fill="#e2c1a0"/>
+    <circle cx="20" cy="14" r="4.5" fill="#fff5df"/>
+    <path d="m5 34 30-29" stroke="#fff2dc" stroke-width="5"/><path d="m5 34 30-29" stroke="#a75240" stroke-width="2.6"/>
+  </symbol>
+
+  <!-- 만들기와 보기 -->
+  <symbol id="qr" viewBox="0 0 40 40">
+    <rect x="3" y="3" width="34" height="34" rx="2" fill="#f9eed4"/><use href="#qr-blocks"/>
+  </symbol>
+  <symbol id="qr-read" viewBox="0 0 40 40">
+    <use href="#scan-corners"/><g transform="translate(6 6) scale(.7)"><use href="#qr-blocks"/></g>
+    <path d="M3 22h34" stroke="#ba6246" stroke-width="2"/>
+  </symbol>
+  <symbol id="stamp" viewBox="0 0 40 40">
+    <path d="m8 7 13-4 10 4-13 4Z" fill="#dab080"/>
+    <path d="m8 7 10 4v18l-10-4Z" fill="#ad784e"/>
+    <path d="m18 11 13-4v18l-13 4Z" fill="#bd8b58"/>
+    <path d="m8 25 10 4 13-4v4l-13 4-10-4Z" fill="#ab4634"/>
+    <path d="m20 36 11-3m-19-21 1 7m11-6v8" stroke="#875c3e"/>
+  </symbol>
+  <symbol id="eye" viewBox="0 0 40 40">
+    <g transform="rotate(-9 18 20) scale(.87)"><use href="#sheet"/><use href="#rules"/></g>
+    <path d="M13 25q11-15 24-1-12 14-24 1Z" fill="#fff1d4"/>
+    <circle cx="25" cy="24.4" r="4.7" fill="currentColor"/><circle cx="26.4" cy="23" r="1.3" fill="#fff7e2" stroke="none"/>
+  </symbol>
+  <symbol id="compare" viewBox="0 0 40 40">
+    <path d="M3 6h15v27H3Z" fill="#fff5df"/><path d="M22 6h15v27H22Z" fill="#f0e3c8"/>
+    <path d="M6 13h9m-9 6h8m-8 6h7m12-12h9m-9 12h6" stroke="#8d785b"/>
+    <path d="M24 17h11v5H24Z" fill="#cf8b65" stroke="none"/>
+  </symbol>
+</svg>

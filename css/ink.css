@@ -1,0 +1,82 @@
+/* 첫 화면의 종이 두 장과 인장은 같은 그림 좌표에 배치합니다. */
+@font-face{
+  font-family:"Studio Batang";
+  src:url("../assets/studio-headings.woff2") format("woff2");
+  font-weight:700;
+  font-display:swap;
+}
+:root{--display:"Studio Batang","AppleMyungjo","Batang",serif}
+.studio-hero{background:#f7f3e9;border-color:#ddd8ca;border-radius:12px}
+.hero-copy h1,.section-heading :is(h1,h2),.tool-head h1{
+  font-family:var(--display);
+  font-weight:700;
+  letter-spacing:-.055em;
+}
+.hero-copy h1{line-height:1.19}
+.hero-copy h1 span{color:#a53d2d}
+.hero-cta{background:#293c35}
+.art-frame{
+  position:absolute;inset:0 0 0 auto;width:49%;
+  display:grid;align-items:center;pointer-events:none;
+}
+.ink-scene{position:relative;width:100%;aspect-ratio:3/2;isolation:isolate}
+.ink-scene img,.ink-scene svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.ink-scene img{mix-blend-mode:multiply;mask-image:radial-gradient(ellipse 79% 79% at 53% 50%,#000 57%,transparent 91%)}
+.ink-scene .paper-flight,.ink-scene .seal-impact,.ink-scene .seal-rest-mask,.ink-scene .ink-splash{opacity:0}
+.ink-scene .seal-mark{opacity:.82}
+.motion-replay{
+  position:absolute;bottom:13px;right:14px;z-index:2;display:inline-grid;place-items:center;
+  width:36px;height:36px;border:1px solid #cfc7b5;border-radius:50%;
+  background:#faf7eedf;color:#514a3e;transition:background .2s,transform .2s;
+}
+.motion-replay .ui-icon{width:16px;height:16px}
+.motion-replay:hover{background:white;transform:rotate(-12deg)}
+@media(min-width:621px) and (prefers-reduced-motion:no-preference){
+  .hero-copy h1,.hero-copy p,.hero-actions{animation:ink-appear .55s ease-out both}
+  .hero-copy p{animation-delay:.07s}.hero-actions{animation-delay:.13s}
+}
+@keyframes ink-appear{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:no-preference){
+  .ink-scene.painted .paper-flight{transform-box:fill-box;transform-origin:center;animation:paper-flight 1.25s cubic-bezier(.27,.52,.29,1) both}
+  .ink-scene.painted .second-sheet{animation-delay:.42s;--entry-x:110px;--entry-angle:18deg}
+  .ink-scene.painted .seal-impact{transform-box:fill-box;transform-origin:center bottom;animation:stamp-strike 1.6s 1.07s ease-in-out both}
+  .ink-scene.painted .seal-rest-mask{animation:lift-seal 1.6s 1.07s both}
+  .ink-scene.painted .seal-mark{transform-box:fill-box;transform-origin:center;animation:stamp-print .75s 1.82s both}
+  .ink-scene.painted .ink-splash{transform-box:fill-box;transform-origin:center;animation:ink-spread .6s 1.87s ease-out both}
+  .shortcut:is(:hover,:focus-visible) .shortcut-icon .tool-art{animation:tool-tilt .44s ease-out}
+  .save-tool[aria-pressed=true]:focus .ui-icon,.result .ok-mark{animation:ink-press .32s ease-out}
+}
+@keyframes paper-flight{
+  0%{opacity:0;transform:translate(var(--entry-x,-105px),-125px) rotate(var(--entry-angle,-19deg)) scale(.84)}
+  24%{opacity:1}
+  60%{opacity:1;transform:translate(9px,-36px) rotate(4deg) scale(1.05)}
+  84%{opacity:.98;transform:translate(-1px,2px) rotate(-1deg)}
+  100%{opacity:0;transform:none}
+}
+@keyframes stamp-strike{
+  0%{opacity:0;transform:none}
+  2%{opacity:1}
+  24%{opacity:1;transform:translate(78px,-211px) rotate(-13deg)}
+  40%{opacity:1;transform:translate(150px,-226px) rotate(3deg)}
+  50%,57%{opacity:1;transform:translate(150px,-180px)}
+  79%{opacity:1;transform:translate(87px,-203px) rotate(-7deg)}
+  99%{opacity:1;transform:none}
+  100%{opacity:0;transform:none}
+}
+@keyframes lift-seal{0%,100%{opacity:0}2%,98%{opacity:1}}
+@keyframes stamp-print{0%{opacity:0;transform:scale(.84)}18%{opacity:.96;transform:scale(1.04)}100%{opacity:.82;transform:none}}
+@keyframes ink-spread{0%{opacity:0;transform:scale(.64)}22%{opacity:.72}100%{opacity:0;transform:scale(1.2)}}
+@keyframes tool-tilt{40%{transform:rotate(-5deg) translateY(-2px)}75%{transform:rotate(1.5deg)}}
+@keyframes ink-press{0%{transform:scale(1.35) rotate(-12deg)}60%{transform:scale(.88) rotate(3deg)}}
+@media(max-width:860px){.art-frame{width:44%}}
+@media(max-width:620px){
+  .hero-copy h1{max-width:62%}
+  .art-frame{width:41%;top:11px;bottom:auto}
+  .motion-replay{width:30px;height:30px;right:9px;bottom:10px}
+  .hero-actions{padding-right:18px}
+}
+@media(max-width:360px){
+  .art-frame{width:37%;top:17px}
+  .hero-actions{padding-right:12px}
+}
+@media(prefers-reduced-motion:reduce){.motion-replay{display:none}}

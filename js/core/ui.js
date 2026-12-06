@@ -34,7 +34,8 @@ export function dropzone({ accept = '', multiple = false, title = '파일 선택
     },
   }, input, icon(compact ? 'plus' : 'upload', 'dz-icon'),
     h('div', { class: 'dz-title' }, title),
-    compact ? null : h('div', { class: 'dz-hint' }, hint || '여기로 끌어다 놓거나 눌러서 고르세요'));
+    compact ? null : h('div', { class: 'dz-hint' }, hint || '여기로 끌어다 놓거나 눌러서 고르세요'),
+    compact ? null : h('span', { class: 'dz-pick' }, '파일 선택', icon('plus')));
   return el;
 }
 
