@@ -79,6 +79,7 @@ export const TOOLS = [
   { id: 'extract-images', cat: 'from-pdf', icon: 'image', title: 'PDF 속 이미지 꺼내기', desc: '문서에 들어 있는 사진을 원본대로', kw: '이미지 추출 사진 꺼내기 extract images' },
 
   // ── 이미지 ──
+  { id: 'svg-edit', cat: 'image', icon: 'svg-edit', title: 'SVG 이미지 편집', desc: '벡터 그림의 도형·색·글자를 고치기', kw: 'svg 벡터 일러스트 아이콘 로고 도형 패스 그리기 편집' },
   { id: 'image-compress', cat: 'image', icon: 'image-compress', title: '이미지 용량 줄이기', desc: '‘500KB 이하’처럼 목표 용량에 맞추기', kw: '이미지 압축 용량 줄이기 사진 크기 kb 업로드 제한 나이스' },
   { id: 'image-convert', cat: 'image', icon: 'swap', title: '이미지 형식 바꾸기', desc: 'HEIC·WEBP·PNG·JPG 서로 변환', kw: 'HEIC를 JPG로 WEBP PNG JPG 변환 아이폰 사진 svg convert' },
   { id: 'image-resize', cat: 'image', icon: 'shrink', title: '이미지 크기 바꾸기', desc: '픽셀·비율로 한꺼번에 줄이기', kw: '리사이즈 크기 조절 픽셀 해상도 resize' },
