@@ -43,7 +43,7 @@
   .ink-scene.painted .seal-rest-mask{animation:lift-seal 1.6s 1.07s both}
   .ink-scene.painted .seal-mark{transform-box:fill-box;transform-origin:center;animation:stamp-print .75s 1.82s both}
   .ink-scene.painted .ink-splash{transform-box:fill-box;transform-origin:center;animation:ink-spread .6s 1.87s ease-out both}
-  .shortcut:is(:hover,:focus-visible) .shortcut-icon .ui-icon{animation:tool-tilt .44s ease-out}
+  .shortcut:is(:hover,:focus-visible) .shortcut-icon .tool-art{animation:tool-tilt .44s ease-out}
   .save-tool[aria-pressed=true]:focus .ui-icon,.result .ok-mark{animation:ink-press .32s ease-out}
 }
 @keyframes paper-flight{
@@ -66,7 +66,7 @@
 @keyframes lift-seal{0%,100%{opacity:0}2%,98%{opacity:1}}
 @keyframes stamp-print{0%{opacity:0;transform:scale(.84)}18%{opacity:.96;transform:scale(1.04)}100%{opacity:.82;transform:none}}
 @keyframes ink-spread{0%{opacity:0;transform:scale(.64)}22%{opacity:.72}100%{opacity:0;transform:scale(1.2)}}
-@keyframes tool-tilt{40%{transform:rotate(-9deg) translateY(-2px)}75%{transform:rotate(3deg)}}
+@keyframes tool-tilt{40%{transform:rotate(-5deg) translateY(-2px)}75%{transform:rotate(1.5deg)}}
 @keyframes ink-press{0%{transform:scale(1.35) rotate(-12deg)}60%{transform:scale(.88) rotate(3deg)}}
 @media(max-width:860px){.art-frame{width:44%}}
 @media(max-width:620px){

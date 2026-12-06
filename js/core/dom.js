@@ -38,7 +38,7 @@ export function fill(el, ...kids) {
   return el;
 }
 
-// ── 아이콘 (24×24, 선 굵기 1.5) ──────────────────────────────────────────
+// ── 버튼과 편집기용 단색 아이콘 (24×24) ──────────────────────────────────
 // Selected paths adapted from pqoqubbw/icons (MIT), see assets/licenses/pqoqubbw-icons.txt.
 const P = {
   arrowUpRight: '<path d="M7 7H17v10M7 17 17 7"/>',
@@ -143,7 +143,7 @@ export function icon(name, cls = '') {
   svg.setAttribute('viewBox', '0 0 24 24');
   svg.setAttribute('fill', 'none');
   svg.setAttribute('stroke', 'currentColor');
-  svg.setAttribute('stroke-width', '1.5');
+  svg.setAttribute('stroke-width', '1.75');
   svg.setAttribute('stroke-linecap', 'round');
   svg.setAttribute('stroke-linejoin', 'round');
   svg.setAttribute('aria-hidden', 'true');

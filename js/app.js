@@ -1,6 +1,7 @@
 // 홈 화면, 주소(#/도구) 이동, 도구 화면 틀
 import { SITE, CATEGORIES, TOOLS, DEFAULT_FAVORITES, getTool, moduleOf } from './registry.js';
 import { h, fill, icon, toast } from './core/dom.js';
+import { toolArt } from './core/tool-art.js';
 import { renderHome, resetHome } from './home.js';
 import { mountSimpleTool } from './core/ui.js';
 import { describeError } from './core/files.js';
@@ -79,7 +80,7 @@ async function renderTool(tool) {
     h('div', { class: 'tool-page hue-' + c.hue },
       h('nav', { class: 'crumbs' }, h('a', { href: '#/tools' }, icon('arrowL'), '전체 도구'), h('span', null, c.title)),
       h('header', { class: 'tool-head' },
-        h('span', { class: 'card-icon lg' }, icon(tool.icon)),
+        h('span', { class: 'card-icon lg' }, toolArt(tool.icon)),
         h('div', { class: 'tool-head-text' }, h('h1', null, tool.title), h('p', null, tool.desc)),
         h('div', { class: 'tool-head-actions' }, helpBtn, star)),
       helpBox,

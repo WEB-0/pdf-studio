@@ -1,6 +1,7 @@
 // 홈과 도구 목록은 같은 검색·분류 상태를 사용합니다.
 import { CATEGORIES, TOOLS, SCENARIOS, getTool } from './registry.js';
 import { h, fill, icon } from './core/dom.js';
+import { toolArt } from './core/tool-art.js';
 import { inkScene } from './ink-scene.js';
 
 const library = { category: '', query: '' };
@@ -30,7 +31,7 @@ function shortcuts() {
   const tiles = scenarios.slice(0, 4).map(({ id, text }, i) => {
     const tool = getTool(id);
     return h('a', { class: 'shortcut tone-' + i, href: toolUrl(tool) },
-      h('div', { class: 'shortcut-top' }, h('span', { class: 'shortcut-icon' }, icon(tool.icon)), icon('arrowUpRight', 'open-arrow')),
+      h('div', { class: 'shortcut-top' }, h('span', { class: 'shortcut-icon' }, toolArt(tool.icon)), icon('arrowUpRight', 'open-arrow')),
       h('strong', null, tool.title), h('span', { class: 'shortcut-desc' }, text));
   });
   const more = h('div', { class: 'more-shortcuts', id: 'more-shortcuts', hidden: !expanded },
@@ -97,7 +98,7 @@ export function renderHome(app, mode, { isFav, toggleFav }) {
     }, icon('star'));
     return h('article', { class: 'tool-tile hue-' + categoryOf(tool.cat).hue },
       h('a', { class: 'tool-link', href: toolUrl(tool) },
-        h('span', { class: 'card-icon' }, icon(tool.icon)),
+        h('span', { class: 'card-icon' }, toolArt(tool.icon)),
         h('span', { class: 'tile-text' }, h('strong', null, tool.title), h('small', null, tool.desc))),
       mark);
   }
