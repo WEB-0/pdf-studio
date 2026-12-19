@@ -1,6 +1,6 @@
 // PDF 편집기 — 글자·필기·도형·이미지·서명을 쪽 위에 얹어 저장합니다.
 // 도구 id: edit / fill(글자) / annotate(형광펜) / sign(서명). 같은 화면을 시작 도구만 바꿔 씁니다.
-import { h, fill, icon, toast, confirmBox, debounce, clamp } from '../core/dom.js';
+import { h, fill, icon, toast, confirmBox, debounce, clamp, typing, bindSaveShortcut } from '../core/dom.js';
 import { ACCEPT, baseName, describeError, filterAccept, isImageFile, isPdfFile } from '../core/files.js';
 import { openDoc, renderPage, canvasBlob } from '../core/pdf.js';
 import { dropzone, withProgress, showResult } from '../core/ui.js';
@@ -640,16 +640,8 @@ async function mount(root, ctx) {
   }
 
   // ── 자판 ──
-  const typing = t => t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable);
-  const active = () => ui && ui.stage.isConnected && !document.querySelector('.modal-back');
-  // 글자 입력란은 키 이벤트 전파를 막으므로 저장 단축키만 캡처 단계에서 처리합니다.
-  function onSaveKey(e) {
-    if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey || e.defaultPrevented) return;
-    if (e.key.toLowerCase() !== 's' && e.code !== 'KeyS') return;
-    if (!active() || (typing(e.target) && !host.contains(e.target))) return;
-    e.preventDefault();
-    if (!e.repeat && !e.isComposing && !st.drag) save();
-  }
+  const isOpen = () => ui?.stage.isConnected;
+  const active = () => isOpen() && !document.querySelector('.modal-back');
   function onKey(e) {
     if (!active() || ui.saving || typing(e.target)) return;
     const mod = e.metaKey || e.ctrlKey, key = e.key.toLowerCase(), o = selObj();
@@ -690,14 +682,13 @@ async function mount(root, ctx) {
     st.pages.forEach(list => list && list.forEach(o => { if (o.type === 'text') measureText(o); }));
     renderObjects();
   };
-  document.addEventListener('keydown', onSaveKey, true);
+  bindSaveShortcut(ctx, host, isOpen, save);
   document.addEventListener('keydown', onKey);
   document.addEventListener('copy', onCopy);
   document.addEventListener('paste', onPaste);
   window.addEventListener('beforeunload', onLeave);
   if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', onFonts);
   ctx.onCleanup(() => {
-    document.removeEventListener('keydown', onSaveKey, true);
     document.removeEventListener('keydown', onKey);
     document.removeEventListener('copy', onCopy);
     document.removeEventListener('paste', onPaste);

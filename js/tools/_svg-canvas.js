@@ -203,6 +203,7 @@ export function svgCanvas({ choose, commit }) {
   }
   return {
     stage, clear,
+    get dragging() { return !!gesture; },
     destroy() { clear(); resize.disconnect(); },
     show(svg, elements, index) {
       cancelGesture();

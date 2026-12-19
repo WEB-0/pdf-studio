@@ -38,6 +38,23 @@ export function fill(el, ...kids) {
   return el;
 }
 
+export const typing = t => t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable);
+
+/** 문서를 연 동안만 Ctrl+S / ⌘S를 편집기의 저장 동작에 연결합니다. */
+export function bindSaveShortcut(ctx, host, isOpen, save) {
+  function onSaveKey(e) {
+    if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey || e.defaultPrevented) return;
+    if (e.key.toLowerCase() !== 's' && e.code !== 'KeyS') return;
+    if (!isOpen() || document.querySelector('.modal-back')) return;
+    if (typing(e.target) && !host.contains(e.target)) return;
+    e.preventDefault();
+    if (!e.repeat && !e.isComposing) save();
+  }
+  // PDF 글자 입력란이 키 이벤트 전파를 막기 전에 저장 단축키를 처리합니다.
+  document.addEventListener('keydown', onSaveKey, true);
+  ctx.onCleanup(() => document.removeEventListener('keydown', onSaveKey, true));
+}
+
 // ── 버튼과 편집기용 단색 아이콘 (24×24) ──────────────────────────────────
 // Selected paths adapted from pqoqubbw/icons (MIT), see assets/licenses/pqoqubbw-icons.txt.
 const P = {
