@@ -1,5 +1,5 @@
 // 편집 모델은 분리된 XML 문서에 보관하고, 미리보기에는 이미지 URL만 전달합니다.
-import { h, fill, icon, confirmBox } from '../core/dom.js';
+import { h, fill, icon, confirmBox, bindSaveShortcut } from '../core/dom.js';
 import { baseName, download } from '../core/files.js';
 import { dropzone } from '../core/ui.js';
 import { svgCanvas } from './_svg-canvas.js';
@@ -80,11 +80,26 @@ function mount(root, ctx) {
       selected = drawingElements(svg).length - 1;
       record();
     }, 'btn-sm'));
-  const save = button('SVG 저장', 'download', () => {
+  function saveSvg() {
+    if (!editor.isConnected || canvas.dragging) return;
+    const field = document.activeElement;
+    const key = props.contains(field) && field.name;
     applyFields();
-    saved = history[step].xml;
-    download(new Blob([saved], { type: 'image/svg+xml' }), baseName(name) + '_편집.svg');
-  }, 'btn-primary');
+    // 변경 적용으로 입력란이 새로 만들어져도 저장 직전의 커서와 선택 범위를 유지합니다.
+    if (key && !field.isConnected) {
+      const next = props.querySelector('form')?.elements.namedItem(key);
+      next?.focus({ preventScroll: true });
+      if (next && field.selectionStart != null) {
+        next.setSelectionRange(field.selectionStart, field.selectionEnd, field.selectionDirection);
+      }
+    }
+    const xml = history[step].xml;
+    download(new Blob([xml], { type: 'image/svg+xml' }), baseName(name) + '_편집.svg');
+    saved = xml;
+  }
+  const save = button('SVG 저장', 'download', saveSvg, 'btn-primary');
+  save.title = 'SVG 저장 (Ctrl+S / ⌘S)';
+  save.setAttribute('aria-keyshortcuts', 'Control+S Meta+S');
 
   function paint() {
     nodes = drawingElements(svg);
@@ -135,7 +150,7 @@ function mount(root, ctx) {
       const old = isText ? el.textContent : el.style.getPropertyValue(key) || el.getAttribute(key) || '';
       const title = isText ? '글자 내용' : labels[key];
       const input = h(key === 'd' || key === 'points' ? 'textarea' : 'input',
-        { class: 'inp', value: old, 'aria-label': title, placeholder: isPaint ? '상속' : '', autocomplete: 'off' });
+        { class: 'inp', name: key, value: old, 'aria-label': title, placeholder: isPaint ? '상속' : '', autocomplete: 'off' });
       let widget = input;
       if (isPaint) {
         const color = h('input', { class: 'svg-swatch', type: 'color', value: /^#[\da-f]{6}$/i.test(old) ? old : '#293c35',
@@ -212,6 +227,7 @@ function mount(root, ctx) {
       h('div', { class: 'svg-start' }, button('빈 SVG로 시작', 'plus', () => { opened++; open(BLANK, '그림.svg'); })));
   }
 
+  bindSaveShortcut(ctx, editor, () => editor.isConnected, saveSvg);
   start();
   if (ctx.initialFiles?.length) read(ctx.initialFiles);
 }
@@ -220,5 +236,5 @@ export default { mount, help: [
   'SVG 파일을 열거나 빈 그림에서 시작하세요.',
   '그림에서 도형이나 글자를 누르고 원하는 위치로 끌어 보세요. 모서리 손잡이를 끌면 비율을 유지하며 크기가 바뀝니다.',
   '편집할 요소를 고른 뒤 색, 좌표, 글자 등을 바꾸고 변경 적용을 누르세요. 사각형, 원, 글자도 추가할 수 있습니다.',
-  'SVG 저장을 누르면 편집한 벡터 파일이 내려받아집니다.',
+  'SVG 저장 또는 Ctrl+S(Mac은 ⌘S)를 누르면 입력 중인 변경 사항까지 반영한 SVG 파일을 내려받습니다.',
 ] };

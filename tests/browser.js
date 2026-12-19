@@ -1,5 +1,6 @@
 // 브라우저에서만 동작하는 편집기, ZIP, 도구 간 파일 전달을 한 번에 검사합니다.
 import editor from '../js/tools/editor.js';
+import svgEditor from '../js/tools/svg-edit.js';
 import { lib } from '../js/core/libs.js';
 import { openDoc } from '../js/core/pdf.js';
 import { showResult } from '../js/core/ui.js';
@@ -100,6 +101,47 @@ async function rename(file) {
   check(!row.querySelector('.ext').hidden && !row.querySelector('.name-hint').textContent, '다른 이름을 입력하면 중복 안내 해제');
 }
 
+async function editSvg() {
+  const cleanup = [];
+  root.replaceChildren();
+  const click = label => [...root.querySelectorAll('button')].find(b => b.textContent.trim() === label).click();
+  const textField = () => root.querySelector('input[aria-label="글자 내용"]');
+  const readSvg = async file => new DOMParser().parseFromString(await (await file.blob).text(), 'image/svg+xml');
+  try {
+    svgEditor.mount(root, { onCleanup: fn => cleanup.push(fn) });
+    check(!key(document, 's', { ctrlKey: true }), 'SVG를 열기 전에는 브라우저 단축키 유지');
+    click('빈 SVG로 시작');
+    click('글자');
+    const field = textField();
+    field.focus();
+    const label = '수학 & 과학 <4>';
+    type(field, label);
+    field.setSelectionRange(0, 2);
+    key(field, 's', { ctrlKey: true, isComposing: true });
+    key(field, 's', { metaKey: true, repeat: true });
+    check(!downloads.length && field.isConnected, '한글 조합과 키 반복 중에는 SVG 다운로드 보류');
+    check(key(field, 'ㄴ', { code: 'KeyS', metaKey: true }) && downloads.length === 1, 'SVG 글자 입력란에서 ⌘S로 한 번 저장');
+    const file = downloads.pop();
+    const drawing = await readSvg(file);
+    check(file.name === '그림_편집.svg' && drawing.querySelector('text')?.textContent === label, '저장한 SVG를 다시 열어 파일명과 특수 문자가 포함된 한글 확인');
+    const current = textField();
+    check(current === document.activeElement && current.selectionStart === 0 && current.selectionEnd === 2, 'SVG 저장 뒤 입력 위치와 선택 범위 유지');
+    type(current, '보충 학습');
+    check(key(current, 's', { ctrlKey: true }) && downloads.length === 1, '계속 편집한 SVG를 Ctrl+S로 저장');
+    const updated = await readSvg(downloads.pop());
+    check(updated.querySelector('text')?.textContent === '보충 학습', '두 번째 SVG에도 최신 글자 반영');
+    click('실행 취소');
+    check(textField()?.value === label, 'SVG 저장 직전 변경을 한 번에 실행 취소');
+    click('다시 실행');
+    click('SVG 저장');
+    check(downloads.length === 1 && (await readSvg(downloads.pop())).querySelector('text')?.textContent === '보충 학습', '다시 실행 후 SVG 저장 버튼으로 같은 내용 저장');
+  } finally {
+    for (const fn of cleanup) fn();
+  }
+  check(!key(document, 's', { ctrlKey: true }) && !downloads.length, '편집기를 닫으면 단축키 해제');
+  root.replaceChildren();
+}
+
 start.onclick = async () => {
   start.disabled = true;
   report.textContent = '검사 중…\n';
@@ -113,7 +155,9 @@ start.onclick = async () => {
     doc.addPage(); doc.addPage();
     const file = new File([await doc.save()], '시험.pdf', { type: 'application/pdf' });
     await edit(file, cleanups);
+    for (const cleanup of cleanups.splice(0)) cleanup();
     await rename(file);
+    await editSvg();
     report.textContent += '모든 검사 통과';
   } catch (e) {
     report.textContent += '실패 · ' + e.message;
