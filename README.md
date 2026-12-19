@@ -28,6 +28,8 @@
 
 [PDF 편집](https://web-0.github.io/pdf-studio/#/edit)에서 글자를 입력한 뒤 **Ctrl+S**(Mac은 **⌘S**)를 누르면 결과 화면이 열립니다. **내려받기**로 새 PDF를 저장하거나 **계속 편집하기**로 돌아가세요. 원본은 그대로 유지됩니다.
 
+[PDF 나누기](https://web-0.github.io/pdf-studio/#/split)에서 **범위 지정**을 선택하면 쉼표나 줄바꿈마다 새 파일을 만듭니다. `６～４ ８，２－３`을 붙여 넣으면 첫 파일에 6·5·4·8쪽이, 둘째 파일에 2·3쪽이 들어갑니다. 공백으로 구분한 쪽은 같은 파일에 들어갑니다.
+
 결과 파일 이름을 바꿀 때 같은 이름이 있으면 **저장할 이름**에 번호가 붙습니다. 예를 들어 `과제.pdf`와 `과제 (2).pdf`가 있으면 그다음 파일은 `과제 (3).pdf`가 됩니다. 이 이름은 개별 저장, ZIP 파일 안, 다음 도구에서 동일하게 쓰입니다.
 
 활동지에 넣을 그림을 새로 만들려면 [SVG 이미지 편집](https://web-0.github.io/pdf-studio/#/svg-edit)에서 **빈 SVG로 시작**을 누르세요. 사각형·원·글자를 추가하고 마우스나 손가락으로 끌어 옮기세요. 모서리 손잡이로 크기를 맞춘 뒤 **SVG 저장** 또는 **Ctrl+S**(Mac은 **⌘S**)를 누르면 그림을 바로 내려받습니다. 입력 중인 글자나 색도 함께 저장되고 편집을 이어갈 수 있습니다.
@@ -55,7 +57,7 @@ python3 -m http.server 4173
 
 브라우저에서 `http://localhost:4173`을 엽니다. GitHub Pages는 `main` 브랜치의 루트 폴더를 배포합니다.
 
-Node.js 20 이상에서 `npm run check`로 문법을, `npm test`로 파일 이름 처리를 확인할 수 있습니다. `http://localhost:4173/tests/browser.html`에서 **검사 시작**을 누르면 예제 PDF와 SVG로 한글 입력, 실행 취소, 단축키 저장, 내보낸 파일 다시 열기와 ZIP 저장을 검사합니다.
+Node.js 20 이상에서 `npm run check`로 문법을, `npm test`로 파일 이름과 쪽 범위 처리를 확인할 수 있습니다. `http://localhost:4173/tests/browser.html`에서 **검사 시작**을 누르면 예제 PDF와 SVG로 한글 입력, 실행 취소, 단축키 저장, 나눈 PDF의 쪽 순서와 ZIP 저장을 검사합니다.
 
 도구 이름과 검색어는 [도구 목록](js/registry.js), 파일 처리 코드는 [도구별 모듈](js/tools), 외부 라이브러리 버전과 주소는 [라이브러리 설정](js/core/libs.js)에 있습니다. 제목에는 고운바탕을 사용했습니다. [글꼴 라이선스](assets/licenses/gowun-batang.txt)
 
