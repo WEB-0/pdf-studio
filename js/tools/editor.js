@@ -140,7 +140,8 @@ async function mount(root, ctx) {
         tb('cover', '가리개', icon('eraser'), '흰 상자로 덮어 가립니다. 덮기만 하므로, 내용을 완전히 지우려면 ‘개인정보 가리기’를 쓰세요.'),
         tb('image', '이미지', icon('image')), tb('sign', '서명·도장', icon('sign')), tb('date', '날짜', icon('calendar'), '오늘 날짜 넣기'),
         h('span', { class: 'spacer' }), u.undo, u.redo,
-        h('button', { class: 'btn btn-primary', type: 'button', onclick: save }, icon('download'), '저장하기')),
+        h('button', { class: 'btn btn-primary', type: 'button', onclick: save,
+          title: '저장하기 (Ctrl+S / ⌘S)', 'aria-keyshortcuts': 'Control+S Meta+S' }, icon('download'), '저장하기')),
       h('div', { class: 'ed-row ed-row2' }, u.props, h('span', { class: 'spacer' }),
         u.prev, u.pageLab, u.next, h('span', { class: 'sep' }),
         h('button', { class: 'icon-btn sm', type: 'button', title: '작게', 'aria-label': '작게', onclick: () => stepZoom(-1) }, icon('zoomOut')),
@@ -288,7 +289,16 @@ async function mount(root, ctx) {
     st.sel = id;
     layoutUi(); renderProps();
   }
-  function pushHist(silent) {
+  let lastNudge = null;
+  function pushHist(silent, nudgeId) {
+    // 연속 이동은 한 번에 되돌리되, 곧바로 저장하거나 취소해도 지연된 기록이 남지 않게 합니다.
+    const now = performance.now();
+    if (nudgeId && lastNudge?.id === nudgeId && now - lastNudge.time < 500) {
+      st.hist[st.hi] = JSON.stringify(st.pages);
+      lastNudge.time = now;
+      return;
+    }
+    lastNudge = nudgeId ? { id: nudgeId, time: now } : null;
     st.hist.length = st.hi + 1;
     st.hist.push(JSON.stringify(st.pages));
     if (st.hist.length > 120) st.hist.shift();
@@ -298,6 +308,7 @@ async function mount(root, ctx) {
   function restore(i) {
     if (i < 0 || i >= st.hist.length) return;
     commitEdit();
+    lastNudge = null;
     st.hi = i; st.pages = JSON.parse(st.hist[i]); st.sel = null; st.dirty = true;
     renderObjects(); renderProps(); refreshHist(); refreshDots();
   }
@@ -631,9 +642,16 @@ async function mount(root, ctx) {
   // ── 자판 ──
   const typing = t => t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable);
   const active = () => ui && ui.stage.isConnected && !document.querySelector('.modal-back');
-  const nudgeDone = debounce(() => pushHist(), 500);
+  // 글자 입력란은 키 이벤트 전파를 막으므로 저장 단축키만 캡처 단계에서 처리합니다.
+  function onSaveKey(e) {
+    if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey || e.defaultPrevented) return;
+    if (e.key.toLowerCase() !== 's' && e.code !== 'KeyS') return;
+    if (!active() || (typing(e.target) && !host.contains(e.target))) return;
+    e.preventDefault();
+    if (!e.repeat && !e.isComposing && !st.drag) save();
+  }
   function onKey(e) {
-    if (!active() || typing(e.target)) return;
+    if (!active() || ui.saving || typing(e.target)) return;
     const mod = e.metaKey || e.ctrlKey, key = e.key.toLowerCase(), o = selObj();
     if (mod && key === 'z') { e.preventDefault(); return e.shiftKey ? redo() : undo(); }
     if (mod && key === 'y') { e.preventDefault(); return redo(); }
@@ -648,12 +666,12 @@ async function mount(root, ctx) {
       e.preventDefault();
       const n = e.shiftKey ? 10 : 1;
       moveBy(o, clone(o), e.key === 'ArrowLeft' ? -n : e.key === 'ArrowRight' ? n : 0, e.key === 'ArrowUp' ? -n : e.key === 'ArrowDown' ? n : 0);
-      redraw(o); nudgeDone();
+      redraw(o); pushHist(false, o.id);
     }
   }
   function onCopy(e) { if (active() && !typing(e.target) && selObj()) st.clip = clone(selObj()); }
   function onPaste(e) {
-    if (!active() || typing(e.target)) return;
+    if (!active() || ui.saving || typing(e.target)) return;
     const f = [...(e.clipboardData ? e.clipboardData.files : [])].find(isImageFile);
     if (f) { e.preventDefault(); return addImageFile(f); }
     if (st.clip) {
@@ -672,12 +690,14 @@ async function mount(root, ctx) {
     st.pages.forEach(list => list && list.forEach(o => { if (o.type === 'text') measureText(o); }));
     renderObjects();
   };
+  document.addEventListener('keydown', onSaveKey, true);
   document.addEventListener('keydown', onKey);
   document.addEventListener('copy', onCopy);
   document.addEventListener('paste', onPaste);
   window.addEventListener('beforeunload', onLeave);
   if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', onFonts);
   ctx.onCleanup(() => {
+    document.removeEventListener('keydown', onSaveKey, true);
     document.removeEventListener('keydown', onKey);
     document.removeEventListener('copy', onCopy);
     document.removeEventListener('paste', onPaste);
@@ -703,11 +723,18 @@ async function mount(root, ctx) {
     baseline: { regular: baselineRatio(false), bold: baselineRatio(true) },
   });
   async function save() {
+    if (!active() || ui.saving || st.drag) return;
     commitEdit();
     if (!st.pages.some(a => a && a.length)) return toast('아직 넣은 것이 없습니다. 글자나 서명 등을 넣은 뒤 저장해 주세요.', 'warn');
+    lastNudge = null;
+    const current = ui;
+    current.saving = current.top.inert = current.body.inert = true;
     try {
-      await document.fonts.ready;
-      const bytes = await withProgress(host, exportBytes, '저장할 PDF를 만드는 중…');
+      const bytes = await withProgress(host, async progress => {
+        await document.fonts.ready;
+        if (ui === current) return exportBytes(progress);
+      }, '저장할 PDF를 만드는 중…');
+      if (ui !== current) return;
       st.dirty = false;
       const top = ui.top, body = ui.body;
       showResult(host, {
@@ -719,7 +746,11 @@ async function mount(root, ctx) {
       const back = host.querySelector('.result-foot .btn');
       if (back && back.lastChild && back.lastChild.nodeType === 3) back.lastChild.textContent = '계속 편집하기';
       window.scrollTo({ top: 0 });
-    } catch (e) { console.error(e); toast(describeError(e), 'error'); }
+    } catch (e) {
+      if (ui === current) toast(describeError(e), 'error');
+    } finally {
+      current.saving = current.top.inert = current.body.inert = false;
+    }
   }
 
   async function changeFile() {
@@ -738,7 +769,7 @@ export default {
     'PDF를 넣고 위쪽에서 도구(글자·펜·형광펜·도형·서명 등)를 고릅니다.',
     '쪽 위를 누르거나 끌어서 넣습니다. 넣은 것은 ‘선택’ 도구로 옮기고 크기를 바꿀 수 있습니다.',
     '도장·서명처럼 모든 쪽에 필요한 것은 고른 뒤 ‘모든 쪽에 넣기’를 누릅니다.',
-    '‘저장하기’를 누르면 새 PDF로 내려받을 수 있습니다. 원본 파일은 바뀌지 않습니다.',
+    '‘저장하기’ 또는 Ctrl+S(Mac은 ⌘S)를 누르고 결과 화면에서 새 PDF를 내려받으세요. 원본 파일은 바뀌지 않습니다.',
   ],
   mount,
 };

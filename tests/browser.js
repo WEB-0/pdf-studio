@@ -1,0 +1,126 @@
+// 브라우저에서만 동작하는 편집기, ZIP, 도구 간 파일 전달을 한 번에 검사합니다.
+import editor from '../js/tools/editor.js';
+import { lib } from '../js/core/libs.js';
+import { openDoc } from '../js/core/pdf.js';
+import { showResult } from '../js/core/ui.js';
+
+const root = document.querySelector('#fixture');
+const report = document.querySelector('[role=status]');
+const start = document.querySelector('#start');
+const downloads = [];
+function captureDownload(event) {
+  const link = event.target.closest?.('a[download]');
+  if (!link) return;
+  event.preventDefault();
+  downloads.push({ name: link.download, blob: fetch(link.href).then(r => r.blob()) });
+}
+function check(ok, message) {
+  if (!ok) throw new Error(message);
+  report.textContent += '✓ ' + message + '\n';
+}
+function key(target, code, options) {
+  const e = new KeyboardEvent('keydown', { key: code, bubbles: true, cancelable: true, ...options });
+  target.dispatchEvent(e);
+  return e.defaultPrevented;
+}
+function type(field, value) {
+  field.value = value;
+  field.dispatchEvent(new Event('input', { bubbles: true }));
+}
+async function waitFor(fn) {
+  const end = Date.now() + 30000;
+  while (!fn()) {
+    if (Date.now() > end) throw new Error('시간 초과 ' + root.textContent.slice(-120));
+    await new Promise(r => setTimeout(r, 50));
+  }
+}
+
+async function edit(file, cleanups) {
+  await editor.mount(root, { id: 'edit', preset: { tool: 'text' }, initialFiles: [file], onCleanup: f => cleanups.push(f) });
+  const stage = root.querySelector('.ed-stage');
+  check(stage, 'PDF 열기');
+  const box = stage.getBoundingClientRect();
+  stage.dispatchEvent(new PointerEvent('pointerdown', { clientX: box.left + 50, clientY: box.top + 80 }));
+  const input = root.querySelector('.ed-ta');
+  type(input, '수학 활동지');
+  check(!key(input, 's', { ctrlKey: true, shiftKey: true }), 'Ctrl+Shift+S는 브라우저에서 처리');
+  key(input, 'ㄴ', { code: 'KeyS', ctrlKey: true, isComposing: true });
+  check(input.isConnected && !root.querySelector('.cover'), '한글 조합 중에는 편집 유지');
+  check(key(input, 's', { ctrlKey: true }), '입력 중 Ctrl+S로 편집 내용 확정');
+  key(document, 's', { ctrlKey: true });
+  check(root.querySelectorAll('.cover').length === 1, '연속 저장 시 한 번만 내보내기');
+  await waitFor(() => root.querySelector('.result'));
+  root.querySelector('.result-item button').click();
+  const exported = await openDoc(await downloads.pop().blob);
+  const text = await (await exported.getPage(1)).getTextContent();
+  check(exported.numPages === 2 && text.items.map(t => t.str).join('').includes('수학 활동지'), '저장 PDF를 다시 열어 한글과 쪽 수 확인');
+  await exported.destroy();
+  check(!key(document, 's', { metaKey: true }), '결과 화면에서는 브라우저 단축키 유지');
+  root.querySelector('.result-foot button').click();
+  const api = root.querySelector('.ed')._editor;
+  api.pickTool('select');
+  const obj = api.st.pages[0][0];
+  const x = obj.x;
+  api.select(obj.id);
+  key(document, 'ArrowRight');
+  key(document, 'ArrowRight');
+  check(obj.x === x + 2, '두 번 이동');
+  key(document, 'z', { metaKey: true });
+  check(api.st.pages[0][0]?.x === x, '이동 직후 한 번에 되돌리기');
+  key(document, 'z', { metaKey: true, shiftKey: true });
+  check(api.st.pages[0][0]?.x === x + 2, '다시 하기');
+  check(key(document, 'ㄴ', { code: 'KeyS', metaKey: true }), '한글 자판에서 계속 편집한 뒤 ⌘S로 저장');
+  await waitFor(() => root.querySelector('.result'));
+}
+
+async function rename(file) {
+  let next;
+  showResult(root, {
+    outputs: ['과제.pdf', '다른 이름.pdf', '과제 (2).pdf'].map(name => ({ name, blob: file })),
+    ctx: { id: 'split', tool: id => id === 'compress' && { title: '용량 줄이기' }, go: (_, files) => { next = files; } },
+  });
+  const row = root.querySelectorAll('.result-item')[1];
+  type(row.querySelector('input'), '사회.pdf');
+  check(row.querySelector('.ext').hidden && !row.querySelector('.name-hint').textContent, '겹치지 않는 전체 파일 이름은 그대로 표시');
+  type(row.querySelector('input'), '과제.pdf');
+  check(row.querySelector('.ext').hidden, '확장자를 붙여 넣었을 때 한 번만 표시');
+  const expected = '과제 (3).pdf';
+  check(row.querySelector('.name-hint').textContent.includes(expected), '중복 번호 미리 보기');
+  row.querySelector('button').click();
+  check(downloads.pop().name === expected, '개별 저장 이름');
+  root.querySelector('.next button').click();
+  check(next[1].name === expected, '다음 도구에 전달한 이름');
+  root.querySelector('.result-all button').click();
+  await waitFor(() => downloads.length);
+  const JSZip = await lib.jszip();
+  const archive = await downloads.pop().blob;
+  const zip = await JSZip.loadAsync(await archive.arrayBuffer());
+  check(Object.keys(zip.files).length === 3 && zip.file(expected), 'ZIP 안의 파일 이름과 개수');
+  type(row.querySelector('input'), '사회');
+  check(!row.querySelector('.ext').hidden && !row.querySelector('.name-hint').textContent, '다른 이름을 입력하면 중복 안내 해제');
+}
+
+start.onclick = async () => {
+  start.disabled = true;
+  report.textContent = '검사 중…\n';
+  downloads.length = 0;
+  root.replaceChildren();
+  const cleanups = [];
+  document.addEventListener('click', captureDownload, true);
+  try {
+    const { PDFDocument } = await lib.pdflib();
+    const doc = await PDFDocument.create();
+    doc.addPage(); doc.addPage();
+    const file = new File([await doc.save()], '시험.pdf', { type: 'application/pdf' });
+    await edit(file, cleanups);
+    await rename(file);
+    report.textContent += '모든 검사 통과';
+  } catch (e) {
+    report.textContent += '실패 · ' + e.message;
+    console.error(e);
+  } finally {
+    document.removeEventListener('click', captureDownload, true);
+    for (const cleanup of cleanups) cleanup();
+    start.disabled = false;
+  }
+};

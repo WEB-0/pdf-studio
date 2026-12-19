@@ -70,26 +70,41 @@ export async function readBytes(file) {
 }
 export const readText = (file, enc = 'utf-8') => file.arrayBuffer().then(b => new TextDecoder(enc).decode(b));
 
-function uniqueOutputNames(outputs) {
-  const names = outputs.map(o => safeName(o.name || '결과'));
+// 대소문자나 한글 자모 표현만 다른 파일도 압축 해제할 때 겹칠 수 있습니다.
+const nameKey = name => name.normalize('NFC').toLowerCase();
+
+/** 결과 화면에서 입력한 이름을 반영해 개별 저장, ZIP, 다음 도구에서 같이 씁니다. */
+export function outputNames(outputs, edits = []) {
+  const names = outputs.map((o, i) => {
+    const original = safeName(o.name || '결과');
+    const stem = edits[i]?.trim();
+    if (!stem) return original;
+    const initial = baseName(original);
+    if (stem === initial) return original;
+    const suffix = original.slice(initial.length);
+    // 전체 파일 이름을 붙여 넣어도 확장자는 한 번만 붙입니다.
+    const typed = suffix && extOf(stem) === extOf(original) ? baseName(stem) : stem;
+    return safeName((typed.trim() || initial) + suffix);
+  });
   // 이미 번호가 붙은 원래 이름도 먼저 확보합니다.
-  const reserved = new Set(names);
+  const reserved = new Set(names.map(nameKey));
   const nextSuffix = new Map();
   return names.map(name => {
-    if (!nextSuffix.has(name)) {
-      nextSuffix.set(name, 2);
+    const key = nameKey(name);
+    if (!nextSuffix.has(key)) {
+      nextSuffix.set(key, 2);
       return name;
     }
     const dot = name.lastIndexOf('.');
     const stem = dot > 0 ? name.slice(0, dot) : name;
     const extension = name.slice(stem.length);
-    let suffix = nextSuffix.get(name);
+    let suffix = nextSuffix.get(key);
     let candidate;
     do {
       candidate = `${stem} (${suffix++})${extension}`;
-    } while (reserved.has(candidate));
-    nextSuffix.set(name, suffix);
-    reserved.add(candidate);
+    } while (reserved.has(nameKey(candidate)));
+    nextSuffix.set(key, suffix);
+    reserved.add(nameKey(candidate));
     return candidate;
   });
 }
@@ -100,7 +115,7 @@ function uniqueOutputNames(outputs) {
  */
 export function normOutputs(out) {
   const list = (Array.isArray(out) ? out : [out]).filter(Boolean);
-  const names = uniqueOutputNames(list);
+  const names = outputNames(list);
   return list.map((o, i) => {
     const name = names[i];
     const type = MIME[extOf(name)] || (o.blob && o.blob.type) || 'application/octet-stream';
@@ -128,7 +143,7 @@ export function download(blob, name) {
 export async function zipOutputs(outputs, onProgress) {
   const JSZip = await lib.jszip();
   const zip = new JSZip();
-  const names = uniqueOutputNames(outputs);
+  const names = outputNames(outputs);
   for (const [i, o] of outputs.entries()) {
     // 이미 압축된 형식은 다시 압축하지 않습니다.
     const stored = /^(jpe?g|png|webp|pdf|zip|docx|xlsx|pptx|hwpx)$/.test(extOf(o.name));
@@ -145,6 +160,12 @@ export const padNum = (n, total) => String(n).padStart(String(total).length, '0'
  * setTimeout 은 다른 탭을 보고 있을 때 1초씩 늦어지므로 MessageChannel 을 씁니다.
  */
 const waiters = [];
-const channel = new MessageChannel();
-channel.port1.onmessage = () => { const r = waiters.shift(); if (r) r(); };
-export const tick = () => new Promise(r => { waiters.push(r); channel.port2.postMessage(0); });
+let channel;
+export const tick = () => new Promise(resolve => {
+  if (!channel) {
+    channel = new MessageChannel();
+    channel.port1.onmessage = () => waiters.shift()?.();
+  }
+  waiters.push(resolve);
+  channel.port2.postMessage(0);
+});

@@ -3,7 +3,7 @@
 import { h, fill, icon, toast, debounce } from './dom.js';
 import {
   ACCEPT, fmtBytes, filterAccept, isPdfFile, isImageFile, describeError, normOutputs,
-  download, zipOutputs, toFile, extOf, baseName, UserError,
+  download, zipOutputs, toFile, extOf, baseName, outputNames, UserError,
 } from './files.js';
 import { openDoc, renderPage, headPages } from './pdf.js';
 import { fileToCanvas } from './image.js';
@@ -264,19 +264,42 @@ export function resultView({ outputs, inputs = [], ctx, onBack, onReset, saving 
     const pct = Math.round((1 - total / inTotal) * 100);
     summary = `${fmtBytes(inTotal)} → ${fmtBytes(total)}` + (pct > 0 ? ` (${pct}% 줄었어요)` : pct < 0 ? ' (더 줄일 수 없었어요)' : '');
   }
-  const names = outputs.map(o => o.name);
+  const edits = outputs.map(o => baseName(o.name));
+  const extLabels = outputs.map((o, i) => {
+    const suffix = o.name.slice(edits[i].length);
+    return suffix ? h('span', { class: 'ext' }, suffix) : null;
+  });
+  let names = outputNames(outputs);
+  const hints = outputs.map(() => h('div', { class: 'name-hint', role: 'status' }));
+  function rename(index, value) {
+    edits[index] = value;
+    const original = outputs[index].name;
+    const extLabel = extLabels[index];
+    if (extLabel) extLabel.hidden = value.trim() !== baseName(original) && extOf(value.trim()) === extOf(original);
+    names = outputNames(outputs, edits);
+    // 이름 하나를 바꾸면 다른 행의 중복 번호도 바뀔 수 있습니다.
+    hints.forEach((hint, i) => {
+      const label = extLabels[i];
+      const expected = edits[i] + (label && !label.hidden ? label.textContent : '');
+      const message = names[i] === expected ? '' : '저장할 이름 · ' + names[i];
+      if (hint.textContent !== message) hint.textContent = message;
+    });
+  }
+  const namedOutputs = () => outputs.map((o, i) => ({ ...o, name: names[i] }));
   const items = outputs.map((o, i) => {
     const file = toFile(o);
     const ext = extOf(o.name);
     const meta = (ext === 'pdf' || /^(jpe?g|png|webp|gif)$/.test(ext)) && outputs.length <= 40 ? fileMeta(file) : null;
     const nameInput = h('input', {
-      class: 'inp name-inp', type: 'text', value: baseName(o.name), spellcheck: false, 'aria-label': '파일 이름',
-      oninput: () => { names[i] = (nameInput.value.trim() || baseName(o.name)) + (ext ? '.' + ext : ''); },
+      class: 'inp name-inp', type: 'text', value: edits[i], spellcheck: false,
+      'aria-label': outputs.length === 1 ? '파일 이름' : `${i + 1}번째 파일 이름`,
+      oninput: () => rename(i, nameInput.value),
     });
     return h('div', { class: 'result-item' },
       meta ? meta.thumb : h('div', { class: 'fi-thumb' }, icon(ext === 'zip' ? 'files' : 'doc')),
       h('div', { class: 'result-main' },
-        h('div', { class: 'name-row' }, nameInput, ext ? h('span', { class: 'ext' }, '.' + ext) : null),
+        h('div', { class: 'name-row' }, nameInput, extLabels[i]),
+        hints[i],
         h('div', { class: 'fi-meta' }, meta ? meta.info : fmtBytes(o.blob.size), o.note ? h('span', { class: 'o-note' }, ' · ' + o.note) : null),
         typeof o.text === 'string' ? textPreview(o.text) : null),
       h('button', { class: 'btn ' + (outputs.length === 1 ? 'btn-primary' : ''), onclick: () => download(o.blob, names[i]) }, icon('download'), outputs.length === 1 ? '내려받기' : '받기'));
@@ -287,7 +310,7 @@ export function resultView({ outputs, inputs = [], ctx, onBack, onReset, saving 
     onclick: async () => {
       zipBtn.disabled = true;
       try {
-        const blob = await zipOutputs(outputs.map((o, i) => ({ ...o, name: names[i] })));
+        const blob = await zipOutputs(namedOutputs());
         download(blob, baseName(inputs[0]?.name || '결과') + '_결과.zip');
       } catch (e) { toast(describeError(e), 'error'); }
       zipBtn.disabled = false;
@@ -302,7 +325,7 @@ export function resultView({ outputs, inputs = [], ctx, onBack, onReset, saving 
     const ids = (allPdf ? NEXT_PDF : allImg ? NEXT_IMG : []).filter(id => id !== ctx.id && ctx.tool(id));
     if (ids.length) {
       next = h('div', { class: 'next' }, h('span', { class: 'next-lab' }, '이 결과로 이어서'),
-        ids.map(id => h('button', { class: 'chip', onclick: () => ctx.go(id, outputs.map((o, i) => new File([o.blob], names[i], { type: o.blob.type }))) }, ctx.tool(id).title)));
+        ids.map(id => h('button', { class: 'chip', onclick: () => ctx.go(id, namedOutputs().map(toFile)) }, ctx.tool(id).title)));
     }
   }
 
