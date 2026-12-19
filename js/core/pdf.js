@@ -185,13 +185,22 @@ export async function savePdf(doc, opts = {}) {
   return doc.save({ useObjectStreams: true, ...opts });
 }
 
+/** 복사해 온 범위 표기를 정리합니다. PDF 나누기에서 쓰는 줄바꿈은 보존합니다. */
+export function normalizePageRange(value) {
+  return String(value ?? '').trim()
+    .replace(/[０-９，；－～]/g, c => c.normalize('NFKC'))
+    .replace(/、/g, ',').replace(/〜/g, '~')
+    .replace(/[‐‑‒—―−]/g, '-')
+    .replace(/[^\S\r\n]*([-~–])[^\S\r\n]*/g, '$1');
+}
+
 /**
  * 쪽 범위 문자열을 0부터 시작하는 번호 배열로 바꿉니다. 적은 순서를 그대로 지킵니다.
  * "1-3, 5, 8-" → [0,1,2,4,7,…]   "홀수" / "짝수" / "odd" / "even" 도 됩니다.
  * 빈 문자열이면 전체. 잘못 적으면 UserError.
  */
 export function parsePages(str, total) {
-  const s = String(str ?? '').trim().replace(/\s*([-~–])\s*/g, '$1');   // “1 - 3” 처럼 띄어 쓴 범위도 받기
+  const s = normalizePageRange(str);
   const all = () => Array.from({ length: total }, (_, i) => i);
   if (!s || /^(전체|모두|all)$/i.test(s)) return all();
   const out = [];

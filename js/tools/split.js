@@ -1,6 +1,6 @@
 // PDF 나누기 — 한 쪽씩 · N쪽마다 · 범위 · 홀짝 · 책갈피 기준 · 반으로
 import { baseName, padNum, safeName, UserError, tick } from '../core/files.js';
-import { loadPdf, newPdf, savePdf, parsePages, openDoc, readOutline } from '../core/pdf.js';
+import { loadPdf, newPdf, savePdf, normalizePageRange, parsePages, openDoc, readOutline } from '../core/pdf.js';
 import { h } from '../core/dom.js';
 
 // 쪽 수와 최상위 책갈피는 파일마다 한 번만 읽습니다.
@@ -19,6 +19,17 @@ function info(file) {
 const span = (a, b) => (a === b ? `${a + 1}` : `${a + 1}-${b + 1}`);
 const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 
+/** 쉼표나 줄바꿈마다 PDF 하나를 만들고, 같은 묶음 안의 쪽 순서는 입력한 대로 둡니다. */
+export function splitRanges(value, total) {
+  const parts = normalizePageRange(value).split(/[,\r\n]+/).map(s => s.trim()).filter(Boolean);
+  if (!parts.length) throw new UserError('나눌 범위를 적어 주세요. 예: 1-3, 4-8, 9-');
+  return parts.map(part => {
+    const pages = parsePages(part, total);
+    const asc = pages.every((p, i) => i === 0 || p === pages[i - 1] + 1);
+    return { label: asc ? span(pages[0], pages[pages.length - 1]) : part.replace(/\s+/g, '+'), pages };
+  });
+}
+
 /** 옵션에 따라 [{ label, pages:[0부터] }] 를 만듭니다. label 은 파일 이름 뒤에 붙습니다. */
 async function plan(file, opts) {
   const { total, outline } = await info(file);
@@ -31,13 +42,7 @@ async function plan(file, opts) {
     const n = Math.max(1, Math.floor(opts.n) || 1);
     for (let a = 0; a < total; a += n) { const b = Math.min(total, a + n) - 1; groups.push({ label: span(a, b), pages: range(a, b) }); }
   } else if (mode === 'ranges') {
-    const parts = String(opts.ranges || '').split(/[,\n]+/).map(s => s.replace(/\s*([-~–])\s*/g, '$1').trim()).filter(Boolean);
-    if (!parts.length) throw new UserError('나눌 범위를 적어 주세요. 예: 1-3, 4-8, 9-');
-    for (const part of parts) {
-      const pages = parsePages(part, total);
-      const asc = pages.every((p, i) => i === 0 || p === pages[i - 1] + 1);
-      groups.push({ label: asc ? span(pages[0], pages[pages.length - 1]) : part.replace(/\s+/g, '+'), pages });
-    }
+    return splitRanges(opts.ranges, total);
   } else if (mode === 'oddeven') {
     groups.push({ label: '홀수', pages: range(0, total - 1).filter(i => i % 2 === 0) });
     groups.push({ label: '짝수', pages: range(0, total - 1).filter(i => i % 2 === 1) });
@@ -66,7 +71,7 @@ const def = {
   action: 'PDF 나누기',
   help: [
     'PDF를 넣고 나누는 방법을 고릅니다.',
-    '‘범위 지정’은 쉼표마다 파일 하나가 됩니다. 예: 1-3, 4-8, 9-',
+    '‘범위 지정’에서는 쉼표나 줄바꿈으로 파일을 나눕니다. 떨어진 쪽을 한 파일에 넣을 때는 띄어 쓰세요.',
     '아래 ‘이렇게 나뉩니다’를 확인하고 ‘PDF 나누기’를 누릅니다. 여러 파일은 ZIP으로 한꺼번에 받을 수 있어요.',
   ],
   options: [
@@ -75,7 +80,8 @@ const def = {
       choices: [['each', '한 쪽씩 모두 나누기'], ['every', '몇 쪽씩 묶어서 나누기'], ['ranges', '범위 지정'], ['oddeven', '홀수 쪽 · 짝수 쪽으로'], ['outline', '책갈피(목차) 기준으로'], ['half', '앞 · 뒤 두 파일로']],
     },
     { id: 'n', type: 'number', label: '한 파일에 담을 쪽 수', default: 2, min: 1, max: 9999, unit: '쪽', showIf: o => o.mode === 'every' },
-    { id: 'ranges', type: 'text', label: '범위', default: '', placeholder: '1-3, 4-8, 9-', showIf: o => o.mode === 'ranges', hint: '쉼표마다 파일 하나: 1-3, 4-8, 9-  (떨어진 쪽을 한 파일에 담으려면 띄어쓰기: 1-3 7)' },
+    { id: 'ranges', type: 'textarea', rows: 3, label: '범위', default: '', placeholder: '1-3 7\n4-6', showIf: o => o.mode === 'ranges',
+      hint: '쉼표나 줄바꿈으로 파일을 나누세요. 1-3 7처럼 띄어 쓰면 1~3쪽과 7쪽을 한 파일에 담습니다.' },
     { id: 'at', type: 'number', label: '앞 파일에 담을 쪽 수', default: 0, min: 0, max: 99999, unit: '쪽', showIf: o => o.mode === 'half', hint: '0이면 정확히 절반으로 나눕니다.' },
     { type: 'note', label: '양면 스캔본은 ‘홀수 쪽 · 짝수 쪽으로’ 나누면 앞면과 뒷면을 따로 받을 수 있습니다.', showIf: o => o.mode === 'oddeven' },
     { type: 'note', label: '가장 위 단계 책갈피가 시작하는 쪽마다 파일을 나눕니다. 파일 이름은 책갈피 제목이 됩니다.', showIf: o => o.mode === 'outline' },

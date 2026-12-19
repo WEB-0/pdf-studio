@@ -1,0 +1,48 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { UserError } from '../js/core/files.js';
+import { parsePages } from '../js/core/pdf.js';
+import { splitRanges } from '../js/tools/split.js';
+
+test('전각 숫자와 쉼표, 문서에서 복사한 여러 범위 기호를 읽는다', () => {
+  assert.deepEqual(parsePages('１ ～ ３，５、７', 8), [0, 1, 2, 4, 6]);
+  for (const dash of ['-', '~', '–', '—', '−', '‑', '－', '〜', '～']) {
+    assert.deepEqual(parsePages('４ ' + dash + ' ２', 5), [3, 2, 1]);
+  }
+});
+
+test('기존의 열린 범위, 홀짝, 중복 및 입력 순서를 유지한다', () => {
+  assert.deepEqual(parsePages('１，２－끝', 4), [0, 1, 2, 3]);
+  assert.deepEqual(parsePages('-2, 4-', 5), [0, 1, 3, 4]);
+  assert.deepEqual(parsePages('짝수；홀수, 2 2', 5), [1, 3, 0, 2, 4, 1, 1]);
+  assert.deepEqual(parsePages('', 3), [0, 1, 2]);
+});
+
+test('0쪽, 범위를 벗어난 쪽, 다른 기호를 쓴 입력은 거부한다', () => {
+  for (const input of ['０–３', '６—９', '１/２', '1--3', '1.5', '①', '１＋２']) {
+    assert.throws(() => parsePages(input, 5), UserError);
+  }
+});
+
+// expected에는 화면에 보이는 쪽 번호를 파일별로 적습니다.
+const examples = [
+  { total: 7, input: '３ ～ １ ５， ２\r\n\r\n６－\n４、３', expected: [[3, 2, 1, 5], [2], [6, 7], [4], [3]] },
+  { total: 13, input: '1\n3', expected: [[1], [3]] },
+  { total: 5, input: '4-\n-2', expected: [[4, 5], [1, 2]] },
+];
+for (const { total, input, expected } of examples) {
+  test('PDF 나누기에서 파일별 쪽 순서 유지 ' + JSON.stringify(input), () => {
+    const result = splitRanges(input, total).map(g => g.pages.map(i => i + 1));
+    assert.deepEqual(result, expected);
+  });
+}
+
+test('범위로 만드는 파일 이름에는 읽기 쉬운 숫자를 쓴다', () => {
+  const groups = splitRanges('３ ～ １ ５， ２\r\n\r\n６－\n４、３', 7);
+  assert.deepEqual(groups.map(g => g.label), ['3~1+5', '2', '6-7', '4', '3']);
+});
+
+test('빈 줄은 건너뛰고 잘못된 범위가 하나라도 있으면 파일 생성을 중단한다', () => {
+  assert.throws(() => splitRanges(' ，、\r\n', 10), UserError);
+  assert.throws(() => splitRanges('1-3，０，５', 10), UserError);
+});
