@@ -159,12 +159,20 @@ async function splitPdf(PDFDocument) {
   const outputs = await split.run({ ...input, progress() {} });
   check(outputs.length === 4 && names.length === 4 && outputs.every((o, i) => o.name === names[i]),
     '줄바꿈과 전각 쉼표로 나눈 파일 4개의 이름이 미리 보기와 일치');
-  const groups = [];
-  for (const out of outputs) {
-    const pdf = await PDFDocument.load(out.bytes);
-    groups.push(pdf.getPages().map(p => p.getWidth() - 300));
+  async function readGroups(results) {
+    const groups = [];
+    for (const out of results) {
+      const pdf = await PDFDocument.load(out.bytes);
+      groups.push(pdf.getPages().map(p => p.getWidth() - 300));
+    }
+    return groups;
   }
+  const groups = await readGroups(outputs);
   check(JSON.stringify(groups) === '[[1],[3],[6,5,4,8],[2,3]]', '나눈 PDF를 다시 열어 파일별 쪽 순서와 역순 범위 확인');
+  type(form.el.querySelector('textarea'), '짝수 １，홀수 ８\n７－end、３　３　１');
+  const mixed = await readGroups(await split.run({ ...input, progress() {} }));
+  check(JSON.stringify(mixed.slice(0, 2)) === '[[2,4,6,8,1],[1,3,5,7,8]]', '홀짝 선택 뒤에 덧붙인 쪽을 맨 뒤에 보존');
+  check(JSON.stringify(mixed.slice(2)) === '[[7,8],[3,3,1]]', '문서 끝까지 나누고 같은 쪽의 반복도 그대로 저장');
   root.replaceChildren();
 }
 

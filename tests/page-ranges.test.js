@@ -29,6 +29,9 @@ const examples = [
   { total: 7, input: '３ ～ １ ５， ２\r\n\r\n６－\n４、３', expected: [[3, 2, 1, 5], [2], [6, 7], [4], [3]] },
   { total: 13, input: '1\n3', expected: [[1], [3]] },
   { total: 5, input: '4-\n-2', expected: [[4, 5], [1, 2]] },
+  { total: 8, input: '짝수 １，홀수 ８', expected: [[2, 4, 6, 8, 1], [1, 3, 5, 7, 8]] },
+  { total: 9, input: '７－end、３　３　１', expected: [[7, 8, 9], [3, 3, 1]] },
+  { total: 11, input: '１１ — ９\r\n２ ８～끝', expected: [[11, 10, 9], [2, 8, 9, 10, 11]] },
 ];
 for (const { total, input, expected } of examples) {
   test('PDF 나누기에서 파일별 쪽 순서 유지 ' + JSON.stringify(input), () => {
