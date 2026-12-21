@@ -21,7 +21,7 @@ export const CATEGORIES = [
 
 export const TOOLS = [
   // ── 정리 ──
-  { id: 'merge', cat: 'organize', icon: 'merge', title: 'PDF 합치기', desc: '여러 PDF와 이미지를 하나로', kw: '병합 결합 붙이기 묶기 merge' },
+  { id: 'merge', cat: 'organize', icon: 'merge', title: 'PDF 합치기', desc: '여러 PDF와 이미지를 하나로', kw: '병합 결합 붙이기 묶기 양면 스캔 앞면 뒷면 교차 번갈아 merge interleave' },
   { id: 'split', cat: 'organize', icon: 'split', title: 'PDF 나누기', desc: '쪽 수·범위·책갈피 기준으로 분할', kw: '분할 쪼개기 split 나눔' },
   { id: 'organize', cat: 'organize', icon: 'grid', title: 'PDF 쪽 정리', desc: '순서 바꾸기·삭제·회전·끼워 넣기', kw: '페이지 구성 편집 순서 정렬 삽입 빈 쪽 organize' },
   { id: 'extract-pages', mod: 'organize', preset: { mode: 'extract' }, cat: 'organize', icon: 'extract', title: '쪽 추출', desc: '고른 쪽만 새 PDF로 저장', kw: '페이지 추출 뽑기 extract' },

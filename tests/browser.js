@@ -201,6 +201,36 @@ async function selectedPreview(PDFDocument) {
   check(await sameAsSaved(pageNumbers, number, 2), '범위를 바꾸면 표지를 제외한 새 미리 보기 표시');
 }
 
+async function interleaveScans(PDFDocument) {
+  async function scan(name, numbers) {
+    const doc = await PDFDocument.create();
+    for (const n of numbers) doc.addPage([300 + n, 400]);
+    return new File([await doc.save()], name, { type: 'application/pdf' });
+  }
+  const front = await scan('앞.pdf', [1, 3, 5]);
+  const back = await scan('뒤.pdf', [2, 4, 6]);
+  const reversed = await scan('뒤부터.pdf', [4, 2]);
+  const form = optionsForm(merge.options, { duplex: true, outline: true });
+  const select = form.el.querySelector('select');
+  select.value = 'interleave';
+  select.dispatchEvent(new Event('change'));
+  async function order(second, reverseBack) {
+    const opts = { ...form.values, reverseBack };
+    const result = await merge.run({ files: [front, second], opts, progress() {} });
+    const pdf = await PDFDocument.load(result.bytes);
+    return pdf.getPages().map(page => page.getWidth() - 300).join();
+  }
+  check(await order(back, false) === '1,2,3,4,5,6', '스캔한 두 묶음을 한 쪽씩 번갈아 합치고 일반 합치기 설정은 무시');
+  check(await order(reversed, true) === '1,2,3,4,5', '뒷면을 역순으로 읽고 마지막 단면 유지');
+  const short = await scan('누락.pdf', [2]);
+  for (const files of [[front, short], [short, front], [front, back, short], [front, new File([], '잘못.png')]]) {
+    let error;
+    try { await merge.run({ files, opts: form.values, progress() {} }); }
+    catch (e) { error = e; }
+    check(error?.name === 'UserError', '교차 합치기 입력 확인 · ' + files.map(f => f.name).join(' / '));
+  }
+}
+
 async function duplexMerge(PDFDocument) {
   const front = await PDFDocument.create();
   const page = front.addPage([400, 600]);
@@ -276,6 +306,7 @@ start.onclick = async () => {
     await editSvg();
     await splitPdf(PDFDocument);
     await duplexMerge(PDFDocument);
+    await interleaveScans(PDFDocument);
     await selectedPreview(PDFDocument);
     await joinPages(PDFDocument);
     report.textContent += '모든 검사 통과';
