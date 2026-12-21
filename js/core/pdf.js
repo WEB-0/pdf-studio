@@ -474,23 +474,31 @@ export async function rasterizePdf(src, { dpi = 150, quality = 0.8, format = 'jp
   } finally { doc.destroy(); }
 }
 
-/** 문서의 처음 n쪽만 담은 작은 PDF 파일(미리 보기용). */
+// 입력을 바꿀 때마다 작은 PDF가 쌓이지 않도록 파일별로 마지막 요청만 보관합니다.
 const headCache = new WeakMap();
-export async function headPages(file, n = 1) {
-  let m = headCache.get(file);
-  if (!m) { m = new Map(); headCache.set(file, m); }
-  if (!m.has(n)) {
-    m.set(n, (async () => {
-      const src = await loadPdf(file);
-      if (src.getPageCount() <= n) return file;
-      const d = await newPdf();
-      (await d.copyPages(src, Array.from({ length: n }, (_, i) => i))).forEach(p => d.addPage(p));
-      const f = new File([await d.save()], file.name, { type: 'application/pdf' });
-      f._totalPages = src.getPageCount();
-      return f;
-    })());
+export async function headPages(file, n = 1, range = '', keepOrder = false) {
+  const cached = headCache.get(file);
+  if (cached && cached.n === n && cached.range === range && cached.keepOrder === keepOrder) return cached.result;
+  const result = (async () => {
+    const src = await loadPdf(file);
+    const total = src.getPageCount();
+    if (!range && total <= n) return file;
+    // 먼저 원본에서 대상을 고르고, 그중 미리 보기에 필요한 쪽만 복사합니다.
+    let indices = range ? parsePages(range, total) : null;
+    if (indices && !keepOrder) indices = [...new Set(indices)].sort((a, b) => a - b);
+    const first = indices ? indices.slice(0, n) : Array.from({ length: n }, (_, i) => i);
+    const d = await newPdf();
+    (await d.copyPages(src, first)).forEach(p => d.addPage(p));
+    const f = new File([await d.save()], file.name, { type: 'application/pdf' });
+    f._totalPages = indices ? indices.length : total;
+    return f;
+  })();
+  headCache.set(file, { n, range, keepOrder, result });
+  try { return await result; }
+  catch (e) {
+    if (headCache.get(file)?.result === result) headCache.delete(file);
+    throw e;
   }
-  return m.get(n);
 }
 
 // ── 책갈피(목차) ───────────────────────────────────────────────────────

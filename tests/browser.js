@@ -1,10 +1,12 @@
 // 브라우저에서만 동작하는 편집기, ZIP, 도구 간 파일 전달을 한 번에 검사합니다.
 import editor from '../js/tools/editor.js';
 import svgEditor from '../js/tools/svg-edit.js';
+import nup from '../js/tools/nup.js';
+import pageNumbers from '../js/tools/page-numbers.js';
 import merge from '../js/tools/merge.js';
 import split from '../js/tools/split.js';
 import { lib } from '../js/core/libs.js';
-import { openDoc, readOutline } from '../js/core/pdf.js';
+import { openDoc, readOutline, renderPage } from '../js/core/pdf.js';
 import { optionsForm, showResult } from '../js/core/ui.js';
 
 const root = document.querySelector('#fixture');
@@ -144,6 +146,30 @@ async function editSvg() {
   root.replaceChildren();
 }
 
+async function selectedPreview(PDFDocument) {
+  const source = await PDFDocument.create();
+  for (let i = 1; i <= 20; i++) {
+    const page = source.addPage([240, 320]);
+    page.drawText(String(i), { x: 50, y: 160, size: 48 });
+  }
+  const files = [new File([await source.save()], '미리보기.pdf')];
+  async function sameAsSaved(tool, opts, pageNo) {
+    const preview = await tool.preview({ files, opts });
+    const out = await tool.run({ files, opts, progress() {} });
+    const doc = await openDoc(out.bytes);
+    try {
+      const saved = await renderPage(doc, pageNo, { width: preview.width });
+      return saved.toDataURL() === preview.toDataURL();
+    } finally { await doc.destroy(); }
+  }
+  const layout = optionsForm(nup.options, { per: 4, pages: '20-19, 3, 3, 18' }).values;
+  check(await sameAsSaved(nup, layout, 1), '모아 찍기에서 16쪽 뒤의 범위와 역순·중복이 저장한 첫 장과 일치');
+  const number = optionsForm(pageNumbers.options, { pages: '19, 17-18, 17', format: '{n} / {N}' }).values;
+  check(await sameAsSaved(pageNumbers, number, 17), '쪽 번호 미리 보기에 실제 첫 대상 쪽과 중복을 뺀 전체 수 반영');
+  number.pages = '2-';
+  check(await sameAsSaved(pageNumbers, number, 2), '범위를 바꾸면 표지를 제외한 새 미리 보기 표시');
+}
+
 async function duplexMerge(PDFDocument) {
   const front = await PDFDocument.create();
   const page = front.addPage([400, 600]);
@@ -219,6 +245,7 @@ start.onclick = async () => {
     await editSvg();
     await splitPdf(PDFDocument);
     await duplexMerge(PDFDocument);
+    await selectedPreview(PDFDocument);
     report.textContent += '모든 검사 통과';
   } catch (e) {
     report.textContent += '실패 · ' + e.message;

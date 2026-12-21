@@ -512,12 +512,13 @@ export function mountSimpleTool(root, def, ctx) {
 }
 
 /**
- * def.preview 로 쓰는 도우미: 첫 n쪽만 실제로 처리해서 결과의 첫 쪽을 보여 줍니다.
+ * def.preview 로 쓰는 도우미: 선택한 첫 n쪽만 실제로 처리해서 결과의 첫 쪽을 보여 줍니다.
  *   preview: previewRun(1)
  */
-export const previewRun = (n = 1, def) => async ({ files, opts, ctx }) => {
-  const small = await headPages(files[0], n);
-  const out = normOutputs(await def().run({ files: [small, ...files.slice(1)], opts: { ...opts, _preview: true }, progress() {}, ctx }));
+export const previewRun = (n = 1, def, { keepOrder = false } = {}) => async ({ files, opts, ctx }) => {
+  const small = await headPages(files[0], n, opts.pages, keepOrder);
+  // 원본에서 이미 범위를 적용했으므로 복사본에는 전체 쪽을 사용합니다.
+  const out = normOutputs(await def().run({ files: [small, ...files.slice(1)], opts: { ...opts, pages: '', _preview: true }, progress() {}, ctx }));
   const doc = await openDoc(out[0].blob);
   try { return await renderPage(doc, 1, { width: 560 * Math.min(2, window.devicePixelRatio || 1) }); }
   finally { doc.destroy(); }
