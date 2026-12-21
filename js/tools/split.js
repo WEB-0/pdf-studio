@@ -1,5 +1,5 @@
 // PDF 나누기 — 한 쪽씩 · N쪽마다 · 범위 · 홀짝 · 책갈피 기준 · 반으로
-import { baseName, padNum, safeName, UserError, tick } from '../core/files.js';
+import { baseName, padNum, safeName, outputNames, UserError, tick } from '../core/files.js';
 import { loadPdf, newPdf, savePdf, normalizePageRange, parsePages, openDoc, readOutline } from '../core/pdf.js';
 import { h } from '../core/dom.js';
 
@@ -67,6 +67,14 @@ async function plan(file, opts) {
   return groups.filter(g => g.pages.length);
 }
 
+// 미리 보기의 표시 개수를 제한하기 전에 전체 파일의 이름을 확정합니다.
+async function namedGroups(file, opts) {
+  const groups = await plan(file, opts);
+  const base = baseName(file.name);
+  const names = outputNames(groups.map(g => ({ name: `${base}_${g.label}.pdf` })));
+  return groups.map((g, i) => ({ name: names[i], pages: g.pages }));
+}
+
 const def = {
   action: 'PDF 나누기',
   help: [
@@ -88,28 +96,26 @@ const def = {
   ],
   // 미리 보기: 어떤 파일들이 나오는지 목록으로
   async preview({ files, opts }) {
-    const groups = await plan(files[0], opts);
-    const base = baseName(files[0].name);
+    const groups = await namedGroups(files[0], opts);
     const MAX = 60;
     return h('div', { class: 'og-plan' },
       h('div', { class: 'og-plan-h' }, `이렇게 나뉩니다 — 파일 ${groups.length}개`),
       h('div', { class: 'og-plan-list' },
         groups.slice(0, MAX).map(g => h('div', { class: 'og-plan-item' },
-          h('span', { class: 'og-plan-name', title: `${base}_${g.label}.pdf` }, `${base}_${g.label}.pdf`),
+          h('span', { class: 'og-plan-name', title: g.name }, g.name),
           h('span', { class: 'og-plan-n' }, `${g.pages.length}쪽`))),
         groups.length > MAX ? h('div', { class: 'og-plan-item muted' }, `… 외 ${groups.length - MAX}개`) : null));
   },
   async run({ files, opts, progress }) {
     const file = files[0];
-    const groups = await plan(file, opts);
+    const groups = await namedGroups(file, opts);
     const src = await loadPdf(file);
-    const base = baseName(file.name);
     const outputs = [];
     for (let k = 0; k < groups.length; k++) {
       progress(k / groups.length, `${k + 1} / ${groups.length} 파일 만드는 중`);
       const out = await newPdf();
       (await out.copyPages(src, groups[k].pages)).forEach(p => out.addPage(p));
-      outputs.push({ name: `${base}_${groups[k].label}.pdf`, bytes: await savePdf(out), note: `${groups[k].pages.length}쪽` });
+      outputs.push({ name: groups[k].name, bytes: await savePdf(out), note: `${groups[k].pages.length}쪽` });
       await tick();
     }
     return outputs;
