@@ -120,23 +120,33 @@ export async function openDoc(src) {
   }
 }
 
-/**
- * 한 쪽을 캔버스로 그립니다. n 은 1부터.
- * 크기는 scale | dpi | width | height 중 하나로 정합니다(없으면 scale 1.5).
- */
-export async function renderPage(doc, n, { scale, dpi, width, height, bg = '#ffffff', maxPixels = 2.4e7, rotation } = {}) {
-  const page = await doc.getPage(n);
+// 캔버스를 만들기 전에도 실제 렌더링과 같은 회전·픽셀 제한·반올림을 적용합니다.
+export function renderSize(page, { scale, dpi, width, height, maxPixels = 2.4e7, rotation } = {}) {
   const rot = rotation == null ? page.rotate : rotation;
   const base = page.getViewport({ scale: 1, rotation: rot });
   let s = scale ?? (dpi ? dpi / 72 : width ? width / base.width : height ? height / base.height : 1.5);
   if (base.width * s * base.height * s > maxPixels) s = Math.sqrt(maxPixels / (base.width * base.height));
   const vp = page.getViewport({ scale: s, rotation: rot });
+  return {
+    width: Math.max(1, Math.round(vp.width)), height: Math.max(1, Math.round(vp.height)),
+    viewport: vp, pt: { width: base.width, height: base.height, scale: s },
+  };
+}
+
+/**
+ * 한 쪽을 캔버스로 그립니다. n 은 1부터.
+ * 크기는 scale | dpi | width | height 중 하나로 정합니다(없으면 scale 1.5).
+ */
+export async function renderPage(doc, n, options = {}) {
+  const page = await doc.getPage(n);
+  const { bg = '#ffffff' } = options;
+  const size = renderSize(page, options);
   const canvas = document.createElement('canvas');
-  canvas.width = Math.max(1, Math.round(vp.width));
-  canvas.height = Math.max(1, Math.round(vp.height));
+  canvas.width = size.width;
+  canvas.height = size.height;
   const ctx = canvas.getContext('2d', { alpha: bg === 'transparent' });
-  await page.render({ canvasContext: ctx, viewport: vp, background: bg === 'transparent' ? 'rgba(0,0,0,0)' : bg }).promise;
-  canvas._pt = { width: base.width, height: base.height, scale: s };   // 쪽의 실제 크기(pt)
+  await page.render({ canvasContext: ctx, viewport: size.viewport, background: bg === 'transparent' ? 'rgba(0,0,0,0)' : bg }).promise;
+  canvas._pt = size.pt;   // 쪽의 실제 크기(pt)
   page.cleanup();
   return canvas;
 }
