@@ -1,9 +1,10 @@
 // 브라우저에서만 동작하는 편집기, ZIP, 도구 간 파일 전달을 한 번에 검사합니다.
 import editor from '../js/tools/editor.js';
 import svgEditor from '../js/tools/svg-edit.js';
+import merge from '../js/tools/merge.js';
 import split from '../js/tools/split.js';
 import { lib } from '../js/core/libs.js';
-import { openDoc } from '../js/core/pdf.js';
+import { openDoc, readOutline } from '../js/core/pdf.js';
 import { optionsForm, showResult } from '../js/core/ui.js';
 
 const root = document.querySelector('#fixture');
@@ -143,6 +144,30 @@ async function editSvg() {
   root.replaceChildren();
 }
 
+async function duplexMerge(PDFDocument) {
+  const front = await PDFDocument.create();
+  const page = front.addPage([400, 600]);
+  page.setCropBox(20, 30, 360, 540);
+  page.setRotation(window.PDFLib.degrees(90));
+  page.drawText('A', { x: 50, y: 60 });
+  const next = await PDFDocument.create();
+  next.addPage([300, 400]);
+  const files = [new File([await front.save()], '회전.pdf'), new File([await next.save()], '다음.pdf')];
+  const merged = await merge.run({ files, opts: { duplex: true, outline: true }, progress() {} });
+  const doc = await openDoc(merged.bytes);
+  try {
+    const back = await doc.getPage(2);
+    const view = back.getViewport({ scale: 1 });
+    check(doc.numPages === 3 && view.width === 540 && view.height === 360,
+      '양면 합치기에서 빈 뒷면도 앞면의 잘린 크기와 회전 방향 유지');
+    check(!(await back.getTextContent()).items.length, '빈 뒷면에 앞면 내용이 복제되지 않음');
+    const marks = await readOutline(doc);
+    check(marks[1]?.title === '다음' && marks[1].page === 2, '다음 문서 책갈피가 빈 쪽을 건너뜀');
+  } finally { await doc.destroy(); }
+  const plain = await merge.run({ files, opts: { duplex: false }, progress() {} });
+  check((await PDFDocument.load(plain.bytes)).getPageCount() === 2, '일반 합치기는 빈 쪽을 추가하지 않음');
+}
+
 async function splitPdf(PDFDocument) {
   // 쪽마다 너비를 다르게 두면 결과 파일을 다시 열어 원래 쪽 번호를 알아낼 수 있습니다.
   const doc = await PDFDocument.create();
@@ -193,6 +218,7 @@ start.onclick = async () => {
     await rename(file);
     await editSvg();
     await splitPdf(PDFDocument);
+    await duplexMerge(PDFDocument);
     report.textContent += '모든 검사 통과';
   } catch (e) {
     report.textContent += '실패 · ' + e.message;

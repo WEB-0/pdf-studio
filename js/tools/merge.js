@@ -41,8 +41,13 @@ export default {
       if (!added) throw new UserError(`“${f.name}” 에는 쪽이 없습니다.`);
       marks.push({ title: baseName(f.name), page: start });
       if (opts.duplex && added % 2 === 1 && i < files.length - 1) {
-        const last = out.getPage(out.getPageCount() - 1).getSize();
-        out.addPage([last.width, last.height]);
+        // 앞면의 용지와 표시 영역만 맞추고 내용이나 주석은 복사하지 않습니다.
+        const last = out.getPage(out.getPageCount() - 1);
+        const paper = last.getMediaBox(), crop = last.getCropBox();
+        const blank = out.addPage([paper.width, paper.height]);
+        blank.setMediaBox(paper.x, paper.y, paper.width, paper.height);
+        blank.setCropBox(crop.x, crop.y, crop.width, crop.height);
+        blank.setRotation(last.getRotation());
       }
     }
     if (opts.outline) setOutline(out, marks);
