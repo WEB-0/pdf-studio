@@ -155,10 +155,20 @@ function mount(root, ctx) {
           h('span', { class: 'grow' }, it.title || '(제목 없음)'), h('span', { class: 'vw-ol-no' }, String(it.page + 1))),
         it.children.length ? walk(it.children, depth + 1) : null]);
     })(outline, 0)) : null;
+    let composing = false;
+    const searchSoon = debounce(() => {
+      if (st.dead || composing) return;
+      const q = findInp.value.trim();
+      // Enter로 이미 찾았다면 예약된 검색이 현재 결과를 첫 번째로 되돌리지 않게 합니다.
+      if (q !== st.query) search(q);
+    }, 280);
     const findInp = h('input', {
       class: 'inp', type: 'search', placeholder: '찾을 낱말', 'aria-label': '찾을 낱말', autocomplete: 'off', spellcheck: false,
-      oninput: debounce(() => search(findInp.value.trim()), 280),
+      oncompositionstart: () => { composing = true; },
+      oncompositionend: () => { composing = false; searchSoon(); },
+      oninput: searchSoon,
       onkeydown: e => {
+        if (composing || e.isComposing || e.keyCode === 229) return;
         if (e.key === 'Enter') { e.preventDefault(); const q = findInp.value.trim(); if (q !== st.query) search(q); else stepHit(e.shiftKey ? -1 : 1); }
         else if (e.key === 'Escape') { openSide(null); scroll.focus(); }
       },
@@ -490,10 +500,14 @@ function mount(root, ctx) {
     // ── 키보드 ──
     const onKey = e => {
       if (st.dead || !viewer.isConnected || e.defaultPrevented) return;
-      if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === 'f') { e.preventDefault(); openSide('search'); return; }
+      if (composing || e.isComposing || e.keyCode === 229 || document.querySelector('.modal-back')) return;
+      if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && (e.key.toLowerCase() === 'f' || e.code === 'KeyF')) {
+        e.preventDefault();
+        openSide('search');
+        return;
+      }
       const t = e.target;
       if (e.ctrlKey || e.metaKey || e.altKey || (t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable))) return;
-      if (document.querySelector('.modal-back')) return;
       const fs = viewer.classList.contains('vw-fs');
       switch (e.key) {
         case '+': case '=': zoomBy(1.2); break;

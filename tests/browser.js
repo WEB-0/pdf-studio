@@ -1,4 +1,5 @@
 // 브라우저에서만 동작하는 편집기, ZIP, 도구 간 파일 전달을 한 번에 검사합니다.
+import viewer from '../js/tools/viewer.js';
 import editor from '../js/tools/editor.js';
 import svgEditor from '../js/tools/svg-edit.js';
 import pdfImage from '../js/tools/pdf-to-image.js';
@@ -146,6 +147,40 @@ async function editSvg() {
   }
   check(!key(document, 's', { ctrlKey: true }) && !downloads.length, '편집기를 닫으면 단축키 해제');
   root.replaceChildren();
+}
+
+async function findInViewer(PDFDocument) {
+  const doc = await PDFDocument.create();
+  doc.addPage([300, 400]).drawText('test test', { x: 20, y: 240 });
+  const file = new File([await doc.save()], '찾기.pdf', { type: 'application/pdf' });
+  const cleanups = [];
+  root.replaceChildren();
+  try {
+    viewer.mount(root, { initialFiles: [file], onCleanup: fn => cleanups.push(fn) });
+    await waitFor(() => root.querySelector('.vw-viewer'));
+    check(!key(document, 'f', { ctrlKey: true, shiftKey: true }), 'Ctrl+Shift+F는 브라우저에서 처리');
+    check(key(document, 'ㄹ', { code: 'KeyF', ctrlKey: true }), '한글 자판에서 Ctrl+F로 PDF 찾기 열기');
+    const input = root.querySelector('.vw-search input');
+    await waitFor(() => document.activeElement === input);
+    check(!key(input, 'Enter', { isComposing: true }), '한글 입력 확정용 Enter는 검색 결과 이동에 쓰지 않음');
+    key(input, 'Escape', { isComposing: true });
+    check(!root.querySelector('.vw-side').hidden, '조합 취소용 Esc로 찾기 창이 닫히지 않음');
+    type(input, 'test');
+    key(input, 'Enter');
+    await waitFor(() => root.querySelectorAll('.vw-hit').length === 2);
+    key(input, 'Enter');
+    await new Promise(resolve => setTimeout(resolve, 400));
+    const current = () => [...root.querySelectorAll('.vw-hit')].findIndex(el => el.classList.contains('on'));
+    check(current() === 1, '입력 직후 Enter로 다음 결과를 골라도 첫 결과로 되돌아가지 않음');
+    key(input, 'Enter', { shiftKey: true });
+    check(current() === 0, 'Shift+Enter로 이전 결과 이동');
+    key(input, 'Escape');
+    check(root.querySelector('.vw-side').hidden, '조합이 끝나면 Esc로 닫기');
+  } finally {
+    for (const cleanup of cleanups) cleanup();
+    root.replaceChildren();
+  }
+  check(!key(document, 'f', { metaKey: true }), 'PDF 뷰어를 닫으면 찾기 단축키 해제');
 }
 
 async function joinPages(PDFDocument) {
@@ -319,6 +354,7 @@ start.onclick = async () => {
     await interleaveScans(PDFDocument);
     await selectedPreview(PDFDocument);
     await joinPages(PDFDocument);
+    await findInViewer(PDFDocument);
     report.textContent += '모든 검사 통과';
   } catch (e) {
     report.textContent += '실패 · ' + e.message;
