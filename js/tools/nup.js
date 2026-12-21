@@ -24,7 +24,7 @@ const def = {
     { id: 'border', type: 'check', label: '쪽마다 테두리 선 긋기', default: false },
     { id: 'pages', type: 'pages', label: '담을 쪽', hint: '비워 두면 모든 쪽. “1-8” 처럼 적으면 그 쪽만 담습니다.' },
   ],
-  preview: previewRun(16, () => def),
+  preview: previewRun(16, () => def, { keepOrder: true }),
   async run({ files, opts, progress }) {
     const L = window.PDFLib;
     const src = await loadPdf(files[0]);
