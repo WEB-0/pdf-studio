@@ -1,6 +1,7 @@
 // 브라우저에서만 동작하는 편집기, ZIP, 도구 간 파일 전달을 한 번에 검사합니다.
 import editor from '../js/tools/editor.js';
 import svgEditor from '../js/tools/svg-edit.js';
+import pdfImage from '../js/tools/pdf-to-image.js';
 import nup from '../js/tools/nup.js';
 import pageNumbers from '../js/tools/page-numbers.js';
 import merge from '../js/tools/merge.js';
@@ -146,6 +147,36 @@ async function editSvg() {
   root.replaceChildren();
 }
 
+async function joinPages(PDFDocument) {
+  const { degrees, rgb } = window.PDFLib;
+  const src = await PDFDocument.create();
+  const red = src.addPage([80, 100]);
+  red.drawRectangle({ width: 80, height: 100, color: rgb(1, 0, 0) });
+  const blue = src.addPage([60, 120]);
+  blue.setRotation(degrees(90));
+  blue.drawRectangle({ width: 60, height: 120, color: rgb(0, 0, 1) });
+  const files = [new File([await src.save()], '합성.pdf')];
+  const opts = { join: true, dpi: 72, format: 'png', pages: '2, 1, 2' };
+  const out = await pdfImage.run({ files, opts, progress() {} });
+  const image = await createImageBitmap(out.blob);
+  const canvas = document.createElement('canvas');
+  canvas.width = image.width;
+  canvas.height = image.height;
+  const ctx = canvas.getContext('2d');
+  ctx.drawImage(image, 0, 0);
+  image.close();
+  const pixel = (x, y) => ctx.getImageData(x, y, 1, 1).data.slice(0, 3).join();
+  check(canvas.width === 120 && canvas.height === 220 && pixel(60, 30) === '0,0,255' &&
+    pixel(60, 110) === '255,0,0' && pixel(60, 190) === '0,0,255' && pixel(10, 110) === '255,255,255',
+    '세로로 이은 PNG의 회전·순서·반복·가운데 정렬 확인');
+  let error, renders = 0;
+  try {
+    await pdfImage.run({ files, opts: { ...opts, pages: '1 '.repeat(321) },
+      progress(_, label) { if (label.includes('그리는 중')) renders++; } });
+  } catch (e) { error = e; }
+  check(error?.name === 'UserError' && renders === 0, '32,000px를 넘는 이미지 합성은 첫 쪽을 그리기 전에 중단');
+}
+
 async function selectedPreview(PDFDocument) {
   const source = await PDFDocument.create();
   for (let i = 1; i <= 20; i++) {
@@ -246,6 +277,7 @@ start.onclick = async () => {
     await splitPdf(PDFDocument);
     await duplexMerge(PDFDocument);
     await selectedPreview(PDFDocument);
+    await joinPages(PDFDocument);
     report.textContent += '모든 검사 통과';
   } catch (e) {
     report.textContent += '실패 · ' + e.message;
