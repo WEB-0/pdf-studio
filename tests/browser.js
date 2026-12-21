@@ -6,6 +6,7 @@ import nup from '../js/tools/nup.js';
 import pageNumbers from '../js/tools/page-numbers.js';
 import merge from '../js/tools/merge.js';
 import split from '../js/tools/split.js';
+import { normOutputs, zipOutputs } from '../js/core/files.js';
 import { lib } from '../js/core/libs.js';
 import { openDoc, readOutline, renderPage } from '../js/core/pdf.js';
 import { optionsForm, showResult } from '../js/core/ui.js';
@@ -285,6 +286,15 @@ async function splitPdf(PDFDocument) {
   const mixed = await readGroups(await split.run({ ...input, progress() {} }));
   check(JSON.stringify(mixed.slice(0, 2)) === '[[2,4,6,8,1],[1,3,5,7,8]]', '홀짝 선택 뒤에 덧붙인 쪽을 맨 뒤에 보존');
   check(JSON.stringify(mixed.slice(2)) === '[[7,8],[3,3,1]]', '문서 끝까지 나누고 같은 쪽의 반복도 그대로 저장');
+  type(form.el.querySelector('textarea'), '1-2, 1 2, 1-2, 8');
+  const repeated = await split.preview(input);
+  const shown = [...repeated.querySelectorAll('.og-plan-name')].map(el => el.textContent);
+  const results = normOutputs(await split.run({ ...input, progress() {} }));
+  const JSZip = await lib.jszip();
+  const zip = await JSZip.loadAsync(await (await zipOutputs(results)).arrayBuffer());
+  check(shown.join() === '수업_1-2.pdf,수업_1-2 (2).pdf,수업_1-2 (3).pdf,수업_8.pdf' &&
+    results.every((o, i) => o.name === shown[i] && zip.file(shown[i])) && Object.keys(zip.files).length === 4,
+    '같은 쪽 묶음이 반복돼도 미리 보기·저장·ZIP 이름이 모두 일치');
   root.replaceChildren();
 }
 
