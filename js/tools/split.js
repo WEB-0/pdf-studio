@@ -23,8 +23,14 @@ const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 export function splitRanges(value, total) {
   const parts = normalizePageRange(value).split(/[,\r\n]+/).map(s => s.trim()).filter(Boolean);
   if (!parts.length) throw new UserError('나눌 범위를 적어 주세요. 예: 1-3, 4-8, 9-');
-  return parts.map(part => {
-    const pages = parsePages(part, total);
+  return parts.map((part, index) => {
+    let pages;
+    try {
+      pages = parsePages(part, total, { strict: true });
+    } catch (error) {
+      if (!(error instanceof UserError)) throw error;
+      throw new UserError(`${index + 1}번째 파일: ${error.message}`);
+    }
     const asc = pages.every((p, i) => i === 0 || p === pages[i - 1] + 1);
     return { label: asc ? span(pages[0], pages[pages.length - 1]) : part.replace(/\s+/g, '+'), pages };
   });

@@ -299,6 +299,15 @@ async function splitPdf(PDFDocument) {
   const file = new File([await doc.save()], '수업.pdf', { type: 'application/pdf' });
   const form = optionsForm(split.options, { mode: 'ranges' });
   root.replaceChildren(form.el);
+  type(form.el.querySelector('textarea'), '1-2, 9-');
+  for (const action of ['preview', 'run']) {
+    let error;
+    try {
+      await split[action]({ files: [file], opts: form.values, progress() {} });
+    } catch (e) { error = e; }
+    check(error?.name === 'UserError' && error.message.includes('2번째 파일') && error.message.includes('8쪽'),
+      '잘못된 범위가 있는 파일과 문서 쪽 수 안내 · ' + action);
+  }
   const ranges = '１\n３\n６ ～ ４ ８，２－３';
   type(form.el.querySelector('textarea'), ranges);
   check(form.values.ranges === ranges, '범위 입력란에 붙여 넣은 줄바꿈 보존');
