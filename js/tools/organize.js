@@ -2,7 +2,7 @@
 // ‘쪽 추출’·‘쪽 삭제’·‘쪽 회전’ 도구도 이 화면을 씁니다(preset.mode 로 구분).
 import { ACCEPT, baseName, padNum, isPdfFile, filterAccept, describeError, UserError, tick } from '../core/files.js';
 import { h, fill, icon, toast, modal } from '../core/dom.js';
-import { openDoc, renderPage, loadPdf, newPdf, savePdf, canvasBlob, embedCanvas, readOutline, setOutline, PAPER } from '../core/pdf.js';
+import { openDoc, renderPage, loadPdf, newPdf, savePdf, canvasBlob, embedCanvas, readOutline, setOutline, parsePages, formatPages, PAPER } from '../core/pdf.js';
 import { fileToCanvas, hasAlpha, newCanvas } from '../core/image.js';
 import { queue, dropzone, progressBox, withProgress, showResult } from '../core/ui.js';
 
@@ -70,9 +70,12 @@ export default {
     const sizeBtns = [['작게', false], ['크게', true]].map(([label, on]) =>
       h('button', { type: 'button', class: 'seg-b' + (on ? '' : ' on'), onclick: () => { grid.style.setProperty('--tw', on ? '210px' : '132px'); sizeBtns.forEach((b, i) => b.classList.toggle('on', !!i === on)); } }, label));
     const full = mode === 'organize' || mode === 'extract';
+    const rangeBtn = tb('범위 선택', null, chooseRange, '범위 선택');
+    let rangeDialog = null;
     const toolbar = h('div', { class: 'toolbar sticky og-toolbar' },
       tb('전체 선택', null, () => setSel(st.items.map(it => it.id)), '전체 선택 (Ctrl+A)'),
       sel(tb('선택 해제', null, () => setSel([]), '선택 해제 (Esc)')),
+      rangeBtn,
       tb('홀수', null, () => setSel(st.items.filter((_, i) => i % 2 === 0).map(it => it.id)), '홀수 번째 쪽 고르기'),
       tb('짝수', null, () => setSel(st.items.filter((_, i) => i % 2 === 1).map(it => it.id)), '짝수 번째 쪽 고르기'),
       h('span', { class: 'sep' }),
@@ -236,6 +239,7 @@ export default {
       const n = st.sel.size, total = st.items.length;
       countEl.textContent = `선택 ${n} / 전체 ${total}쪽`;
       needSel.forEach(b => { b.disabled = !n; });
+      rangeBtn.disabled = !total;
       undoBtn.disabled = !st.undo.length;
       redoBtn.disabled = !st.redo.length;
       if (mode === 'extract') { primary.textContent = n ? `선택한 ${n}쪽${st.each ? '을 따로따로' : '만'} 저장` : '선택한 쪽만 저장'; primary.disabled = !n; }
@@ -244,6 +248,51 @@ export default {
     }
 
     function setSel(ids) { st.sel = new Set(ids); st.anchor = null; paintSel(); }
+
+    async function chooseRange() {
+      if (st.busy || rangeDialog) return;
+      const total = st.items.length;
+      const input = h('textarea', { class: 'inp', rows: 2, spellcheck: false,
+        'aria-label': '쪽 범위', 'aria-describedby': 'og-range-info og-range-preview',
+        placeholder: '예: 1-3, 5, 8-' });
+      const preview = h('p', { class: 'hint', id: 'og-range-preview', role: 'status' });
+      const info = h('p', { id: 'og-range-info' },
+        `현재 목록의 1~${total}쪽에서 고릅니다. 적용하면 기존 선택을 바꾸고 목록 순서는 유지합니다.`);
+      const dialog = rangeDialog = modal({
+        title: '쪽 범위 선택',
+        body: h('div', { class: 'field' }, info, input, preview),
+        actions: [{ label: '취소', value: false }, { label: '선택 적용', value: true, primary: true }],
+      });
+      const apply = dialog.box.querySelector('.btn-primary');
+      let ids;
+      function update() {
+        ids = [];
+        try {
+          // 붙여 넣은 끝 번호가 잘리지 않도록 maxlength 대신 전체 입력을 검사합니다.
+          if (input.value.length > 512) throw new UserError('쪽 범위를 512자 이내로 입력하세요.');
+          const indices = [...new Set(parsePages(input.value, total, { strict: true }))].sort((a, b) => a - b);
+          ids = indices.map(i => st.items[i].id);
+          const pages = formatPages(indices);
+          preview.textContent = pages.length > 80 ? `총 ${ids.length}쪽 선택` : `선택할 쪽 ${pages} · 총 ${ids.length}쪽`;
+        } catch (err) {
+          preview.textContent = describeError(err);
+        }
+        apply.disabled = !ids.length;
+        input.setAttribute('aria-invalid', String(!!input.value.trim() && apply.disabled));
+      }
+      input.addEventListener('input', update);
+      input.addEventListener('keydown', e => {
+        if (e.key !== 'Enter' || e.shiftKey || e.isComposing || e.keyCode === 229) return;
+        e.preventDefault();
+        if (!apply.disabled) apply.click();
+      });
+      update();
+      const confirmed = await dialog;
+      rangeDialog = null;
+      if (st.dead) return;
+      if (confirmed && ids.length) setSel(ids);
+      rangeBtn.focus({ preventScroll: true });
+    }
 
     // ── 바꾸기(되돌릴 수 있게) ─────────────────────────────────────────
     const snap = () => st.items.map(it => ({ ...it }));
@@ -451,6 +500,7 @@ export default {
     ctx.onCleanup(() => {
       document.removeEventListener('keydown', onKey);
       st.dead = true;
+      rangeDialog?.close(null);
       io.disconnect();
       st.sources.forEach(s => s.doc && s.doc.destroy());
       urls.forEach(u => URL.revokeObjectURL(u));

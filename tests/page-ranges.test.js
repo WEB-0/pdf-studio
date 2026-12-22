@@ -49,3 +49,12 @@ test('빈 줄은 건너뛰고 잘못된 범위가 하나라도 있으면 파일 
   assert.throws(() => splitRanges(' ，、\r\n', 10), UserError);
   assert.throws(() => splitRanges('1-3，０，５', 10), UserError);
 });
+
+test('목록 범위 선택에서 잘못된 끝 번호를 마지막 쪽으로 바꾸지 않는다', () => {
+  const strict = { strict: true };
+  for (const input of ['', ' ', '-', '1, -', '3-9', '9-3', '1, 7-']) {
+    assert.throws(() => parsePages(input, 5, strict), UserError);
+  }
+  assert.deepEqual(parsePages('2-7', 5), [1, 2, 3, 4]);
+  assert.deepEqual(parsePages('1, ４～끝', 5, strict), [0, 3, 4]);
+});

@@ -207,10 +207,12 @@ export function normalizePageRange(value) {
 /**
  * 쪽 범위 문자열을 0부터 시작하는 번호 배열로 바꿉니다. 적은 순서를 그대로 지킵니다.
  * "1-3, 5, 8-" → [0,1,2,4,7,…]   "홀수" / "짝수" / "odd" / "even" 도 됩니다.
- * 빈 문자열이면 전체. 잘못 적으면 UserError.
+ * 기본은 빈 문자열이면 전체, 범위 한쪽이 넘으면 마지막 쪽까지로 제한합니다.
+ * strict는 쪽 선택을 교체하기 전에 빈 입력과 범위를 넘는 번호도 오류로 알립니다.
  */
-export function parsePages(str, total) {
+export function parsePages(str, total, { strict = false } = {}) {
   const s = normalizePageRange(str);
+  if (strict && !s) throw new UserError('선택할 쪽 번호를 입력하세요.');
   const all = () => Array.from({ length: total }, (_, i) => i);
   if (!s || /^(전체|모두|all)$/i.test(s)) return all();
   const out = [];
@@ -218,11 +220,11 @@ export function parsePages(str, total) {
     if (/^(홀수|홀|odd)$/i.test(part)) { out.push(...all().filter(i => i % 2 === 0)); continue; }
     if (/^(짝수|짝|even)$/i.test(part)) { out.push(...all().filter(i => i % 2 === 1)); continue; }
     const m = /^(\d*)\s*(?:[-~–]\s*(\d*|끝|end))?$/i.exec(part);
-    if (!m || (m[1] === '' && m[2] === undefined)) throw new UserError(`쪽 범위 “${part}” 를 이해하지 못했습니다. 예: 1-3, 5, 8-`);
+    if (!m || (strict && !m[1] && !m[2])) throw new UserError(`쪽 범위 “${part}” 를 이해하지 못했습니다. 예: 1-3, 5, 8-`);
     let a = m[1] === '' ? 1 : +m[1];
     let b = m[2] === undefined ? a : (m[2] === '' || /끝|end/i.test(m[2])) ? total : +m[2];
     if (a < 1 || b < 1) throw new UserError('쪽 번호는 1부터 시작합니다.');
-    if (a > total && b > total) throw new UserError(`이 문서는 ${total}쪽까지 있습니다. (“${part}”)`);
+    if (strict ? Math.max(a, b) > total : Math.min(a, b) > total) throw new UserError(`이 문서는 ${total}쪽까지 있습니다. (“${part}”)`);
     a = Math.min(a, total); b = Math.min(b, total);
     if (a <= b) for (let i = a; i <= b; i++) out.push(i - 1);
     else for (let i = a; i >= b; i--) out.push(i - 1);
