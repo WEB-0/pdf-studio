@@ -58,3 +58,12 @@ test('목록 범위 선택에서 잘못된 끝 번호를 마지막 쪽으로 바
   assert.deepEqual(parsePages('2-7', 5), [1, 2, 3, 4]);
   assert.deepEqual(parsePages('1, ４～끝', 5, strict), [0, 3, 4]);
 });
+
+test('PDF 나누기에서 없는 쪽이나 단독 기호를 다른 범위로 바꾸지 않는다', () => {
+  for (const invalid of ['9-', '3-9', '９～３', '-9', '-', '～', '1 9-']) {
+    assert.throws(() => splitRanges('1-2,\n\n' + invalid + ', 5', 8),
+      error => error instanceof UserError && error.message.includes('2번째 파일'));
+  }
+  assert.deepEqual(splitRanges('8-, -2, 전체', 8).map(g => g.pages),
+    [[7], [0, 1], [0, 1, 2, 3, 4, 5, 6, 7]]);
+});
