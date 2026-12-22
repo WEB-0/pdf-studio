@@ -6,6 +6,7 @@ import pdfImage from '../js/tools/pdf-to-image.js';
 import nup from '../js/tools/nup.js';
 import pageNumbers from '../js/tools/page-numbers.js';
 import merge from '../js/tools/merge.js';
+import organize from '../js/tools/organize.js';
 import split from '../js/tools/split.js';
 import { normOutputs, zipOutputs } from '../js/core/files.js';
 import { lib } from '../js/core/libs.js';
@@ -333,6 +334,50 @@ async function splitPdf(PDFDocument) {
   root.replaceChildren();
 }
 
+async function selectPageRange(PDFDocument) {
+  const doc = await PDFDocument.create();
+  for (const w of [101, 102, 103, 104, 105]) doc.addPage([w, 200]);
+  const file = new File([await doc.save()], '연습지.pdf', { type: 'application/pdf' });
+  const cleanup = [];
+  root.replaceChildren();
+  try {
+    await organize.mount(root, { id: 'organize', initialFiles: [file], onCleanup: f => cleanup.push(f) });
+    const button = text => [...root.querySelectorAll('button')].find(el => el.textContent === text);
+    const selected = () => [...root.querySelectorAll('.og-cell')].flatMap((el, i) =>
+      el.getAttribute('aria-selected') === 'true' ? [i + 1] : []).join(',');
+    button('순서 뒤집기').click();
+    button('짝수').click();
+    check(selected() === '2,4' && button('범위 선택'), '쪽 정리에서 범위 선택 열기');
+    button('범위 선택').click();
+    const field = () => document.querySelector('.modal-box textarea');
+    const apply = () => document.querySelector('.modal-box .btn-primary');
+    type(field(), '1,'.repeat(256) + '7');
+    check(apply().disabled && field().value.endsWith('7'), '긴 범위의 끝 번호를 자르지 않고 적용 차단');
+    type(field(), '3-7');
+    check(apply().disabled && selected() === '2,4', '잘못된 범위를 고치는 동안 선택 유지');
+    key(field(), 'Escape');
+    await waitFor(() => button('범위 선택') === document.activeElement);
+    check(!field() && selected() === '2,4', '범위 선택 취소 시 기존 선택 유지');
+    button('범위 선택').click();
+    type(field(), '５，３～２\n２');
+    key(field(), 'Enter', { isComposing: true });
+    check(field() && !apply().disabled, '한글 조합 중에는 범위 적용 보류');
+    key(field(), 'Enter');
+    await waitFor(() => !field() && selected() === '2,3,5');
+    check(button('범위 선택') === document.activeElement, '범위 선택 후 단추로 초점 복귀');
+    button('선택한 쪽만 저장').click();
+    await waitFor(() => root.querySelector('.result'));
+    root.querySelector('.result-item button').click();
+    const blob = await downloads.pop().blob;
+    const pdf = await PDFDocument.load(await blob.arrayBuffer());
+    check(pdf.getPages().map(p => p.getWidth()).join(',') === '104,103,101',
+      '뒤집은 목록 기준으로 중복 없이 선택하고 화면 순서대로 PDF 저장');
+  } finally {
+    for (const fn of cleanup) fn();
+    root.replaceChildren();
+  }
+}
+
 start.onclick = async () => {
   start.disabled = true;
   report.textContent = '검사 중…\n';
@@ -354,6 +399,7 @@ start.onclick = async () => {
     await interleaveScans(PDFDocument);
     await selectedPreview(PDFDocument);
     await joinPages(PDFDocument);
+    await selectPageRange(PDFDocument);
     await findInViewer(PDFDocument);
     report.textContent += '모든 검사 통과';
   } catch (e) {
