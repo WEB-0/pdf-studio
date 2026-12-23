@@ -9,6 +9,7 @@ import svgEditor from '../js/tools/svg-edit.js';
 import pdfText from '../js/tools/pdf-to-text.js';
 import pdfImage from '../js/tools/pdf-to-image.js';
 import nup from '../js/tools/nup.js';
+import headerFooter from '../js/tools/header-footer.js';
 import pageNumbers from '../js/tools/page-numbers.js';
 import merge from '../js/tools/merge.js';
 import organize from '../js/tools/organize.js';
@@ -283,6 +284,16 @@ async function selectedPreview(PDFDocument) {
   }
   const layout = optionsForm(nup.options, { per: 4, pages: '20-19, 3, 3, 18' }).values;
   check(await sameAsSaved(nup, layout, 1), '모아 찍기에서 16쪽 뒤의 범위와 역순·중복이 저장한 첫 장과 일치');
+  const special = "Budget $$ $& $' 2026";
+  const named = new File([files[0]], special + '.pdf');
+  const header = await headerFooter.run({
+    files: [named], opts: { tl: 'ID {file} / {n}', pages: '2', size: 8, color: '#000000' }, progress() {},
+  });
+  const labeled = await openDoc(header.bytes);
+  try {
+    check((await pageText(labeled, 2)).includes('ID ' + special + ' / 2') &&
+      (await pageText(labeled, 1)) === '1', '머리글의 파일명에 포함된 달러 기호와 치환 문자열을 그대로 유지');
+  } finally { await labeled.destroy(); }
   const number = optionsForm(pageNumbers.options, { pages: '19, 17-18, 17', format: '{n} / {N}' }).values;
   check(await sameAsSaved(pageNumbers, number, 17), '쪽 번호 미리 보기에 실제 첫 대상 쪽과 중복을 뺀 전체 수 반영');
   const padded = { ...number, digits: 3, start: 8 };
