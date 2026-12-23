@@ -1,3 +1,4 @@
+import { uiText } from '../lang.js';
 // 밝기·색 보정 — 밝기·대비·채도·색온도·선명하게, 흑백·세피아·반전, 자동 보정
 import { h, icon, toast, debounce, clamp } from '../core/dom.js';
 import { baseName, describeError, tick } from '../core/files.js';
@@ -78,12 +79,12 @@ async function open(files, api) {
   const pm = v => (v > 0 ? '+' : '') + v;
   const rng = (id, label, min = -100) => ({ id, type: 'range', label, min, max: 100, step: 1, default: 0, fmt: pm });
   const form = optionsForm([
-    rng('brightness', '밝기'), rng('contrast', '대비'), rng('saturation', '채도'), rng('warmth', '따뜻함 (색온도)'),
-    rng('sharpen', '선명하게', 0), rng('shadows', '어두운 부분 살리기', 0),
-    { id: 'gray', type: 'check', label: '흑백', default: false },
-    { id: 'sepia', type: 'check', label: '세피아 (옛 사진 느낌)', default: false },
-    { id: 'invert', type: 'check', label: '색 반전', default: false },
-    { type: 'heading', label: '저장' },
+    rng('brightness', uiText('밝기')), rng('contrast', uiText('대비')), rng('saturation', uiText('채도')), rng('warmth', uiText('따뜻함 (색온도)')),
+    rng('sharpen', uiText('선명하게'), 0), rng('shadows', uiText('어두운 부분 살리기'), 0),
+    { id: 'gray', type: 'check', label: uiText('흑백'), default: false },
+    { id: 'sepia', type: 'check', label: uiText('세피아 (옛 사진 느낌)'), default: false },
+    { id: 'invert', type: 'check', label: uiText('색 반전'), default: false },
+    { type: 'heading', label: uiText('저장') },
     ...FORMAT_FIELDS,
   ], {}, (v, id) => { if (id !== 'format' && id !== 'quality') render(); });
 
@@ -97,12 +98,12 @@ async function open(files, api) {
   };
   const render = debounce(draw, 60);
 
-  const autoBtn = h('button', { type: 'button', class: 'btn btn-sm', onclick: () => { auto = !auto; autoBtn.classList.toggle('on', auto); draw(); } }, icon('spark'), '자동 보정');
+  const autoBtn = h('button', { type: 'button', class: 'btn btn-sm', onclick: () => { auto = !auto; autoBtn.classList.toggle('on', auto); draw(); } }, icon('spark'), uiText('자동 보정'));
   const resetBtn = h('button', {
     type: 'button', class: 'btn btn-sm',
     onclick: () => { auto = false; autoBtn.classList.remove('on'); for (const k of Object.keys(DEFAULTS)) if (k !== 'auto') form.set(k, DEFAULTS[k]); draw(); },
-  }, icon('undo'), '처음으로');
-  const hold = holdButton('원본과 비교', () => { holding = true; draw(); }, () => { holding = false; draw(); });
+  }, icon('undo'), uiText('처음으로'));
+  const hold = holdButton(uiText('원본과 비교'), () => { holding = true; draw(); }, () => { holding = false; draw(); });
 
   const strip = thumbStrip({
     items, current: () => cur,
@@ -113,7 +114,7 @@ async function open(files, api) {
   function show() {
     draw(); strip.render();
     multiNote.hidden = items.length < 2;
-    runBtn.lastChild.textContent = items.length > 1 ? `모두 저장 (${items.length}장)` : '저장';
+    runBtn.lastChild.textContent = items.length > 1 ? uiText`모두 저장 (${items.length}장)` : uiText('저장');
   }
   async function add(fs) {
     try { for (const f of fs) items.push(await load(f)); }
@@ -128,27 +129,27 @@ async function open(files, api) {
         const outs = [];
         for (let i = 0; i < items.length; i++) {
           const it = items[i];
-          progress(i / items.length, items.length > 1 ? `${i + 1} / ${items.length}장 보정하는 중` : '보정하는 중');
+          progress(i / items.length, items.length > 1 ? uiText`${i + 1} / ${items.length}장 보정하는 중` : uiText('보정하는 중'));
           await tick();
           const full = await fileToCanvas(it.file);
           const out = adjustCanvas(full, s);
           const fmt = pickFmt(s.format, it.file, s.format === 'orig' && hasAlpha(out));
-          outs.push({ name: `${baseName(it.file.name)}_보정.${fmt}`, blob: await encode(out, fmt, s.quality / 100), note: `${out.width}×${out.height}px` });
+          outs.push({ name: uiText`${baseName(it.file.name)}_보정.${fmt}`, blob: await encode(out, fmt, s.quality / 100), note: `${out.width}×${out.height}px` });
           full.width = full.height = out.width = out.height = 0;
         }
         return outs;
-      }, '보정하고 있어요…');
+      }, uiText('보정하고 있어요…'));
       api.result(outputs, { inputs: items.map(i => i.file) });
     } catch (e) { console.error(e); toast(describeError(e), 'error', 6000); }
   }
 
-  const multiNote = h('p', { class: 'note' }, '같은 보정을 모든 사진에 적용합니다. ‘자동 보정’은 사진마다 따로 계산합니다.');
-  const runBtn = h('button', { class: 'btn btn-primary btn-lg btn-block', onclick: run }, icon('download'), '저장');
+  const multiNote = h('p', { class: 'note' }, uiText('같은 보정을 모든 사진에 적용합니다. ‘자동 보정’은 사진마다 따로 계산합니다.'));
+  const runBtn = h('button', { class: 'btn btn-primary btn-lg btn-block', onclick: run }, icon('download'), uiText('저장'));
   const main = h('div', { class: 'work-main' },
     h('div', { class: 'panel ix-pane' }, h('div', { class: 'ix-bar' }, autoBtn, resetBtn, h('span', { class: 'spacer' }), hold), wrap, strip.el));
   const side = h('aside', { class: 'work-side ix-side' },
-    h('div', { class: 'panel' }, h('div', { class: 'panel-h' }, '보정'), form.el, multiNote, runBtn,
-      h('button', { class: 'btn btn-block ix-again', onclick: api.reset }, '다른 이미지')));
+    h('div', { class: 'panel' }, h('div', { class: 'panel-h' }, uiText('보정')), form.el, multiNote, runBtn,
+      h('button', { class: 'btn btn-block ix-again', onclick: api.reset }, uiText('다른 이미지'))));
   const el = h('div', { class: 'work' }, main, side);
   show();
   return { el, add, shown: fit, destroy: () => fit.stop() };
@@ -156,11 +157,11 @@ async function open(files, api) {
 
 export default {
   help: [
-    '사진을 넣습니다(여러 장이면 같은 보정을 모두에 적용).',
-    '‘자동 보정’을 눌러 보거나, 오른쪽 막대를 움직여 밝기·대비·색을 맞춥니다.',
-    '‘원본과 비교’를 누르고 있으면 보정 전 모습이 보입니다. 마음에 들면 ‘저장’을 누릅니다.',
+    uiText('사진을 넣습니다(여러 장이면 같은 보정을 모두에 적용).'),
+    uiText('‘자동 보정’을 눌러 보거나, 오른쪽 막대를 움직여 밝기·대비·색을 맞춥니다.'),
+    uiText('‘원본과 비교’를 누르고 있으면 보정 전 모습이 보입니다. 마음에 들면 ‘저장’을 누릅니다.'),
   ],
   mount(root, ctx) {
-    imageShell(root, ctx, { multiple: true, open, title: '보정할 사진을 골라 주세요', hint: '어둡게 찍힌 활동사진, 흐릿한 스캔본을 손볼 수 있어요. 여러 장도 됩니다.' });
+    imageShell(root, ctx, { multiple: true, open, title: uiText('보정할 사진을 골라 주세요'), hint: uiText('어둡게 찍힌 활동사진, 흐릿한 스캔본을 손볼 수 있어요. 여러 장도 됩니다.') });
   },
 };

@@ -1,3 +1,4 @@
+import { uiText } from '../lang.js';
 // PDF 평면화 — 입력 칸·주석을 더 고칠 수 없게 쪽 내용으로 굳히기
 import { baseName, UserError } from '../core/files.js';
 import { loadPdf, savePdf, koreanFont, rasterizePdf } from '../core/pdf.js';
@@ -57,7 +58,7 @@ function flattenAnnots(doc) {
         page.pushOperators(...ops);
         gone.add(ref);
         count++;
-      } catch (e) { console.warn('굳히지 못한 주석', e); keep.push(ref); }
+      } catch (e) { console.warn(uiText('굳히지 못한 주석'), e); keep.push(ref); }
     }
     // 굳힌 주석에 딸린 메모 창(Popup)도 함께 뺍니다.
     const rest = keep.filter((ref, i) => {
@@ -70,44 +71,44 @@ function flattenAnnots(doc) {
 }
 
 export default {
-  action: '평면화하기',
+  action: uiText('평면화하기'),
   help: [
-    '입력 칸이 채워져 있거나 메모·형광펜이 달린 PDF를 넣습니다.',
-    '‘글자는 그대로 두고 굳히기’는 화질과 글자 검색이 유지됩니다. 어떤 뷰어에서도 똑같이 보여야 하면 ‘전부 이미지로 굳히기’를 고릅니다.',
-    '‘평면화하기’를 누르면 더 고칠 수 없는 PDF가 만들어집니다.',
+    uiText('입력 칸이 채워져 있거나 메모·형광펜이 달린 PDF를 넣습니다.'),
+    uiText('‘글자는 그대로 두고 굳히기’는 화질과 글자 검색이 유지됩니다. 어떤 뷰어에서도 똑같이 보여야 하면 ‘전부 이미지로 굳히기’를 고릅니다.'),
+    uiText('‘평면화하기’를 누르면 더 고칠 수 없는 PDF가 만들어집니다.'),
   ],
   options: [
-    { id: 'mode', type: 'seg', label: '방식', default: 'form', choices: [['form', '글자는 그대로 두고 굳히기'], ['image', '전부 이미지로 굳히기']] },
-    { id: 'annots', type: 'check', label: '메모·형광펜·도장 같은 주석도 굳히기', default: true, showIf: o => !isImage(o) },
-    { id: 'dpi', type: 'select', label: '해상도', default: 200, choices: [[150, '150 dpi (화면용, 가벼움)'], [200, '200 dpi (권장)'], [300, '300 dpi (인쇄용, 용량 큼)']], showIf: isImage },
-    { id: 'quality', type: 'range', label: '화질', default: 85, min: 50, max: 95, step: 5, unit: '%', showIf: isImage },
-    { type: 'note', label: '‘글자는 그대로’는 입력 칸과 주석을 쪽 내용으로 바꿉니다(링크는 남습니다). ‘전부 이미지로’는 쪽 전체를 그림으로 바꿔 가장 확실하지만, 글자를 검색하거나 복사할 수 없게 됩니다.' },
+    { id: 'mode', type: 'seg', label: uiText('방식'), default: 'form', choices: [['form', uiText('글자는 그대로 두고 굳히기')], ['image', uiText('전부 이미지로 굳히기')]] },
+    { id: 'annots', type: 'check', label: uiText('메모·형광펜·도장 같은 주석도 굳히기'), default: true, showIf: o => !isImage(o) },
+    { id: 'dpi', type: 'select', label: uiText('해상도'), default: 200, choices: [[150, uiText('150 dpi (화면용, 가벼움)')], [200, uiText('200 dpi (권장)')], [300, uiText('300 dpi (인쇄용, 용량 큼)')]], showIf: isImage },
+    { id: 'quality', type: 'range', label: uiText('화질'), default: 85, min: 50, max: 95, step: 5, unit: '%', showIf: isImage },
+    { type: 'note', label: uiText('‘글자는 그대로’는 입력 칸과 주석을 쪽 내용으로 바꿉니다(링크는 남습니다). ‘전부 이미지로’는 쪽 전체를 그림으로 바꿔 가장 확실하지만, 글자를 검색하거나 복사할 수 없게 됩니다.') },
   ],
   async run({ files, opts, progress }) {
-    const name = baseName(files[0].name) + '_평면화.pdf';
+    const name = baseName(files[0].name) + uiText('_평면화.pdf');
     if (isImage(opts)) return { name, bytes: await rasterizePdf(files[0], { dpi: +opts.dpi || 200, quality: (+opts.quality || 85) / 100, progress }) };
 
     const doc = await loadPdf(files[0]);
     let form = null, fields = 0;
     try { form = doc.getForm(); fields = form.getFields().length; } catch { /* 입력 양식이 깨져 있으면 없는 것으로 봄 */ }
     if (fields) {
-      progress(0.2, '입력 칸을 굳히는 중');
+      progress(0.2, uiText('입력 칸을 굳히는 중'));
       try {
         const texts = fieldTexts(form);
         // 겉모습이 없는 칸만 새로 그립니다. 한글이 있으면 한글 글꼴로.
         form.updateFieldAppearances(/[^\x00-\x7e]/.test(texts) ? await koreanFont(doc, texts) : undefined);
-      } catch (e) { console.warn('입력 칸 겉모습을 새로 만들지 못했습니다.', e); }
+      } catch (e) { console.warn(uiText('입력 칸 겉모습을 새로 만들지 못했습니다.'), e); }
       try { form.flatten({ updateFieldAppearances: false }); }
-      catch (e) { console.error(e); throw new UserError('입력 칸을 굳히지 못했습니다. ‘전부 이미지로 굳히기’를 써 보세요.'); }
+      catch (e) { console.error(e); throw new UserError(uiText('입력 칸을 굳히지 못했습니다. ‘전부 이미지로 굳히기’를 써 보세요.')); }
     }
-    progress(0.6, '주석을 굳히는 중');
+    progress(0.6, uiText('주석을 굳히는 중'));
     const annots = opts.annots ? flattenAnnots(doc) : 0;
     if (!fields && !annots) {
       throw new UserError(opts.annots
-        ? '이 PDF에는 굳힐 입력 칸이나 주석이 없습니다. 그래도 고칠 수 없게 하려면 ‘전부 이미지로 굳히기’를 고르세요.'
-        : '이 PDF에는 입력 칸이 없습니다. 주석까지 굳히려면 옵션을 켜거나 ‘전부 이미지로 굳히기’를 고르세요.');
+        ? uiText('이 PDF에는 굳힐 입력 칸이나 주석이 없습니다. 그래도 고칠 수 없게 하려면 ‘전부 이미지로 굳히기’를 고르세요.')
+        : uiText('이 PDF에는 입력 칸이 없습니다. 주석까지 굳히려면 옵션을 켜거나 ‘전부 이미지로 굳히기’를 고르세요.'));
     }
-    progress(1, '저장 중');
-    return { name, bytes: await savePdf(doc, { updateFieldAppearances: false }), note: [fields ? `입력 칸 ${fields}개` : '', annots ? `주석 ${annots}개` : ''].filter(Boolean).join(' · ') + ' 굳힘' };
+    progress(1, uiText('저장 중'));
+    return { name, bytes: await savePdf(doc, { updateFieldAppearances: false }), note: [fields ? uiText`입력 칸 ${fields}개` : '', annots ? uiText`주석 ${annots}개` : ''].filter(Boolean).join(' · ') + uiText(' 굳힘') };
   },
 };

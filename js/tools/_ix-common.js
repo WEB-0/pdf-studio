@@ -1,3 +1,4 @@
+import { uiText } from '../lang.js';
 // 이미지 편집형 도구(자르기·모자이크·배경 지우기·보정·문서 사진)가 같이 쓰는 부품
 import { h, fill, icon, toast } from '../core/dom.js';
 import { ACCEPT, extOf, filterAccept, describeError } from '../core/files.js';
@@ -18,8 +19,8 @@ export const pickFmt = (want, file, transparent = false) => (!want || want === '
 
 /** 저장 형식·화질 옵션(optionsForm 용) */
 export const FORMAT_FIELDS = [
-  { id: 'format', type: 'select', label: '저장 형식', default: 'orig', choices: [['orig', '원래 형식 그대로'], ['jpg', 'JPG'], ['png', 'PNG'], ['webp', 'WEBP']] },
-  { id: 'quality', type: 'range', label: '화질', min: 50, max: 100, step: 1, default: 92, unit: '%', showIf: o => o.format !== 'png' },
+  { id: 'format', type: 'select', label: uiText('저장 형식'), default: 'orig', choices: [['orig', uiText('원래 형식 그대로')], ['jpg', 'JPG'], ['png', 'PNG'], ['webp', 'WEBP']] },
+  { id: 'quality', type: 'range', label: uiText('화질'), min: 50, max: 100, step: 1, default: 92, unit: '%', showIf: o => o.format !== 'png' },
 ];
 
 /** 파일 하나를 읽어 { file, prev(줄인 사본), W, H(원본 크기) } 로 */
@@ -53,8 +54,8 @@ export function imageShell(root, ctx, { multiple = false, title, hint, open }) {
   let cur = null, loading = false;
   const big = dropzone({
     accept, multiple, onFiles: start,
-    title: title || '이미지를 골라 주세요',
-    hint: hint || '여기로 끌어다 놓거나 눌러서 고르세요. Ctrl+V 로 붙여 넣어도 됩니다.',
+    title: title || uiText('이미지를 골라 주세요'),
+    hint: hint || uiText('여기로 끌어다 놓거나 눌러서 고르세요. Ctrl+V 로 붙여 넣어도 됩니다.'),
   });
 
   const close = () => { if (cur && cur.destroy) cur.destroy(); cur = null; };
@@ -78,7 +79,7 @@ export function imageShell(root, ctx, { multiple = false, title, hint, open }) {
     if (loading) return;
     loading = true;
     close();
-    fill(stage, h('div', { class: 'panel ix-loading' }, h('div', { class: 'spinner' }), h('div', { class: 'muted' }, '이미지를 여는 중…')));
+    fill(stage, h('div', { class: 'panel ix-loading' }, h('div', { class: 'spinner' }), h('div', { class: 'muted' }, uiText('이미지를 여는 중…'))));
     try {
       cur = await open(multiple ? files : files.slice(0, 1), api);
       fill(stage, cur.el);
@@ -93,7 +94,7 @@ export function imageShell(root, ctx, { multiple = false, title, hint, open }) {
 
   function incoming(list) {
     const fs = filterAccept(list, accept);
-    if (!fs.length) return toast('이 도구에서 쓸 수 없는 파일 형식입니다.', 'warn');
+    if (!fs.length) return toast(uiText('이 도구에서 쓸 수 없는 파일 형식입니다.'), 'warn');
     if (cur && cur.add && stage.contains(cur.el)) cur.add(fs); else start(fs);
   }
   const busyNow = () => loading || stage.classList.contains('has-cover');
@@ -158,10 +159,10 @@ export function thumbStrip({ items, current, onPick, onRemove, onAdd, badge }) {
     fill(el, items.map((it, i) => {
       const b = badge ? badge(it) : '';
       return h('div', { class: 'ix-th' + (i === cur ? ' on' : '') },
-        h('button', { type: 'button', class: 'ix-th-b', title: it.file.name, 'aria-label': `${i + 1}번째 이미지`, onclick: () => onPick(i) }, thumb(it)),
+        h('button', { type: 'button', class: 'ix-th-b', title: it.file.name, 'aria-label': uiText`${i + 1}번째 이미지`, onclick: () => onPick(i) }, thumb(it)),
         b ? h('span', { class: 'ix-th-badge' }, b) : null,
-        onRemove && items.length > 1 ? h('button', { type: 'button', class: 'ix-th-x', 'aria-label': '이 이미지 빼기', onclick: () => onRemove(i) }, '×') : null);
-    }), onAdd ? h('button', { type: 'button', class: 'ix-th-add', onclick: () => input.click() }, icon('plus'), h('span', null, '더 넣기')) : null, input);
+        onRemove && items.length > 1 ? h('button', { type: 'button', class: 'ix-th-x', 'aria-label': uiText('이 이미지 빼기'), onclick: () => onRemove(i) }, '×') : null);
+    }), onAdd ? h('button', { type: 'button', class: 'ix-th-add', onclick: () => input.click() }, icon('plus'), h('span', null, uiText('더 넣기'))) : null, input);
   }
   render();
   return { el, render };
@@ -173,7 +174,7 @@ export function holdButton(label, onDown, onUp) {
   const start = () => { if (down) return; down = true; btn.classList.add('on'); onDown(); };
   const end = () => { if (!down) return; down = false; btn.classList.remove('on'); onUp(); };
   const btn = h('button', {
-    type: 'button', class: 'btn btn-sm ix-hold', title: '누르고 있는 동안 원본을 보여 줍니다',
+    type: 'button', class: 'btn btn-sm ix-hold', title: uiText('누르고 있는 동안 원본을 보여 줍니다'),
     onpointerdown: e => { try { btn.setPointerCapture(e.pointerId); } catch { /* 무시 */ } start(); },
     onpointerup: end, onpointercancel: end, onlostpointercapture: end, onblur: end,
     onkeydown: e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); start(); } },

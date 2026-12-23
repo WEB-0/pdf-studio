@@ -1,3 +1,4 @@
+import { uiText } from '../lang.js';
 // 쪽 반으로 자르기 — 펼침면(두 쪽이 한 장에 스캔된 것)을 한 쪽씩으로
 import { baseName, UserError } from '../core/files.js';
 import { loadPdf, savePdf, viewInfo, viewRectToUser, mm } from '../core/pdf.js';
@@ -44,23 +45,23 @@ function splitAnnots(doc, pa, pb, ra, rb) {
 }
 
 const def = {
-  action: '반으로 자르기',
+  action: uiText('반으로 자르기'),
   help: [
-    '두 쪽이 한 장에 들어 있는 PDF(책 스캔본 등)를 넣습니다.',
-    '자르는 방향과 순서를 고릅니다. 표지처럼 자르면 안 되는 쪽은 ‘자를 쪽’이나 ‘첫 쪽은 자르지 않기’로 뺍니다.',
-    '미리 보기로 확인한 뒤 ‘반으로 자르기’를 누릅니다.',
+    uiText('두 쪽이 한 장에 들어 있는 PDF(책 스캔본 등)를 넣습니다.'),
+    uiText('자르는 방향과 순서를 고릅니다. 표지처럼 자르면 안 되는 쪽은 ‘자를 쪽’이나 ‘첫 쪽은 자르지 않기’로 뺍니다.'),
+    uiText('미리 보기로 확인한 뒤 ‘반으로 자르기’를 누릅니다.'),
   ],
   options: [
-    { id: 'dir', type: 'seg', label: '자르는 방향', default: 'lr', choices: [['lr', '좌우로'], ['tb', '위아래로']] },
-    { id: 'order', type: 'seg', label: '순서', default: 'first', choices: [['first', '왼쪽·위 먼저'], ['second', '오른쪽·아래 먼저']], hint: '오른쪽에서 왼쪽으로 넘기는 책은 ‘오른쪽 먼저’를 고르세요.' },
-    { id: 'pages', type: 'pages', label: '자를 쪽', hint: '비워 두면 모든 쪽. 여기에 없는 쪽은 자르지 않고 그대로 둡니다.' },
-    { id: 'skipFirst', type: 'check', label: '첫 쪽은 자르지 않기', hint: '표지가 한 쪽짜리일 때 켭니다.', default: false },
-    { id: 'gutter', type: 'number', label: '가운데 여유 (잘라 버릴 폭)', default: 0, min: 0, max: 30, unit: 'mm', hint: '접힌 자국이나 그림자가 있으면 가운데를 조금 잘라 냅니다.' },
+    { id: 'dir', type: 'seg', label: uiText('자르는 방향'), default: 'lr', choices: [['lr', uiText('좌우로')], ['tb', uiText('위아래로')]] },
+    { id: 'order', type: 'seg', label: uiText('순서'), default: 'first', choices: [['first', uiText('왼쪽·위 먼저')], ['second', uiText('오른쪽·아래 먼저')]], hint: uiText('오른쪽에서 왼쪽으로 넘기는 책은 ‘오른쪽 먼저’를 고르세요.') },
+    { id: 'pages', type: 'pages', label: uiText('자를 쪽'), hint: uiText('비워 두면 모든 쪽. 여기에 없는 쪽은 자르지 않고 그대로 둡니다.') },
+    { id: 'skipFirst', type: 'check', label: uiText('첫 쪽은 자르지 않기'), hint: uiText('표지가 한 쪽짜리일 때 켭니다.'), default: false },
+    { id: 'gutter', type: 'number', label: uiText('가운데 여유 (잘라 버릴 폭)'), default: 0, min: 0, max: 30, unit: 'mm', hint: uiText('접힌 자국이나 그림자가 있으면 가운데를 조금 잘라 냅니다.') },
   ],
   preview: previewOut(() => def, {
     head: 2,
     pick: (o, n) => (o.skipFirst && n >= 3 ? [2, 3] : [1, 2]),
-    caption: (k, o, no) => `결과 ${no}쪽`,
+    caption: (k, o, no) => uiText`결과 ${no}쪽`,
     cls: o => (o.dir === 'tb' ? 'col' : ''),
   }),
   async run({ files, opts, progress }) {
@@ -68,7 +69,7 @@ const def = {
     const pages = doc.getPages();
     const set = new Set(selPages(opts, pages.length, files[0]));
     if (opts.skipFirst) set.delete(0);
-    if (!set.size) throw new UserError('자를 쪽이 없습니다. ‘자를 쪽’과 ‘첫 쪽은 자르지 않기’를 확인해 주세요.');
+    if (!set.size) throw new UserError(uiText('자를 쪽이 없습니다. ‘자를 쪽’과 ‘첫 쪽은 자르지 않기’를 확인해 주세요.'));
     const g = mm(num(opts.gutter, 0, 40, 0)) / 2;
     // 뒤에서부터 하면 쪽을 끼워 넣어도 앞쪽 번호가 밀리지 않습니다.
     for (let i = pages.length - 1; i >= 0; i--) {
@@ -76,7 +77,7 @@ const def = {
       const page = pages[i], v = viewInfo(page);
       const lr = opts.dir !== 'tb';
       const half = (lr ? v.W : v.H) / 2 - g;
-      if (half < 10) throw new UserError('가운데 여유가 너무 커서 남는 부분이 없습니다.');
+      if (half < 10) throw new UserError(uiText('가운데 여유가 너무 커서 남는 부분이 없습니다.'));
       // “보이는 대로” 기준: 왼쪽(또는 위)이 첫째
       let a = lr ? { x: 0, y: 0, width: half, height: v.H } : { x: 0, y: v.H - half, width: v.W, height: half };
       let b = lr ? { x: v.W - half, y: 0, width: half, height: v.H } : { x: 0, y: 0, width: v.W, height: half };
@@ -86,8 +87,8 @@ const def = {
       splitAnnots(doc, page, second, ra, rb);
       if (i % 20 === 0) progress(1 - i / pages.length);
     }
-    progress(1, '저장 중');
-    return { name: baseName(files[0].name) + '_반으로.pdf', bytes: await savePdf(doc) };
+    progress(1, uiText('저장 중'));
+    return { name: baseName(files[0].name) + uiText('_반으로.pdf'), bytes: await savePdf(doc) };
   },
 };
 export default def;

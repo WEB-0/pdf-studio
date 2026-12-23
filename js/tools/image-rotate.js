@@ -1,3 +1,4 @@
+import { uiText } from '../lang.js';
 // 이미지 회전·뒤집기 — 90° 단위 회전, 미세 각도, 좌우·상하 뒤집기
 import { ACCEPT, baseName, tick, UserError } from '../core/files.js';
 import { fileToCanvas, encode } from '../core/image.js';
@@ -34,21 +35,21 @@ export default {
   accept: ACCEPT.image,
   multiple: true,
   sortable: false,
-  dropTitle: '돌리거나 뒤집을 이미지를 골라 주세요',
-  dropHint: '여러 장을 넣으면 모두 같은 방향으로 돌립니다.',
-  action: '회전·뒤집기',
+  dropTitle: uiText('돌리거나 뒤집을 이미지를 골라 주세요'),
+  dropHint: uiText('여러 장을 넣으면 모두 같은 방향으로 돌립니다.'),
+  action: uiText('회전·뒤집기'),
   help: [
-    '이미지를 넣습니다(여러 장 가능).',
-    '회전 방향을 고르거나, 삐뚤게 찍힌 사진은 ‘미세 각도’로 바로잡습니다.',
-    '미리 보기로 확인한 뒤 결과를 받습니다.',
+    uiText('이미지를 넣습니다(여러 장 가능).'),
+    uiText('회전 방향을 고르거나, 삐뚤게 찍힌 사진은 ‘미세 각도’로 바로잡습니다.'),
+    uiText('미리 보기로 확인한 뒤 결과를 받습니다.'),
   ],
   options: [
-    { id: 'turn', type: 'seg', label: '회전', default: 90, choices: [[0, '없음'], [-90, '왼쪽 90°'], [90, '오른쪽 90°'], [180, '180°']] },
-    { id: 'angle', type: 'range', label: '미세 각도', min: -45, max: 45, step: 0.5, default: 0, unit: '°', hint: '+ 는 시계 방향입니다. 기울이면 그림이 잘리지 않도록 캔버스가 조금 커집니다.' },
-    { id: 'clear', type: 'check', label: '빈 모서리를 투명하게', hint: 'PNG·WEBP 이미지에만 적용됩니다. JPG는 아래 색으로 채웁니다.', default: false, showIf: tilted },
-    { id: 'bg', type: 'color', label: '빈 모서리 색', default: '#ffffff', swatches: ['#ffffff', '#000000', '#f3f6fa', '#8a94a6'], showIf: tilted },
-    { id: 'flipH', type: 'check', label: '좌우 뒤집기', default: false },
-    { id: 'flipV', type: 'check', label: '상하 뒤집기', default: false },
+    { id: 'turn', type: 'seg', label: uiText('회전'), default: 90, choices: [[0, uiText('없음')], [-90, uiText('왼쪽 90°')], [90, uiText('오른쪽 90°')], [180, '180°']] },
+    { id: 'angle', type: 'range', label: uiText('미세 각도'), min: -45, max: 45, step: 0.5, default: 0, unit: '°', hint: uiText('+ 는 시계 방향입니다. 기울이면 그림이 잘리지 않도록 캔버스가 조금 커집니다.') },
+    { id: 'clear', type: 'check', label: uiText('빈 모서리를 투명하게'), hint: uiText('PNG·WEBP 이미지에만 적용됩니다. JPG는 아래 색으로 채웁니다.'), default: false, showIf: tilted },
+    { id: 'bg', type: 'color', label: uiText('빈 모서리 색'), default: '#ffffff', swatches: ['#ffffff', '#000000', '#f3f6fa', '#8a94a6'], showIf: tilted },
+    { id: 'flipH', type: 'check', label: uiText('좌우 뒤집기'), default: false },
+    { id: 'flipV', type: 'check', label: uiText('상하 뒤집기'), default: false },
   ],
   async preview({ files, opts }) {
     const src = await smallCanvas(files[0], 900, fileToCanvas);
@@ -56,16 +57,16 @@ export default {
     return previewFrame(transform(src, opts, clear));
   },
   async run({ files, opts, progress }) {
-    if (nothing(opts)) throw new UserError('회전이나 뒤집기를 하나 이상 골라 주세요.');
+    if (nothing(opts)) throw new UserError(uiText('회전이나 뒤집기를 하나 이상 골라 주세요.'));
     const out = [];
     for (let i = 0; i < files.length; i++) {
       const f = files[i];
-      progress(i / files.length, `${i + 1} / ${files.length}장 돌리는 중`);
+      progress(i / files.length, uiText`${i + 1} / ${files.length}장 돌리는 중`);
       const src = await fileToCanvas(f);
       const fmt = keepFormat(f, src);
       const canvas = transform(src, opts, tilted(opts) && opts.clear && fmt !== 'jpg');
       const blob = await encode(canvas, fmt, 0.92, opts.bg);
-      out.push({ name: `${baseName(f.name)}_회전.${fmt}`, blob, note: `${src.width}×${src.height} → ${canvas.width}×${canvas.height}` });
+      out.push({ name: uiText`${baseName(f.name)}_회전.${fmt}`, blob, note: `${src.width}×${src.height} → ${canvas.width}×${canvas.height}` });
       free(src, canvas);
       await tick();
     }

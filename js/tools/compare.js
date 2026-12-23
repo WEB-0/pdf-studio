@@ -1,3 +1,4 @@
+import { uiText } from '../lang.js';
 // PDF 비교 — 두 문서를 같은 쪽끼리 맞대어 달라진 곳을 찾습니다
 import { h, fill, icon, toast, debounce, clamp } from '../core/dom.js';
 import { ACCEPT, baseName, describeError, filterAccept, tick } from '../core/files.js';
@@ -84,12 +85,12 @@ function lineDiff(a, b) {
 const linesOf = t => t.split('\n').map(l => l.replace(/\s+/g, ' ').trim()).filter(Boolean);
 
 function label(r) {
-  if (r.kind === 'added') return '추가됨';
-  if (r.kind === 'removed') return '없어짐';
-  if (r.same) return '같음';
-  if (r.pct >= 0.1) return `${r.pct.toFixed(r.pct < 10 ? 1 : 0)}% 다름`;
-  if (r.count > 3) return '0.1% 미만 다름';
-  return r.textDiff ? '글자 다름' : '크기 다름';
+  if (r.kind === 'added') return uiText('추가됨');
+  if (r.kind === 'removed') return uiText('없어짐');
+  if (r.same) return uiText('같음');
+  if (r.pct >= 0.1) return uiText`${r.pct.toFixed(r.pct < 10 ? 1 : 0)}% 다름`;
+  if (r.count > 3) return uiText('0.1% 미만 다름');
+  return r.textDiff ? uiText('글자 다름') : uiText('크기 다름');
 }
 
 function mount(root, ctx) {
@@ -110,13 +111,13 @@ function mount(root, ctx) {
       const f = files[key];
       const tag = h('div', { class: 'vw-cmp-tag' }, name);
       if (!f) return h('div', { class: 'vw-cmp-slot' }, tag,
-        dropzone({ accept: ACCEPT.pdf, multiple: true, title: sub, hint: '여기로 끌어다 놓거나 눌러서 고르세요', onFiles: fs => take(key, fs) }));
+        dropzone({ accept: ACCEPT.pdf, multiple: true, title: sub, hint: uiText('여기로 끌어다 놓거나 눌러서 고르세요'), onFiles: fs => take(key, fs) }));
       const m = fileMeta(f);
       return h('div', { class: 'vw-cmp-slot' }, tag,
         h('div', { class: 'vw-cmp-file' }, m.thumb, h('div', { class: 'fi-main' }, h('div', { class: 'fi-name', title: f.name }, f.name), m.info),
-          h('button', { class: 'btn btn-sm', onclick: () => { files[key] = null; pickView(); } }, '바꾸기')));
+          h('button', { class: 'btn btn-sm', onclick: () => { files[key] = null; pickView(); } }, uiText('바꾸기'))));
     };
-    fill(stage, h('div', { class: 'vw-cmp-pick' }, slot('a', '원본 (A)', '원본 PDF'), slot('b', '바꾼 문서 (B)', '바꾼 PDF')));
+    fill(stage, h('div', { class: 'vw-cmp-pick' }, slot('a', uiText('원본 (A)'), uiText('원본 PDF')), slot('b', uiText('바꾼 문서 (B)'), uiText('바꾼 PDF'))));
   }
   function take(key, fs) {
     const other = key === 'a' ? 'b' : 'a';
@@ -135,7 +136,7 @@ function mount(root, ctx) {
         try { B = await openDoc(files.b); } catch (e) { A.destroy(); throw e; }
         docs = { A, B };
         rows = await analyze(progress);
-      }, '두 문서를 여는 중');
+      }, uiText('두 문서를 여는 중'));
     } catch (e) {
       console.error(e);
       closeDocs();
@@ -153,7 +154,7 @@ function mount(root, ctx) {
     const { A, B } = docs, n = Math.max(A.numPages, B.numPages), out = [];
     const thumb = c => scaleCanvas(c, 76, 76 * c.height / c.width);
     for (let i = 0; i < n; i++) {
-      progress(i / n, `${i + 1} / ${n}쪽 비교 중`);
+      progress(i / n, uiText`${i + 1} / ${n}쪽 비교 중`);
       const inA = i < A.numPages, inB = i < B.numPages;
       const r = { i, inA, inB, kind: inA && inB ? 'both' : inB ? 'added' : 'removed', pct: 0, count: 0, same: false, textDiff: false, sizeDiff: false };
       if (inA && inB) {
@@ -178,17 +179,17 @@ function mount(root, ctx) {
     const listEl = h('div', { class: 'vw-cmp-list' });
     const area = h('div', { class: 'vw-cmp-area' });
     const info = h('span', { class: 'vw-cmp-info' });
-    const MODES = [['side', '나란히'], ['diff', '차이 강조'], ['overlay', '겹쳐 보기'], ['text', '글자 차이']];
+    const MODES = [['side', uiText('나란히')], ['diff', uiText('차이 강조')], ['overlay', uiText('겹쳐 보기')], ['text', uiText('글자 차이')]];
     const segBtns = MODES.map(([v, l]) => h('button', { type: 'button', class: 'seg-b' + (v === mode ? ' on' : ''), onclick: () => { mode = v; segBtns.forEach((b, i) => b.classList.toggle('on', MODES[i][0] === v)); tolBox.hidden = v !== 'diff'; paint(); } }, l));
-    const tolInp = h('input', { type: 'range', min: 5, max: 120, step: 1, value: tol, 'aria-label': '작은 차이 무시', oninput: debounce(() => { tol = +tolInp.value; paint(); }, 90) });
-    const tolBox = h('label', { class: 'vw-cmp-tol', hidden: mode !== 'diff', title: '오른쪽으로 갈수록 흐릿한 차이는 무시합니다' }, '작은 차이 무시', tolInp);
+    const tolInp = h('input', { type: 'range', min: 5, max: 120, step: 1, value: tol, 'aria-label': uiText('작은 차이 무시'), oninput: debounce(() => { tol = +tolInp.value; paint(); }, 90) });
+    const tolBox = h('label', { class: 'vw-cmp-tol', hidden: mode !== 'diff', title: uiText('오른쪽으로 갈수록 흐릿한 차이는 무시합니다') }, uiText('작은 차이 무시'), tolInp);
     const onlyBox = h('input', { type: 'checkbox', checked: onlyDiff, onchange: () => { onlyDiff = onlyBox.checked; renderList(); } });
 
     function renderList() {
       const shown = rows.filter(r => !onlyDiff || !r.same);
       fill(listEl, shown.length ? shown.map(r => (r.el = h('button', { type: 'button', class: 'vw-cmp-item' + (r.i === cur ? ' on' : ''), onclick: () => select(r.i) },
-        h('span', { class: 'vw-cmp-thumb' }, r.thumb), h('span', { class: 'vw-cmp-no' }, `${r.i + 1}쪽`),
-        h('span', { class: 'vw-badge' + (r.same ? ' same' : r.kind !== 'both' ? ' only' : '') }, label(r))))) : h('div', { class: 'muted small' }, '다른 쪽이 없습니다.'));
+        h('span', { class: 'vw-cmp-thumb' }, r.thumb), h('span', { class: 'vw-cmp-no' }, uiText`${r.i + 1}쪽`),
+        h('span', { class: 'vw-badge' + (r.same ? ' same' : r.kind !== 'both' ? ' only' : '') }, label(r))))) : h('div', { class: 'muted small' }, uiText('다른 쪽이 없습니다.')));
     }
     function select(i) {
       cur = clamp(i, 0, rows.length - 1);
@@ -200,7 +201,7 @@ function mount(root, ctx) {
     function stepDiff(d) {
       const n = rows.length;
       for (let s = 1; s <= n; s++) { const j = (cur + d * s + n * s) % n; if (!rows[j].same) return select(j); }
-      toast('다른 쪽이 없습니다.', 'info');
+      toast(uiText('다른 쪽이 없습니다.'), 'info');
     }
 
     async function pair(r) {
@@ -216,26 +217,26 @@ function mount(root, ctx) {
     async function paint() {
       const my = ++seq, r = rows[cur];
       if (!r || !docs) return;
-      info.textContent = `${r.i + 1}쪽 · ${label(r)}` + (r.sizeDiff ? ' · 쪽 크기가 다름' : '');
+      info.textContent = uiText`${r.i + 1}쪽 · ${label(r)}` + (r.sizeDiff ? uiText(' · 쪽 크기가 다름') : '');
       area.classList.add('vw-loading');
       try {
         let node;
         if (mode === 'text') {
           const ta = r.inA ? await pageText(docs.A, r.i + 1) : '', tb = r.inB ? await pageText(docs.B, r.i + 1) : '';
-          if (!ta && !tb) node = h('div', { class: 'vw-cmp-none' }, '이 쪽에는 글자가 없습니다(스캔본이면 ‘차이 강조’로 보세요).');
+          if (!ta && !tb) node = h('div', { class: 'vw-cmp-none' }, uiText('이 쪽에는 글자가 없습니다(스캔본이면 ‘차이 강조’로 보세요).'));
           else {
             const d = lineDiff(linesOf(ta), linesOf(tb));
             node = [h('div', { class: 'vw-tdiff' }, d.map(([op, t]) => h('div', { class: op === '-' ? 'del' : op === '+' ? 'add' : 'eq' }, (op === ' ' ? '' : op === '-' ? '− ' : '+ ') + t))),
-              d.some(x => x[0] !== ' ') ? legend(['#f3c5ca', '원본에서 없어진 줄'], ['#bfe6d2', '새로 생긴 줄']) : h('div', { class: 'vw-legend' }, '글자는 똑같습니다.')];
+              d.some(x => x[0] !== ' ') ? legend(['#f3c5ca', uiText('원본에서 없어진 줄')], ['#bfe6d2', uiText('새로 생긴 줄')]) : h('div', { class: 'vw-legend' }, uiText('글자는 똑같습니다.'))];
           }
         } else {
           const { ca, cb } = await pair(r);
           if (my !== seq || dead) return;
           if (mode === 'side' || !ca || !cb) {
-            node = h('div', { class: 'vw-cmp-side' }, col('원본 (A)', ca, '원본에는 이 쪽이 없습니다'), col('바꾼 문서 (B)', cb, '바꾼 문서에는 이 쪽이 없습니다'));
+            node = h('div', { class: 'vw-cmp-side' }, col(uiText('원본 (A)'), ca, uiText('원본에는 이 쪽이 없습니다')), col(uiText('바꾼 문서 (B)'), cb, uiText('바꾼 문서에는 이 쪽이 없습니다')));
           } else if (mode === 'diff') {
-            node = [drawDiff(ca, cb, tol), legend(['#e02430', '달라진 곳'], ['#c9ced6', '그대로인 곳(바꾼 문서 기준)'])];
-          } else node = [drawOverlay(ca, cb), legend(['#2268e8', '원본에만 있음'], ['#e02630', '바꾼 문서에만 있음'], ['#1c1022', '둘 다 같음'])];
+            node = [drawDiff(ca, cb, tol), legend(['#e02430', uiText('달라진 곳')], ['#c9ced6', uiText('그대로인 곳(바꾼 문서 기준)')])];
+          } else node = [drawOverlay(ca, cb), legend(['#2268e8', uiText('원본에만 있음')], ['#e02630', uiText('바꾼 문서에만 있음')], ['#1c1022', uiText('둘 다 같음')])];
         }
         if (my !== seq || dead) return;
         fill(area, node);
@@ -248,14 +249,14 @@ function mount(root, ctx) {
 
     async function exportPdf() {
       const list = rows.filter(r => !r.same);
-      if (!list.length) return toast('두 문서가 같아서 저장할 차이가 없습니다.', 'info');
+      if (!list.length) return toast(uiText('두 문서가 같아서 저장할 차이가 없습니다.'), 'info');
       try {
         const out = await withProgress(stage, async progress => {
           const pdf = await newPdf();
-          const caps = list.map(r => `${r.i + 1}쪽 — ${label(r)}` + (r.kind === 'added' ? ' (바꾼 문서에만 있는 쪽)' : r.kind === 'removed' ? ' (원본에만 있는 쪽)' : ''));
+          const caps = list.map(r => uiText`${r.i + 1}쪽 — ${label(r)}` + (r.kind === 'added' ? uiText(' (바꾼 문서에만 있는 쪽)') : r.kind === 'removed' ? uiText(' (원본에만 있는 쪽)') : ''));
           const font = await koreanFont(pdf, caps.join(''));
           for (let n = 0; n < list.length; n++) {
-            progress(n / list.length, `${n + 1} / ${list.length}쪽 만드는 중`);
+            progress(n / list.length, uiText`${n + 1} / ${list.length}쪽 만드는 중`);
             const r = list[n];
             const ca = r.inA ? await renderPage(docs.A, r.i + 1, { width: 1400 }) : null;
             const cb = r.inB ? await renderPage(docs.B, r.i + 1, { width: 1400 }) : null;
@@ -266,32 +267,32 @@ function mount(root, ctx) {
             drawTextAt(page, caps[n], { x: 12, y: ph + head / 2, font, size: 10, anchor: 'lm', hex: '#b94552' });
             await tick();
           }
-          progress(1, '저장 중');
-          return { name: baseName(files.b.name) + '_차이표시.pdf', bytes: await savePdf(pdf) };
-        }, '차이 표시를 만드는 중');
-        showResult(stage, { outputs: out, ctx, onBack: () => fill(stage, view), onReset: reset, note: '달라진 쪽만 모았습니다. 빨간 부분이 원본과 다른 곳입니다.' });
+          progress(1, uiText('저장 중'));
+          return { name: baseName(files.b.name) + uiText('_차이표시.pdf'), bytes: await savePdf(pdf) };
+        }, uiText('차이 표시를 만드는 중'));
+        showResult(stage, { outputs: out, ctx, onBack: () => fill(stage, view), onReset: reset, note: uiText('달라진 쪽만 모았습니다. 빨간 부분이 원본과 다른 곳입니다.') });
       } catch (e) { console.error(e); fill(stage, view); toast(describeError(e), 'error', 6000); }
     }
 
     view = h('div', { class: 'vw-cmp' },
       h('div', { class: 'vw-cmp-head' },
-        h('span', null, '원본 ', h('b', { title: files.a.name }, files.a.name)), icon('arrowR'),
-        h('span', null, '바꾼 문서 ', h('b', { title: files.b.name }, files.b.name)),
+        h('span', null, uiText('원본 '), h('b', { title: files.a.name }, files.a.name)), icon('arrowR'),
+        h('span', null, uiText('바꾼 문서 '), h('b', { title: files.b.name }, files.b.name)),
         h('span', { class: 'grow' }),
-        h('button', { class: 'btn btn-sm', onclick: () => { [files.a, files.b] = [files.b, files.a]; start(); } }, icon('swap'), 'A·B 맞바꾸기'),
-        h('button', { class: 'btn btn-sm', onclick: reset }, icon('plus'), '다른 파일로 비교')),
+        h('button', { class: 'btn btn-sm', onclick: () => { [files.a, files.b] = [files.b, files.a]; start(); } }, icon('swap'), uiText('A·B 맞바꾸기')),
+        h('button', { class: 'btn btn-sm', onclick: reset }, icon('plus'), uiText('다른 파일로 비교'))),
       h('div', { class: 'vw-cmp-body' },
         h('div', { class: 'panel vw-cmp-listbox' },
-          h('div', { class: 'vw-cmp-sum' + (k ? '' : ' ok') }, k ? `전체 ${rows.length}쪽 중 ${k}쪽이 다릅니다` : `두 문서가 같습니다 (전체 ${rows.length}쪽)`),
-          h('label', { class: 'field field-check' }, onlyBox, h('span', { class: 'switch' }), h('span', { class: 'check-lab' }, '다른 쪽만')),
+          h('div', { class: 'vw-cmp-sum' + (k ? '' : ' ok') }, k ? uiText`전체 ${rows.length}쪽 중 ${k}쪽이 다릅니다` : uiText`두 문서가 같습니다 (전체 ${rows.length}쪽)`),
+          h('label', { class: 'field field-check' }, onlyBox, h('span', { class: 'switch' }), h('span', { class: 'check-lab' }, uiText('다른 쪽만'))),
           listEl),
         h('div', { class: 'vw-cmp-main' },
           h('div', { class: 'toolbar vw-cmp-bar' },
             h('div', { class: 'seg', role: 'group' }, segBtns), tolBox,
             h('span', { class: 'spacer' }), info,
-            h('button', { class: 'icon-btn', title: '이전 다른 쪽', 'aria-label': '이전 다른 쪽', onclick: () => stepDiff(-1) }, icon('up')),
-            h('button', { class: 'icon-btn', title: '다음 다른 쪽', 'aria-label': '다음 다른 쪽', onclick: () => stepDiff(1) }, icon('down')),
-            h('button', { class: 'btn btn-sm btn-primary', disabled: !k, onclick: exportPdf }, icon('download'), '차이 표시를 PDF로 저장')),
+            h('button', { class: 'icon-btn', title: uiText('이전 다른 쪽'), 'aria-label': uiText('이전 다른 쪽'), onclick: () => stepDiff(-1) }, icon('up')),
+            h('button', { class: 'icon-btn', title: uiText('다음 다른 쪽'), 'aria-label': uiText('다음 다른 쪽'), onclick: () => stepDiff(1) }, icon('down')),
+            h('button', { class: 'btn btn-sm btn-primary', disabled: !k, onclick: exportPdf }, icon('download'), uiText('차이 표시를 PDF로 저장'))),
           area)));
     fill(stage, view);
     renderList();
@@ -307,9 +308,9 @@ function mount(root, ctx) {
 
 export default {
   help: [
-    '왼쪽에 원본, 오른쪽에 바꾼 문서를 넣습니다(두 파일을 한꺼번에 놓아도 됩니다).',
-    '쪽 목록에서 ‘다름’으로 표시된 쪽을 누르고, 나란히·차이 강조·겹쳐 보기·글자 차이로 살펴봅니다.',
-    '‘차이 표시를 PDF로 저장’으로 달라진 쪽만 모아 내려받을 수 있습니다. 같은 번호의 쪽끼리 비교합니다.',
+    uiText('왼쪽에 원본, 오른쪽에 바꾼 문서를 넣습니다(두 파일을 한꺼번에 놓아도 됩니다).'),
+    uiText('쪽 목록에서 ‘다름’으로 표시된 쪽을 누르고, 나란히·차이 강조·겹쳐 보기·글자 차이로 살펴봅니다.'),
+    uiText('‘차이 표시를 PDF로 저장’으로 달라진 쪽만 모아 내려받을 수 있습니다. 같은 번호의 쪽끼리 비교합니다.'),
   ],
   mount,
 };

@@ -1,3 +1,4 @@
+import { uiText } from '../lang.js';
 // 화면 요소 만들기, 아이콘, 알림(토스트), 대화상자
 
 /**
@@ -193,13 +194,13 @@ export function toast(message, type = 'info', ms = 3200) {
  * modal({ title, body: 요소|글자, actions: [{ label, value, primary, danger }], wide })
  * body 안에서 직접 닫으려면 반환된 promise 의 .close(value) 를 쓰세요.
  */
-export function modal({ title, body, actions = [{ label: '확인', value: true, primary: true }], wide = false, onOpen }) {
+export function modal({ title, body, actions = [{ label: uiText('확인'), value: true, primary: true }], wide = false, onOpen }) {
   let done;
   const p = new Promise(r => { done = r; });
   const close = v => { back.remove(); document.removeEventListener('keydown', onKey, true); done(v); };
   const onKey = e => { if (e.key === 'Escape') { e.stopPropagation(); close(null); } };
   const box = h('div', { class: 'modal-box' + (wide ? ' wide' : ''), role: 'dialog', 'aria-modal': 'true' },
-    h('div', { class: 'modal-head' }, h('h3', null, title || ''), h('button', { class: 'icon-btn', 'aria-label': '닫기', onclick: () => close(null) }, icon('close'))),
+    h('div', { class: 'modal-head' }, h('h3', null, title || ''), h('button', { class: 'icon-btn', 'aria-label': uiText('닫기'), onclick: () => close(null) }, icon('close'))),
     h('div', { class: 'modal-body' }, typeof body === 'string' ? h('p', null, body) : body),
     actions.length ? h('div', { class: 'modal-foot' }, actions.map(a =>
       h('button', { class: 'btn ' + (a.primary ? 'btn-primary' : a.danger ? 'btn-danger' : ''), onclick: () => close(typeof a.value === 'function' ? a.value() : a.value) }, a.label))) : null);
@@ -214,16 +215,16 @@ export function modal({ title, body, actions = [{ label: '확인', value: true, 
   return p;
 }
 
-export const confirmBox = (title, message, okLabel = '확인', danger = false) =>
-  modal({ title, body: message, actions: [{ label: '취소', value: false }, { label: okLabel, value: true, primary: !danger, danger }] }).then(v => !!v);
+export const confirmBox = (title, message, okLabel = uiText('확인'), danger = false) =>
+  modal({ title, body: message, actions: [{ label: uiText('취소'), value: false }, { label: okLabel, value: true, primary: !danger, danger }] }).then(v => !!v);
 
 /** 글자를 입력받습니다. 취소하면 null */
-export function promptBox({ title, label, value = '', type = 'text', placeholder = '', okLabel = '확인', hint }) {
+export function promptBox({ title, label, value = '', type = 'text', placeholder = '', okLabel = uiText('확인'), hint }) {
   const input = h('input', { class: 'inp', type, value, placeholder, autocomplete: 'off' });
   const p = modal({
     title,
     body: h('div', { class: 'field' }, label ? h('div', { class: 'lab' }, label) : null, input, hint ? h('p', { class: 'hint' }, hint) : null),
-    actions: [{ label: '취소', value: null }, { label: okLabel, value: () => input.value, primary: true }],
+    actions: [{ label: uiText('취소'), value: null }, { label: okLabel, value: () => input.value, primary: true }],
   });
   input.addEventListener('keydown', e => { if (e.key === 'Enter') p.close(input.value); });
   return p;
@@ -231,11 +232,11 @@ export function promptBox({ title, label, value = '', type = 'text', placeholder
 
 /** PDF 암호를 묻습니다. 취소하면 null */
 export const askPassword = (fileName, retry = false) => promptBox({
-  title: '암호가 걸린 PDF',
-  label: (fileName ? `“${fileName}” ` : '') + (retry ? '암호가 맞지 않습니다. 다시 입력해 주세요.' : '파일을 열려면 암호를 입력해 주세요.'),
+  title: uiText('암호가 걸린 PDF'),
+  label: (fileName ? `“${fileName}” ` : '') + (retry ? uiText('암호가 맞지 않습니다. 다시 입력해 주세요.') : uiText('파일을 열려면 암호를 입력해 주세요.')),
   type: 'password',
-  okLabel: '열기',
-  hint: '암호는 이 컴퓨터 밖으로 전송되지 않습니다.',
+  okLabel: uiText('열기'),
+  hint: uiText('암호는 이 컴퓨터 밖으로 전송되지 않습니다.'),
 });
 
 /** 연속 호출을 모아 마지막 한 번만 실행합니다. */

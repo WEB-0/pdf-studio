@@ -324,6 +324,7 @@ input[type=range]{accent-color:var(--action)}
 @media(max-width:1000px){.sidebar{position:static;max-height:none}}
 @media(max-width:620px){.ps-top-in{height:57px}.ps-brand{font-size:16px}.ps-brand img{width:28px;height:28px}.ps-right .ps-link:first-child{display:none}}
 </style>
+<style>html[lang=en] body{word-break:normal;letter-spacing:normal}html[lang=en] .tabs{flex-wrap:wrap}html[lang=en] .btn{white-space:normal;height:auto;min-height:36px}</style>
 </head>
 <body>
 
@@ -628,16 +629,242 @@ input[type=range]{accent-color:var(--action)}
 
 <script>
 "use strict";
+const stampEnglish = new URLSearchParams(location.search).get("lang")==="en";
+const stampWords = {
+  "여의도중학교": "Yeouido Middle School",
+  "교사": "Teacher",
+  "결재": "Sign",
+  "정갈한 펜글씨": "Fine pen",
+  "펜글씨": "Pen",
+  "힘있는 붓글씨": "Bold brush",
+  "붓글씨": "Brush",
+  "거친 붓펜": "Dry brush",
+  "붓펜": "DryBrush",
+  "단정한 명조": "Classic serif",
+  "명조": "Serif",
+  "고운 정자체": "Regular script",
+  "정자체": "Regular",
+  "친근한 손글씨": "Casual writing",
+  "손글씨": "Casual",
+  "부드러운 캘리": "Soft script",
+  "캘리": "Script",
+  "고풍 캘리": "Vintage script",
+  "고풍캘리": "Vintage",
+  "전각풍 명조": "Carved serif",
+  "전각명조": "Carved",
+  "영문 흘림": "English cursive",
+  "영문": "Cursive",
+  "영문 이니셜": "Initials",
+  "이니셜": "Initials",
+  "직함 붙인 서명": "With title",
+  "직함서명": "Titled",
+  "사각 직인": "Square seal",
+  "사각직인": "Square",
+  "원형 결재인": "Round seal",
+  "원형직인": "Round",
+  "타원 인장": "Oval seal",
+  "타원인장": "Oval",
+  "날짜 결재 도장": "Date stamp",
+  "날짜결재": "Date",
+  "소속 직인": "Organization",
+  "소속직인": "Org",
+  "전통 낙관": "Traditional seal",
+  "낙관": "Traditional",
+  "관인풍 이중원": "Double ring",
+  "관인": "DoubleRing",
+  "홍길동": "Alex Kim",
+  "서명": "Signature",
+  "성함을 먼저 적어 주세요.": "Enter your name first.",
+  "@1 저장했습니다.": "Saved @1.",
+  "이 브라우저는 복사를 지원하지 않습니다. 저장을 눌러 주세요.": "Copy unavailable. Use Save.",
+  "복사했습니다. 문서에 바로 붙여넣으세요.": "Copied. Paste into a document.",
+  "복사에 실패했습니다. 저장을 눌러 주세요.": "Copy failed. Use Save.",
+  "선택된 항목이 없습니다.": "Select at least one item.",
+  "압축 기능을 불러오지 못해 하나씩 저장합니다.": "ZIP unavailable. Saving individually.",
+  "@1개를 압축하는 중…": "Packing @1 items…",
+  "압축 파일을 저장했습니다.": "ZIP saved.",
+  "@1 선생님 서명·도장 모아보기": "@1 · Signatures and stamps",
+  "여의도중학교 서명·도장 스튜디오": "PDF Studio · Signature sheets",
+  "@1_모아보기.png": "@1_sheet.png",
+  "모아보기 시트를 저장했습니다.": "Sheet saved.",
+  "모두 지웠습니다.": "Cleared.",
+  "먼저 서명을 그려 주세요.": "Draw a signature first.",
+  "@1_직접그린서명.png": "@1_signature.png",
+  "직접 그린 서명을 저장했습니다.": "Signature saved.",
+  "이 브라우저는 복사를 지원하지 않습니다.": "Copy unavailable.",
+  "복사했습니다.": "Copied.",
+  "복사에 실패했습니다.": "Copy failed.",
+  "○○학교": "School",
+  "직접 입력": "Manual",
+  "자동": "Auto",
+  "기본": "Default",
+  "넣음": "On",
+  "뺌": "Off",
+  "서명도장모음": "Signatures",
+  "선택모음": "Selection",
+  "설정을 처음 상태로 되돌렸습니다.": "Settings reset.",
+  "내 마음대로 PDF": "PDF Studio",
+  "도장 사진 배경 지우기": "Remove stamp background",
+  "전체 도구": "All tools",
+  "← 전체 도구": "← All tools",
+  "만들기·보기": "Create & view",
+  "서명 · 도장 스튜디오": "Signature & stamp studio",
+  "성함만 넣으면 서명 12종과 도장 7종이 한 번에 만들어집니다. 전부": "Enter a name for 12 signatures and 7 seals. Download ",
+  "배경 없는 고해상도 PNG": "transparent PNGs",
+  "라 나이스·한글·워드에 그대로 얹을 수 있어요.": " for your documents.",
+  "원형 결재인 미리보기": "Round seal preview",
+  "이름과 소속": "Your details",
+  "성함": "Name",
+  "영문 표기": "Romanized name",
+  "성함을 넣으면 국어의 로마자 표기법으로 자동 채워집니다. 여권 표기가 다르면 직접 고쳐 주세요.": "Korean names are romanized automatically. Edit the spelling if needed.",
+  "소속": "Organization",
+  "직위": "Title",
+  "서명 다듬기": "Signature",
+  "먹 색": "Ink",
+  "크기": "Size",
+  "기울기": "Slant",
+  "글자 사이": "Spacing",
+  "도장 다듬기": "Seal",
+  "인주 색": "Color",
+  "글씨체": "Typeface",
+  "도현체 — 두툼한 각진 맛": "Do Hyeon — angular",
+  "검은고딕 — 가장 굵게": "Black Han Sans — bold",
+  "나눔명조 — 전통 인장풍": "Nanum Myeongjo — traditional",
+  "송명체 — 가늘고 단정": "Song Myung — delicate",
+  "주아체 — 둥글둥글": "Jua — rounded",
+  "본명조 — 또렷한 획": "Noto Serif — crisp",
+  "테두리": "Border",
+  "기울여 찍기": "Tilt",
+  "인주 번짐": "Ink texture",
+  "손으로 눌러 찍은 듯 거칠게 만듭니다. 0%면 인쇄한 것처럼 매끈해요.": "Use 0% for smooth edges or increase for a stamped texture.",
+  "‘인’ 글자 넣기": "Include the seal character (인)",
+  "결재 문구": "Stamp text",
+  "검토": "Review",
+  "확인": "Check",
+  "승인": "OK",
+  "열람": "Read",
+  "접수": "In",
+  "제출": "Sent",
+  "날짜": "Date",
+  "내보내기": "Export",
+  "해상도": "Resolution",
+  "2배 — 화면용": "2× — screen",
+  "3배 — 문서 기본": "3× — document",
+  "4배 — 크게 쓸 때": "4× — large",
+  "6배 — 인쇄용": "6× — print",
+  "전체 ZIP 저장": "Download ZIP",
+  "선택만 저장": "Save selection",
+  "모아보기 시트 저장": "Save sheet",
+  "설정 되돌리기": "Reset settings",
+  "전체": "All",
+  "도장": "Stamps",
+  "직접 그리기": "Draw",
+  "결재란에 얹어보기": "Preview on paper",
+  "미리보기 배경": "Background",
+  "투명": "Grid",
+  "문서": "Paper",
+  "흰색": "White",
+  "어두움": "Dark",
+  "전체 선택": "Select all",
+  "선택 해제": "Deselect",
+  "다시 찍기": "Restamp",
+  "왼쪽에 성함을 적어 주세요": "Enter a name",
+  "적는 즉시 서명 12종과 도장 7종이 여기에 나타납니다.": "12 signatures and 7 stamps will appear here.",
+  "저장·복사되는 이미지는 배경이 비어 있는 PNG": "Images use transparent PNGs",
+  "입니다. 문서 글자 위에 겹쳐도 흰 네모가 생기지 않아요.": " so you can place them on text.",
+  "복사": "Copy",
+  "를 누르면 파일을 내려받지 않고 곧바로 한글·워드에 붙여넣을 수 있습니다.": " and paste into your document without downloading.",
+  "문서에 넣는 방법과 알아둘 점": "How to use your images",
+  "한글(HWP)": "Hancom (HWP)",
+  "붙여넣은 뒤 그림을 누르고": "Select the image and use ",
+  "배치 → 글 뒤로": "Layout → Behind text",
+  "로 바꾸면 결재란 칸 위에 자연스럽게 겹칩니다.": " to overlay a signature box.",
+  "결재란 칸에 맞추려면 그림 크기를 15~18mm 정도로 잡으면 무난합니다.": "Try a size of 15–18 mm.",
+  "워드": "Word",
+  "그림을 누르고": "Select the image and choose ",
+  "레이아웃 옵션 → 텍스트 뒤": "Layout Options → Behind Text",
+  "를 선택하세요.": ".",
+  "나이스·업무포털": "School portals",
+  "이미지 등록란은 대개 크기 제한이 있습니다. 해상도를 2~3배로 낮춰 저장하면 용량이 줄어듭니다.": "Use 2× or 3× for smaller files.",
+  "안전 안내": "Privacy and use",
+  "입력한 이름은": "Your name ",
+  "어디에도 전송되지 않습니다.": "stays on your device.",
+  "모든 그리기와 저장은 이 브라우저 안에서만 이뤄집니다.": "Images are created and saved locally.",
+  "여기서 만든 이미지는": "These are ",
+  "편의를 위한 이미지 서명": "signature images",
+  "입니다. 인감이나 공인 전자서명과 효력이 다르므로, 법적 효력이 필요한 문서는 기관 규정을 먼저 확인하세요.": ". Check institutional requirements for certified signatures.",
+  "남의 이름으로 도장을 만들어 쓰는 일은 하지 마세요.": "Use only your own name.",
+  "마우스나 손가락으로 평소 쓰는 서명을 그대로 그려 보세요. 빠르게 그으면 획이 가늘어집니다.": "Draw with a finger or mouse. Faster strokes are thinner.",
+  "굵기": "Thickness",
+  "색": "Color",
+  "안내선": "Guide",
+  "한 획 지우기": "Undo stroke",
+  "모두 지우기": "Clear all",
+  "PNG 저장": "Save PNG",
+  "저장할 때": "On export, ",
+  "빈 여백은 자동으로 잘라냅니다.": "blank margins are trimmed.",
+  "태블릿이나 휴대폰에서 그리면 훨씬 자연스러운 선이 나옵니다.": "Try a phone or tablet for smoother strokes.",
+  "결재란 도장": "Approval seal",
+  "아래 서명": "Signature below",
+  "담당": "Staff",
+  "부장": "Head",
+  "교감": "Deputy",
+  "교장": "Principal",
+  "2026학년도 자유학기 운영 계획 제출": "2026 semester plan",
+  "1. 관련: 여의도중학교 교육과정 운영 계획": "1. School curriculum plan",
+  "2. 위 호와 관련하여 2026학년도 자유학기 프로그램 운영 계획을 붙임과 같이 제출합니다.": "2. Please see the attached program outline.",
+  "붙임 1. 운영 계획서 1부.  끝.": "Attachment 1. Program plan.",
+  "여의도중학교 교사": "Teacher, Yeouido Middle School",
+  "실제 공문 결재란에 얹었을 때": "Use this sample form to ",
+  "크기와 색이 어떻게 보이는지": "check the size and color",
+  "확인하는 화면입니다. 도장이 칸을 넘치면 왼쪽에서 도장 크기를 줄여 보세요.": ". Reduce seal size if it overlaps the box.",
+  "여의도중학교 · 김가현 제작": "Yeouido Middle School · 김가현",
+  "처음 화면으로": "Home",
+  "먹색": "Ink",
+  "파랑": "Blue",
+  "남회색": "Slate",
+  "고동": "Brown",
+  "직접 고르기": "Custom color",
+  "인주 빨강": "Seal red",
+  "주홍": "Vermilion",
+  "검정": "Black",
+  "선택": "Select",
+  "저장": "Save"
+};
+function stampText(message,...args){
+  if(typeof message==="string")return stampEnglish ? stampWords[message]??message : message;
+  const key=message.reduce((s,v,i)=>s+"@"+i+v);
+  return (stampEnglish ? stampWords[key]??key : key).replace(/@(\d+)/g,(_,i)=>args[i-1]);
+}
+// Translate only the initial static markup, before the user enters any text.
+if(stampEnglish){
+  document.documentElement.lang="en";
+  document.title="Signature & stamp studio — PDF Studio";
+  const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+  while(walker.nextNode()){
+    const node=walker.currentNode;
+    if(node.parentElement.closest("script,style"))continue;
+    const key=node.data.trim();
+    if(Object.hasOwn(stampWords,key))node.data=node.data.replace(key,stampWords[key]);
+  }
+  for(const attr of ["title","placeholder","aria-label","value"]){
+    for(const el of document.querySelectorAll("["+attr+"]")){
+      el.setAttribute(attr,stampText(el.getAttribute(attr)));
+    }
+  }
+  for(const link of document.querySelectorAll('a[href^="../"]'))link.search="?lang=en";
+}
+
 
 /* ══════════════════════════════════════════════
    상태
    ══════════════════════════════════════════════ */
 const S = {
-  name:"", eng:"", org:"여의도중학교", title:"교사",
+  name:"", eng:"", org:stampText("여의도중학교"), title:stampText("교사"),
   ink:"#17181C", seal:"#C8102E",
   sigSize:1, slant:0, track:0,
   sealFont:"'Do Hyeon'", sealWeight:"", border:4, sealSize:1, rot:0, tex:.35,
-  showIn:true, label:"결재", date:"",
+  showIn:true, label:stampText("결재"), date:"",
   scale:3, bg:"grid", tab:"all", engTouched:false
 };
 const PREVIEW_SCALE = 3;
@@ -1062,26 +1289,26 @@ function stampGwanin(){
    품목 목록
    ══════════════════════════════════════════════ */
 const ITEMS = [
-  { id:"pen",    group:"sign",  label:"정갈한 펜글씨",  file:"펜글씨",   build:()=>sigSpec("'Nanum Pen Script'", 54, S.name) },
-  { id:"brush",  group:"sign",  label:"힘있는 붓글씨",  file:"붓글씨",   build:()=>sigSpec("'Nanum Brush Script'", 58, S.name) },
-  { id:"dokdo",  group:"sign",  label:"거친 붓펜",      file:"붓펜",     build:()=>sigSpec("'Dokdo'", 56, S.name) },
-  { id:"serif",  group:"sign",  label:"단정한 명조",    file:"명조",     build:()=>sigSpec("'Noto Serif KR'", 34, S.name, {weight:"700"}) },
-  { id:"gowun",  group:"sign",  label:"고운 정자체",    file:"정자체",   build:()=>sigSpec("'Gowun Batang'", 36, S.name, {weight:"700"}) },
-  { id:"gaegu",  group:"sign",  label:"친근한 손글씨",  file:"손글씨",   build:()=>sigSpec("'Gaegu'", 50, S.name, {weight:"700"}) },
-  { id:"yeon",   group:"sign",  label:"부드러운 캘리",  file:"캘리",     build:()=>sigSpec("'Yeon Sung'", 50, S.name) },
-  { id:"kirang", group:"sign",  label:"고풍 캘리",      file:"고풍캘리", build:()=>sigSpec("'Kirang Haerang'", 48, S.name) },
-  { id:"myeong", group:"sign",  label:"전각풍 명조",    file:"전각명조", build:()=>sigSpec("'Nanum Myeongjo'", 34, S.name, {weight:"800"}) },
-  { id:"eng",    group:"sign",  label:"영문 흘림",      file:"영문",     build:()=>sigSpec("'Caveat'", 56, S.eng || romanize(S.name), {noTrack:true}) },
-  { id:"init",   group:"sign",  label:"영문 이니셜",    file:"이니셜",   build:()=>sigSpec("'Caveat'", 52, initials(S.engTouched ? S.eng : S.name), {noTrack:true}) },
-  { id:"titled", group:"sign",  label:"직함 붙인 서명", file:"직함서명", build:()=>titledSigSpec() },
+  { id:"pen",    group:"sign",  label:stampText("정갈한 펜글씨"),  file:stampText("펜글씨"),   build:()=>sigSpec("'Nanum Pen Script'", 54, S.name) },
+  { id:"brush",  group:"sign",  label:stampText("힘있는 붓글씨"),  file:stampText("붓글씨"),   build:()=>sigSpec("'Nanum Brush Script'", 58, S.name) },
+  { id:"dokdo",  group:"sign",  label:stampText("거친 붓펜"),      file:stampText("붓펜"),     build:()=>sigSpec("'Dokdo'", 56, S.name) },
+  { id:"serif",  group:"sign",  label:stampText("단정한 명조"),    file:stampText("명조"),     build:()=>sigSpec("'Noto Serif KR'", 34, S.name, {weight:"700"}) },
+  { id:"gowun",  group:"sign",  label:stampText("고운 정자체"),    file:stampText("정자체"),   build:()=>sigSpec("'Gowun Batang'", 36, S.name, {weight:"700"}) },
+  { id:"gaegu",  group:"sign",  label:stampText("친근한 손글씨"),  file:stampText("손글씨"),   build:()=>sigSpec("'Gaegu'", 50, S.name, {weight:"700"}) },
+  { id:"yeon",   group:"sign",  label:stampText("부드러운 캘리"),  file:stampText("캘리"),     build:()=>sigSpec("'Yeon Sung'", 50, S.name) },
+  { id:"kirang", group:"sign",  label:stampText("고풍 캘리"),      file:stampText("고풍캘리"), build:()=>sigSpec("'Kirang Haerang'", 48, S.name) },
+  { id:"myeong", group:"sign",  label:stampText("전각풍 명조"),    file:stampText("전각명조"), build:()=>sigSpec("'Nanum Myeongjo'", 34, S.name, {weight:"800"}) },
+  { id:"eng",    group:"sign",  label:stampText("영문 흘림"),      file:stampText("영문"),     build:()=>sigSpec("'Caveat'", 56, S.eng || romanize(S.name), {noTrack:true}) },
+  { id:"init",   group:"sign",  label:stampText("영문 이니셜"),    file:stampText("이니셜"),   build:()=>sigSpec("'Caveat'", 52, initials(S.engTouched ? S.eng : S.name), {noTrack:true}) },
+  { id:"titled", group:"sign",  label:stampText("직함 붙인 서명"), file:stampText("직함서명"), build:()=>titledSigSpec() },
 
-  { id:"s_rect",   group:"stamp", label:"사각 직인",      file:"사각직인", build:stampRect },
-  { id:"s_circle", group:"stamp", label:"원형 결재인",    file:"원형직인", build:stampCircle },
-  { id:"s_ellip",  group:"stamp", label:"타원 인장",      file:"타원인장", build:stampEllipse },
-  { id:"s_date",   group:"stamp", label:"날짜 결재 도장", file:"날짜결재", build:stampDate },
-  { id:"s_org",    group:"stamp", label:"소속 직인",      file:"소속직인", build:stampOrg },
-  { id:"s_seal",   group:"stamp", label:"전통 낙관",      file:"낙관",     build:stampSeal },
-  { id:"s_gwan",   group:"stamp", label:"관인풍 이중원",  file:"관인",     build:stampGwanin }
+  { id:"s_rect",   group:"stamp", label:stampText("사각 직인"),      file:stampText("사각직인"), build:stampRect },
+  { id:"s_circle", group:"stamp", label:stampText("원형 결재인"),    file:stampText("원형직인"), build:stampCircle },
+  { id:"s_ellip",  group:"stamp", label:stampText("타원 인장"),      file:stampText("타원인장"), build:stampEllipse },
+  { id:"s_date",   group:"stamp", label:stampText("날짜 결재 도장"), file:stampText("날짜결재"), build:stampDate },
+  { id:"s_org",    group:"stamp", label:stampText("소속 직인"),      file:stampText("소속직인"), build:stampOrg },
+  { id:"s_seal",   group:"stamp", label:stampText("전통 낙관"),      file:stampText("낙관"),     build:stampSeal },
+  { id:"s_gwan",   group:"stamp", label:stampText("관인풍 이중원"),  file:stampText("관인"),     build:stampGwanin }
 ];
 const specCache = new Map();
 
@@ -1104,12 +1331,12 @@ function buildCards(){
       <div class="card-head">
         <span class="kind ${it.group==="stamp"?"stamp":""}">${it.group==="stamp"?"SEAL":"SIGN"}</span>
         <span class="nm">${it.label}</span>
-        <input type="checkbox" data-id="${it.id}" title="선택">
+        <input type="checkbox" data-id="${it.id}" title="${stampText("선택")}">
       </div>
       <div class="pv"></div>
       <div class="card-act">
-        <button data-act="copy">복사</button>
-        <button data-act="save">저장</button>
+        <button data-act="copy">${stampText("복사")}</button>
+        <button data-act="save">${stampText("저장")}</button>
       </div>`;
     card.querySelector('[data-act="copy"]').addEventListener("click", ()=>copyItem(it));
     card.querySelector('[data-act="save"]').addEventListener("click", ()=>saveItem(it));
@@ -1160,7 +1387,7 @@ function renderHero(){
   const cv = $("#heroSeal");
   const ctx = cv.getContext("2d");
   const saveName = S.name;
-  if(!saveName.trim()) S.name = "홍길동";
+  if(!saveName.trim()) S.name = stampText("홍길동");
   let spec;
   try { spec = stampCircle(); } catch(e){ S.name = saveName; return; }
   S.name = saveName;
@@ -1175,7 +1402,7 @@ function renderHero(){
 /* ══════════════════════════════════════════════
    저장 · 복사
    ══════════════════════════════════════════════ */
-function fileBase(){ return (S.name.trim() || "서명"); }
+function fileBase(){ return (S.name.trim() || stampText("서명")); }
 function saveBlob(blob, filename){
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
@@ -1187,31 +1414,31 @@ function specToBlob(spec, scale){
 }
 async function saveItem(it){
   const spec = specCache.get(it.id);
-  if(!spec) return toast("성함을 먼저 적어 주세요.");
+  if(!spec) return toast(stampText("성함을 먼저 적어 주세요."));
   const blob = await specToBlob(spec, S.scale);
   saveBlob(blob, `${fileBase()}_${it.file}.png`);
-  toast(`${it.label} 저장했습니다.`);
+  toast(stampText`${it.label} 저장했습니다.`);
 }
 async function copyItem(it){
   const spec = specCache.get(it.id);
-  if(!spec) return toast("성함을 먼저 적어 주세요.");
-  if(!navigator.clipboard || !window.ClipboardItem) return toast("이 브라우저는 복사를 지원하지 않습니다. 저장을 눌러 주세요.");
+  if(!spec) return toast(stampText("성함을 먼저 적어 주세요."));
+  if(!navigator.clipboard || !window.ClipboardItem) return toast(stampText("이 브라우저는 복사를 지원하지 않습니다. 저장을 눌러 주세요."));
   try{
     const blob = await specToBlob(spec, S.scale);
     await navigator.clipboard.write([new ClipboardItem({"image/png": blob})]);
-    toast("복사했습니다. 문서에 바로 붙여넣으세요.");
-  }catch(e){ toast("복사에 실패했습니다. 저장을 눌러 주세요."); }
+    toast(stampText("복사했습니다. 문서에 바로 붙여넣으세요."));
+  }catch(e){ toast(stampText("복사에 실패했습니다. 저장을 눌러 주세요.")); }
 }
 
 async function zipItems(list, tag){
-  if(!S.name.trim()) return toast("성함을 먼저 적어 주세요.");
-  if(!list.length) return toast("선택된 항목이 없습니다.");
+  if(!S.name.trim()) return toast(stampText("성함을 먼저 적어 주세요."));
+  if(!list.length) return toast(stampText("선택된 항목이 없습니다."));
   if(!window.JSZip){
-    toast("압축 기능을 불러오지 못해 하나씩 저장합니다.");
+    toast(stampText("압축 기능을 불러오지 못해 하나씩 저장합니다."));
     list.forEach((it,i)=>setTimeout(()=>saveItem(it), i*380));
     return;
   }
-  toast(`${list.length}개를 압축하는 중…`);
+  toast(stampText`${list.length}개를 압축하는 중…`);
   const zip = new JSZip();
   for(const it of list){
     const spec = specCache.get(it.id);
@@ -1221,12 +1448,12 @@ async function zipItems(list, tag){
   }
   const out = await zip.generateAsync({type:"blob"});
   saveBlob(out, `${fileBase()}_${tag}.zip`);
-  toast("압축 파일을 저장했습니다.");
+  toast(stampText("압축 파일을 저장했습니다."));
 }
 
 /* 모아보기 시트 */
 async function saveSheet(){
-  if(!S.name.trim()) return toast("성함을 먼저 적어 주세요.");
+  if(!S.name.trim()) return toast(stampText("성함을 먼저 적어 주세요."));
   const cols = 3, cellW = 300, cellH = 200, padTop = 92, padSide = 28, s = 2;
   const rows = Math.ceil(ITEMS.length/cols);
   const W = padSide*2 + cellW*cols, H = padTop + cellH*rows + 46;
@@ -1238,7 +1465,7 @@ async function saveSheet(){
 
   ctx.fillStyle = "#17181C"; ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
   ctx.font = "700 26px 'Gowun Batang', serif";
-  ctx.fillText(`${S.name} 선생님 서명·도장 모아보기`, padSide, 46);
+  ctx.fillText(stampText`${S.name} 선생님 서명·도장 모아보기`, padSide, 46);
   ctx.font = "13px system-ui, sans-serif"; ctx.fillStyle = "#8C9099";
   ctx.fillText(`${S.org} ${S.title}   ·   ${fmtDateLong(S.date)}`, padSide, 68);
   ctx.strokeStyle = "#E6E6E1"; ctx.lineWidth = 1;
@@ -1259,11 +1486,11 @@ async function saveSheet(){
     ctx.drawImage(img, x + (cellW - spec.w*f)/2, y + 34 + (maxH - spec.h*f)/2, spec.w*f, spec.h*f);
   });
   ctx.fillStyle = "#8C9099"; ctx.font = "11px system-ui, sans-serif"; ctx.textAlign = "center";
-  ctx.fillText("여의도중학교 서명·도장 스튜디오", W/2, H-20);
+  ctx.fillText(stampText("여의도중학교 서명·도장 스튜디오"), W/2, H-20);
 
   const blob = await new Promise(r=>c.toBlob(r,"image/png"));
-  saveBlob(blob, `${fileBase()}_모아보기.png`);
-  toast("모아보기 시트를 저장했습니다.");
+  saveBlob(blob, stampText`${fileBase()}_모아보기.png`);
+  toast(stampText("모아보기 시트를 저장했습니다."));
 }
 
 /* ══════════════════════════════════════════════
@@ -1366,23 +1593,23 @@ function renderDrawn(){
   return trimCanvas(c);
 }
 $("#padUndo").addEventListener("click", ()=>{ strokes.pop(); redrawPad(); });
-$("#padClear").addEventListener("click", ()=>{ strokes = []; redrawPad(); toast("모두 지웠습니다."); });
+$("#padClear").addEventListener("click", ()=>{ strokes = []; redrawPad(); toast(stampText("모두 지웠습니다.")); });
 $("#padSave").addEventListener("click", async ()=>{
   const c = renderDrawn();
-  if(!c) return toast("먼저 서명을 그려 주세요.");
+  if(!c) return toast(stampText("먼저 서명을 그려 주세요."));
   const blob = await new Promise(r=>c.toBlob(r,"image/png"));
-  saveBlob(blob, `${fileBase()}_직접그린서명.png`);
-  toast("직접 그린 서명을 저장했습니다.");
+  saveBlob(blob, stampText`${fileBase()}_직접그린서명.png`);
+  toast(stampText("직접 그린 서명을 저장했습니다."));
 });
 $("#padCopy").addEventListener("click", async ()=>{
   const c = renderDrawn();
-  if(!c) return toast("먼저 서명을 그려 주세요.");
-  if(!navigator.clipboard || !window.ClipboardItem) return toast("이 브라우저는 복사를 지원하지 않습니다.");
+  if(!c) return toast(stampText("먼저 서명을 그려 주세요."));
+  if(!navigator.clipboard || !window.ClipboardItem) return toast(stampText("이 브라우저는 복사를 지원하지 않습니다."));
   try{
     const blob = await new Promise(r=>c.toBlob(r,"image/png"));
     await navigator.clipboard.write([new ClipboardItem({"image/png": blob})]);
-    toast("복사했습니다.");
-  }catch(e){ toast("복사에 실패했습니다."); }
+    toast(stampText("복사했습니다."));
+  }catch(e){ toast(stampText("복사에 실패했습니다.")); }
 });
 $("#rPen").addEventListener("input", e=>{ penW = +e.target.value; $("#vPen").textContent = penW; });
 $("#penPick").addEventListener("input", e=>{ penColor = e.target.value; });
@@ -1400,7 +1627,7 @@ function fillDocSelects(){
   st.value = "s_circle"; sg.value = "pen";
 }
 function refreshDocPane(){
-  $("#docOrg").textContent = S.org || "○○학교";
+  $("#docOrg").textContent = S.org || stampText("○○학교");
   $("#docWho").textContent = `${S.org} ${S.title}`.trim();
   $("#docDate").textContent = fmtDateLong(S.date);
   const slotA = $("#slotA"), slotSig = $("#slotSig");
@@ -1446,14 +1673,14 @@ $("#fName").addEventListener("input", e=>{
   const auto = romanize(S.name);
   const engEl = $("#fEng");
   if(!S.engTouched){ engEl.value = auto; S.eng = auto; }
-  $("#romaHint").textContent = S.engTouched ? "직접 입력" : "자동";
+  $("#romaHint").textContent = S.engTouched ? stampText("직접 입력") : stampText("자동");
   scheduleRender();
 });
 $("#fEng").addEventListener("input", e=>{
   S.engTouched = !!e.target.value;
   if(!e.target.value){ e.target.value = romanize(S.name); }
   S.eng = e.target.value.trim();
-  $("#romaHint").textContent = S.engTouched ? "직접 입력" : "자동";
+  $("#romaHint").textContent = S.engTouched ? stampText("직접 입력") : stampText("자동");
   scheduleRender();
 });
 $("#fOrg").addEventListener("input", e=>{ S.org = e.target.value; scheduleRender(); });
@@ -1469,7 +1696,7 @@ function bindRange(id, valId, key, fmt, transform){
 }
 bindRange("rSigSize","vSigSize","sigSize", v=>v+"%", v=>v/100);
 bindRange("rSlant","vSlant","slant", v=>v+"°");
-bindRange("rTrack","vTrack","track", v=>v?v+"px":"기본");
+bindRange("rTrack","vTrack","track", v=>v?v+"px":stampText("기본"));
 bindRange("rBorder","vBorder","border", v=>v+"px");
 bindRange("rSealSize","vSealSize","sealSize", v=>v+"%", v=>v/100);
 bindRange("rRot","vRot","rot", v=>v+"°");
@@ -1483,7 +1710,7 @@ $("#fSealFont").addEventListener("change", e=>{
 $("#inSwitch").addEventListener("click", ()=>{
   S.showIn = !S.showIn;
   $("#inTrack").classList.toggle("on", S.showIn);
-  $("#inLab").textContent = S.showIn ? "넣음" : "뺌";
+  $("#inLab").textContent = S.showIn ? stampText("넣음") : stampText("뺌");
   scheduleRender();
 });
 $("#fLabel").addEventListener("change", e=>{ S.label = e.target.value; scheduleRender(); });
@@ -1504,8 +1731,8 @@ $("#btnPickNone").addEventListener("click", ()=>{
   $$('.card input[type=checkbox]').forEach(c=>c.checked = false);
 });
 $("#btnPress").addEventListener("click", ()=>scheduleRender(true));
-$("#btnZip").addEventListener("click", ()=>zipItems(ITEMS, "서명도장모음"));
-$("#btnSel").addEventListener("click", ()=>zipItems(ITEMS.filter(i=>picked.has(i.id)), "선택모음"));
+$("#btnZip").addEventListener("click", ()=>zipItems(ITEMS, stampText("서명도장모음")));
+$("#btnSel").addEventListener("click", ()=>zipItems(ITEMS.filter(i=>picked.has(i.id)), stampText("선택모음")));
 $("#btnSheet").addEventListener("click", saveSheet);
 $("#btnReset").addEventListener("click", resetOptions);
 
@@ -1534,7 +1761,7 @@ function resetOptions(){
   });
   $("#rSigSize").value = 100; $("#vSigSize").textContent = "100%";
   $("#rSlant").value = 0; $("#vSlant").textContent = "0°";
-  $("#rTrack").value = 0; $("#vTrack").textContent = "기본";
+  $("#rTrack").value = 0; $("#vTrack").textContent = stampText("기본");
   $("#rBorder").value = 4; $("#vBorder").textContent = "4px";
   $("#rSealSize").value = 100; $("#vSealSize").textContent = "100%";
   $("#rRot").value = 0; $("#vRot").textContent = "0°";
@@ -1543,15 +1770,15 @@ function resetOptions(){
   $("#inkPick").value = "#17181C"; $("#sealPick").value = "#C8102E";
   $$("#inkSw .sw").forEach((s,i)=>s.classList.toggle("on", i===0));
   $$("#sealSw .sw").forEach((s,i)=>s.classList.toggle("on", i===0));
-  $("#inTrack").classList.add("on"); $("#inLab").textContent = "넣음";
+  $("#inTrack").classList.add("on"); $("#inLab").textContent = stampText("넣음");
   scheduleRender(true);
-  toast("설정을 처음 상태로 되돌렸습니다.");
+  toast(stampText("설정을 처음 상태로 되돌렸습니다."));
 }
 
 /* 단축키 */
 document.addEventListener("keydown", e=>{
   if(e.target.matches("input, select, textarea")) return;
-  if(e.key === "s" && (e.metaKey || e.ctrlKey)){ e.preventDefault(); zipItems(ITEMS, "서명도장모음"); }
+  if(e.key === "s" && (e.metaKey || e.ctrlKey)){ e.preventDefault(); zipItems(ITEMS, stampText("서명도장모음")); }
 });
 
 /* ══════════════════════════════════════════════

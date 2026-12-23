@@ -1,3 +1,4 @@
+import { uiText, english } from '../lang.js';
 // 편집기: 서명·도장 만들기 대화상자(직접 그리기 / 이미지 올리기 / 글자로 만들기)
 import { h, fill, icon, toast, modal } from '../core/dom.js';
 import { ACCEPT, describeError } from '../core/files.js';
@@ -8,7 +9,7 @@ import { pathOf } from './_ed-geom.js';
 // 손글씨 글꼴(글자로 만들기용). 못 받으면 컴퓨터에 있는 글꼴로 대신합니다.
 const HAND_CSS = 'https://cdn.jsdelivr.net/npm/@fontsource/nanum-pen-script@5.3.0/400.css';
 const HAND = '"Nanum Pen Script", "Nanum Brush Script", "Apple SD Gothic Neo", cursive';
-const INKS = [['#111111', '검정'], ['#1d3fbf', '파랑'], ['#d21f26', '빨강']];
+const INKS = [['#111111', uiText('검정')], ['#1d3fbf', uiText('파랑')], ['#d21f26', uiText('빨강')]];
 
 let last = null;          // 방금 쓴 서명(이 창이 열려 있는 동안만 기억, 저장하지 않음)
 let handReady = null;
@@ -85,9 +86,9 @@ export function askSignature() {
 
   // ── 이미지 올리기 ──
   let upSrc = null, upWhite = true;
-  const upView = h('div', { class: 'ed-sign-view checker' }, h('span', { class: 'muted' }, '도장이나 서명을 찍은 사진·이미지를 골라 주세요.'));
+  const upView = h('div', { class: 'ed-sign-view checker' }, h('span', { class: 'muted' }, uiText('도장이나 서명을 찍은 사진·이미지를 골라 주세요.')));
   const upOut = () => (upSrc ? trimCanvas(upWhite ? dropWhite(upSrc) : upSrc) : null);
-  const showUp = () => { const c = upOut(); fill(upView, c || h('span', { class: 'muted' }, '이미지에서 남는 부분이 없습니다.')); };
+  const showUp = () => { const c = upOut(); fill(upView, c || h('span', { class: 'muted' }, uiText('이미지에서 남는 부분이 없습니다.'))); };
   const fileInp = h('input', {
     type: 'file', accept: ACCEPT.image, hidden: true,
     onchange: async () => {
@@ -99,13 +100,13 @@ export function askSignature() {
 
   // ── 글자로 만들기 ──
   let typed = '', look = 'hand', typeSeq = 0;
-  const typeView = h('div', { class: 'ed-sign-view' }, h('span', { class: 'muted' }, '이름을 적으면 여기에 보입니다.'));
+  const typeView = h('div', { class: 'ed-sign-view' }, h('span', { class: 'muted' }, uiText('이름을 적으면 여기에 보입니다.')));
   let typeCanvas = null;
   const showType = async () => {
     const seq = ++typeSeq;
     typeCanvas = null;
     const t = typed.trim();
-    if (!t) return fill(typeView, h('span', { class: 'muted' }, '이름을 적으면 여기에 보입니다.'));
+    if (!t) return fill(typeView, h('span', { class: 'muted' }, uiText('이름을 적으면 여기에 보입니다.')));
     let family = '"Pretendard Variable", sans-serif', weight = 600;
     if (look === 'hand') {
       await loadHand();
@@ -116,7 +117,7 @@ export function askSignature() {
     typeCanvas = trimCanvas(textCanvas(t, { family, size: look === 'hand' ? 96 : 72, weight, hex: ink, scale: 2 }));
     fill(typeView, typeCanvas || '');
   };
-  const nameInp = h('input', { class: 'inp', type: 'text', placeholder: '예: 홍길동', maxLength: 30, oninput: () => { typed = nameInp.value; showType(); } });
+  const nameInp = h('input', { class: 'inp', type: 'text', placeholder: uiText('예: 홍길동'), maxLength: 30, oninput: () => { typed = nameInp.value; showType(); } });
 
   // ── 틀 ──
   const seg = (choices, get, set) => {
@@ -129,24 +130,24 @@ export function askSignature() {
   const panes = {
     draw: h('div', { class: 'stack' },
       h('div', { class: 'ed-pad-wrap' }, pad, h('span', { class: 'ed-pad-line' })),
-      h('div', { class: 'row' }, h('span', { class: 'lab' }, '색'), inkSeg(), h('span', { class: 'grow' }),
-        h('button', { class: 'btn btn-sm', type: 'button', onclick: () => { strokes.pop(); paint(); } }, icon('undo'), '한 획 되돌리기'),
-        h('button', { class: 'btn btn-sm', type: 'button', onclick: () => { strokes = []; paint(); } }, icon('trash'), '지우기'))),
+      h('div', { class: 'row' }, h('span', { class: 'lab' }, uiText('색')), inkSeg(), h('span', { class: 'grow' }),
+        h('button', { class: 'btn btn-sm', type: 'button', onclick: () => { strokes.pop(); paint(); } }, icon('undo'), uiText('한 획 되돌리기')),
+        h('button', { class: 'btn btn-sm', type: 'button', onclick: () => { strokes = []; paint(); } }, icon('trash'), uiText('지우기')))),
     upload: h('div', { class: 'stack' }, upView, fileInp,
       h('div', { class: 'row' },
-        h('button', { class: 'btn', type: 'button', onclick: () => fileInp.click() }, icon('image'), '이미지 고르기'),
+        h('button', { class: 'btn', type: 'button', onclick: () => fileInp.click() }, icon('image'), uiText('이미지 고르기')),
         h('label', { class: 'field field-check' },
           h('input', { type: 'checkbox', checked: true, onchange: e => { upWhite = e.target.checked; if (upSrc) showUp(); } }),
-          h('span', { class: 'switch' }), h('span', null, '흰 배경 지우기')))),
+          h('span', { class: 'switch' }), h('span', null, uiText('흰 배경 지우기'))))),
     type: h('div', { class: 'stack' }, nameInp, typeView,
-      h('div', { class: 'row' }, h('span', { class: 'lab' }, '모양'), seg([['hand', '손글씨'], ['plain', '반듯하게']], () => look, v => { look = v; showType(); }),
-        h('span', { class: 'lab' }, '색'), inkSeg())),
+      h('div', { class: 'row' }, h('span', { class: 'lab' }, uiText('모양')), seg([['hand', uiText('손글씨')], ['plain', uiText('반듯하게')]], () => look, v => { look = v; showType(); }),
+        h('span', { class: 'lab' }, uiText('색')), inkSeg())),
   };
   const body = h('div', { class: 'ed-sign' });
   const paneBox = h('div');
-  const p = modal({ title: '서명·도장 넣기', body, actions: [], wide: true });
+  const p = modal({ title: uiText('서명·도장 넣기'), body, actions: [], wide: true });
   const done = c => {
-    if (!c) return toast(tab === 'draw' ? '서명을 먼저 그려 주세요.' : tab === 'upload' ? '이미지를 먼저 골라 주세요.' : '이름을 먼저 적어 주세요.', 'warn');
+    if (!c) return toast(tab === 'draw' ? uiText('서명을 먼저 그려 주세요.') : tab === 'upload' ? uiText('이미지를 먼저 골라 주세요.') : uiText('이름을 먼저 적어 주세요.'), 'warn');
     last = c;
     p.close(c);
   };
@@ -161,16 +162,16 @@ export function askSignature() {
   };
   const lastBox = last ? h('button', { class: 'ed-sign-last', type: 'button', onclick: () => p.close(last) },
     h('span', { class: 'ed-sign-last-img checker' }, (() => { const c = newCanvas(last.width, last.height); c.getContext('2d').drawImage(last, 0, 0); return c; })()),
-    h('span', null, '방금 쓴 서명 다시 넣기'), icon('arrowR')) : null;
+    h('span', null, uiText('방금 쓴 서명 다시 넣기')), icon('arrowR')) : null;
   fill(body,
     lastBox,
-    seg([['draw', '직접 그리기'], ['upload', '이미지 올리기'], ['type', '글자로 만들기']], () => tab, v => { tab = v; fill(paneBox, panes[v]); if (v === 'type') setTimeout(() => nameInp.focus(), 30); }),
+    seg([['draw', uiText('직접 그리기')], ['upload', uiText('이미지 올리기')], ['type', uiText('글자로 만들기')]], () => tab, v => { tab = v; fill(paneBox, panes[v]); if (v === 'type') setTimeout(() => nameInp.focus(), 30); }),
     paneBox,
     h('div', { class: 'ed-sign-foot' },
-      h('a', { class: 'link small', href: 'stamp/', target: '_blank', rel: 'noopener' }, '도장 이미지가 없다면 → 서명·도장 만들기'),
+      h('a', { class: 'link small', href: english ? 'stamp/?lang=en' : 'stamp/', target: '_blank', rel: 'noopener' }, uiText('도장 이미지가 없다면 → 서명·도장 만들기')),
       h('span', { class: 'grow' }),
-      h('button', { class: 'btn', type: 'button', onclick: () => p.close(null) }, '취소'),
-      h('button', { class: 'btn btn-primary', type: 'button', onclick: () => done(result()) }, '쪽에 넣기')));
+      h('button', { class: 'btn', type: 'button', onclick: () => p.close(null) }, uiText('취소')),
+      h('button', { class: 'btn btn-primary', type: 'button', onclick: () => done(result()) }, uiText('쪽에 넣기'))));
   fill(paneBox, panes.draw);
   paint();
   return p;

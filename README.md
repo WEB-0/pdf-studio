@@ -1,5 +1,7 @@
 # 내 마음대로 PDF
 
+**PDF Studio for schools** · [English guide](README.en.md) · [Open in English](https://web-0.github.io/pdf-studio/?lang=en) · [영문 소개](https://web-0.github.io/pdf-studio/about/) · [예제 PDF 합치기](https://web-0.github.io/pdf-studio/?lang=en&demo=orbit#/merge)
+
 **사이트 주소** · <https://web-0.github.io/pdf-studio/>
 
 수업 전에 여러 학습지를 한 파일로 묶거나, 학급 소식을 올리기 전에 사진 속 이름표를 가려야 할 때가 있습니다. **내 마음대로 PDF**는 이런 일을 브라우저에서 바로 처리하는 학교용 PDF·이미지 작업실입니다. 설치나 회원가입 없이 67가지 도구를 쓸 수 있습니다.

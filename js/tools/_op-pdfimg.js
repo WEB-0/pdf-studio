@@ -1,3 +1,4 @@
+import { uiText } from '../lang.js';
 // PDF 안에 들어 있는 이미지(XObject)를 다루는 공통 도우미 — ‘용량 줄이기’와 ‘이미지 꺼내기’에서 씁니다.
 // pdf-lib 의 낮은 단계 객체(PDFDict·PDFRawStream)를 직접 읽습니다.
 import { newCanvas } from '../core/image.js';
@@ -85,7 +86,7 @@ export async function inflate(bytes) {
 /** Flate 의 예측기(PNG 10~15, TIFF 2)를 되돌립니다. 8비트만. */
 export function unpredict(data, { predictor = 1, colors = 1, bpc = 8, columns = 1 }) {
   if (predictor === 1) return data;
-  if (bpc !== 8) throw new Error('지원하지 않는 예측기');
+  if (bpc !== 8) throw new Error(uiText('지원하지 않는 예측기'));
   const bpp = colors, rowLen = columns * colors;
   if (predictor === 2) {
     const out = data.slice();
@@ -226,10 +227,10 @@ export async function plainBytes(file) {
     try { return await qpdfSay(bytes, ['--decrypt'], { password: pw }); }
     catch (e) {
       if (e.name === 'LibError') throw e;
-      if (!/password/i.test(e.message || '')) throw new UserError('암호를 풀지 못했습니다. 파일이 손상되었다면 ‘PDF 복구’를 먼저 써 보세요.');
+      if (!/password/i.test(e.message || '')) throw new UserError(uiText('암호를 풀지 못했습니다. 파일이 손상되었다면 ‘PDF 복구’를 먼저 써 보세요.'));
       pw = await askPassword(file.name, i > 0);
-      if (pw == null) throw new UserError('암호를 입력하지 않아 파일을 열 수 없습니다.');
+      if (pw == null) throw new UserError(uiText('암호를 입력하지 않아 파일을 열 수 없습니다.'));
     }
   }
-  throw new UserError('암호가 맞지 않아 파일을 열 수 없습니다.');
+  throw new UserError(uiText('암호가 맞지 않아 파일을 열 수 없습니다.'));
 }

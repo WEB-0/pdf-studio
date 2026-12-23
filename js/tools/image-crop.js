@@ -1,3 +1,4 @@
+import { uiText } from '../lang.js';
 // 이미지 자르기 — 끌어서 영역을 잡고, 비율(증명사진·A4 등)을 고정해 잘라내기
 import { h, icon, toast, clamp } from '../core/dom.js';
 import { baseName, describeError, tick } from '../core/files.js';
@@ -8,8 +9,8 @@ import { imageShell, loadItem, autoFit, thumbStrip, rotateCanvas, pickFmt, FORMA
 
 // [id, 이름, 가로÷세로]
 const RATIOS = [
-  ['free', '자유', null], ['1:1', '1:1', 1], ['4:3', '4:3', 4 / 3], ['3:4', '3:4', 3 / 4], ['16:9', '16:9', 16 / 9], ['9:16', '9:16', 9 / 16],
-  ['id34', '반명함 3×4', 3 / 4], ['id3545', '여권·증명 3.5×4.5', 35 / 45], ['a4p', 'A4 세로', 210 / 297], ['a4l', 'A4 가로', 297 / 210],
+  ['free', uiText('자유'), null], ['1:1', '1:1', 1], ['4:3', '4:3', 4 / 3], ['3:4', '3:4', 3 / 4], ['16:9', '16:9', 16 / 9], ['9:16', '9:16', 9 / 16],
+  ['id34', uiText('반명함 3×4'), 3 / 4], ['id3545', uiText('여권·증명 3.5×4.5'), 35 / 45], ['a4p', uiText('A4 세로'), 210 / 297], ['a4l', uiText('A4 가로'), 297 / 210],
 ];
 
 /** 0~1 비율 상자 → 화소 사각형. aspect 가 있으면 그 비율이 되도록 가운데를 기준으로 조금 줄입니다. */
@@ -91,15 +92,15 @@ async function open(files, api) {
     const inp = h('input', { class: 'inp', type: 'number', min: 0, step: 1, 'aria-label': label, onchange: () => applyNums(key) });
     return { inp, el: h('label', null, h('span', null, label), inp) };
   };
-  const nW = num('w', '너비'), nH = num('h', '높이'), nX = num('x', '왼쪽'), nY = num('y', '위');
+  const nW = num('w', uiText('너비')), nH = num('h', uiText('높이')), nX = num('x', uiText('왼쪽')), nY = num('y', uiText('위'));
   const sizeInfo = h('div', { class: 'hint' });
 
   function syncNums() {
     const b = box(), { W, H } = dims();
-    if (!b) { for (const n of [nW, nH, nX, nY]) n.inp.value = ''; sizeInfo.textContent = '자를 영역을 끌어서 그려 주세요.'; return; }
+    if (!b) { for (const n of [nW, nH, nX, nY]) n.inp.value = ''; sizeInfo.textContent = uiText('자를 영역을 끌어서 그려 주세요.'); return; }
     const p = boxToPx(b, W, H, aspect);
     nW.inp.value = p.w; nH.inp.value = p.h; nX.inp.value = p.x; nY.inp.value = p.y;
-    sizeInfo.textContent = `원본 ${W}×${H}px 가운데 ${p.w}×${p.h}px` + (items.length > 1 ? ' (지금 보이는 사진 기준)' : '');
+    sizeInfo.textContent = uiText`원본 ${W}×${H}px 가운데 ${p.w}×${p.h}px` + (items.length > 1 ? uiText(' (지금 보이는 사진 기준)') : '');
   }
   function applyNums(key) {
     const { W, H } = dims();
@@ -131,7 +132,7 @@ async function open(files, api) {
     onRemove: i => { items.splice(i, 1); cur = Math.min(cur, items.length - 1); show(true); },
     onAdd: add,
   });
-  const multiNote = h('p', { class: 'note' }, '여러 장을 넣으면 지금 잡은 영역(위치·크기의 비율)으로 모두 자릅니다. 아래 작은 그림을 눌러 다른 사진에서도 확인해 보세요.');
+  const multiNote = h('p', { class: 'note' }, uiText('여러 장을 넣으면 지금 잡은 영역(위치·크기의 비율)으로 모두 자릅니다. 아래 작은 그림을 눌러 다른 사진에서도 확인해 보세요.'));
 
   function show(keepBox) {
     const b = keepBox ? box() : null;
@@ -141,7 +142,7 @@ async function open(files, api) {
     syncNums();
     strip.render();
     strip.el.hidden = multiNote.hidden = items.length < 2;
-    runBtn.lastChild.textContent = items.length > 1 ? `자르기 (${items.length}장)` : '자르기';
+    runBtn.lastChild.textContent = items.length > 1 ? uiText`자르기 (${items.length}장)` : uiText('자르기');
   }
   async function add(fs) {
     try { for (const f of fs) items.push(await loadItem(f)); }
@@ -151,14 +152,14 @@ async function open(files, api) {
 
   // ── 저장 옵션 ──
   const form = optionsForm([
-    { id: 'size', type: 'seg', label: '저장 크기', default: 'keep', choices: [['keep', '자른 그대로'], ['width', '너비 지정']] },
-    { id: 'outW', type: 'number', label: '저장할 너비', default: 600, min: 16, max: 12000, unit: 'px', showIf: o => o.size === 'width', hint: '높이는 비율에 맞춰 정해집니다.' },
+    { id: 'size', type: 'seg', label: uiText('저장 크기'), default: 'keep', choices: [['keep', uiText('자른 그대로')], ['width', uiText('너비 지정')]] },
+    { id: 'outW', type: 'number', label: uiText('저장할 너비'), default: 600, min: 16, max: 12000, unit: 'px', showIf: o => o.size === 'width', hint: uiText('높이는 비율에 맞춰 정해집니다.') },
     ...FORMAT_FIELDS,
   ]);
 
   async function run() {
     const b = box();
-    if (!b) return toast('자를 영역을 끌어서 그려 주세요.', 'warn');
+    if (!b) return toast(uiText('자를 영역을 끌어서 그려 주세요.'), 'warn');
     const o = { ...form.values };
     const outW = o.size === 'width' ? clamp(Math.round(o.outW) || 0, 16, 12000) : 0;
     try {
@@ -166,35 +167,35 @@ async function open(files, api) {
         const outs = [];
         for (let i = 0; i < items.length; i++) {
           const it = items[i];
-          progress(i / items.length, items.length > 1 ? `${i + 1} / ${items.length}장 자르는 중` : '자르는 중');
+          progress(i / items.length, items.length > 1 ? uiText`${i + 1} / ${items.length}장 자르는 중` : uiText('자르는 중'));
           await tick();
           const full = await fileToCanvas(it.file);
           const out = cropCanvas(full, b, { rot, aspect, outW });
           const fmt = pickFmt(o.format, it.file, o.format === 'orig' && hasAlpha(out));
-          outs.push({ name: `${baseName(it.file.name)}_자름.${fmt}`, blob: await encode(out, fmt, o.quality / 100), note: `${out.width}×${out.height}px` });
+          outs.push({ name: uiText`${baseName(it.file.name)}_자름.${fmt}`, blob: await encode(out, fmt, o.quality / 100), note: `${out.width}×${out.height}px` });
           full.width = full.height = 0;
         }
         return outs;
-      }, '자르고 있어요…');
+      }, uiText('자르고 있어요…'));
       api.result(outputs, { inputs: items.map(i => i.file) });
     } catch (e) { console.error(e); toast(describeError(e), 'error', 6000); }
   }
 
-  const runBtn = h('button', { class: 'btn btn-primary btn-lg btn-block', onclick: run }, icon('crop'), '자르기');
+  const runBtn = h('button', { class: 'btn btn-primary btn-lg btn-block', onclick: run }, icon('crop'), uiText('자르기'));
   const main = h('div', { class: 'work-main' },
     h('div', { class: 'panel ix-pane' },
-      h('div', { class: 'ix-chips', role: 'group', 'aria-label': '비율' }, chips),
+      h('div', { class: 'ix-chips', role: 'group', 'aria-label': uiText('비율') }, chips),
       wrap, strip.el));
   const side = h('aside', { class: 'work-side ix-side' },
     h('div', { class: 'panel' },
-      h('div', { class: 'panel-h' }, '자를 영역'),
+      h('div', { class: 'panel-h' }, uiText('자를 영역')),
       h('div', { class: 'ix-nums' }, nW.el, nH.el, nX.el, nY.el),
       sizeInfo,
       h('div', { class: 'ix-rot' },
-        h('button', { class: 'btn btn-sm', onclick: () => turn(-90) }, icon('undo'), '왼쪽으로 90°'),
-        h('button', { class: 'btn btn-sm', onclick: () => turn(90) }, icon('redo'), '오른쪽으로 90°')),
+        h('button', { class: 'btn btn-sm', onclick: () => turn(-90) }, icon('undo'), uiText('왼쪽으로 90°')),
+        h('button', { class: 'btn btn-sm', onclick: () => turn(90) }, icon('redo'), uiText('오른쪽으로 90°'))),
       form.el, multiNote, runBtn,
-      h('button', { class: 'btn btn-block ix-again', onclick: api.reset }, '다른 이미지')));
+      h('button', { class: 'btn btn-block ix-again', onclick: api.reset }, uiText('다른 이미지'))));
   const el = h('div', { class: 'work' }, main, side);
 
   show(false);
@@ -203,15 +204,15 @@ async function open(files, api) {
 
 export default {
   help: [
-    '이미지를 넣고, 필요하면 위에서 비율(증명사진·A4 등)을 고릅니다.',
-    '사진 위의 상자를 끌어 옮기거나 모서리를 당겨 자를 영역을 맞춥니다.',
-    '‘자르기’를 누릅니다. 여러 장을 넣으면 같은 영역으로 한꺼번에 자릅니다.',
+    uiText('이미지를 넣고, 필요하면 위에서 비율(증명사진·A4 등)을 고릅니다.'),
+    uiText('사진 위의 상자를 끌어 옮기거나 모서리를 당겨 자를 영역을 맞춥니다.'),
+    uiText('‘자르기’를 누릅니다. 여러 장을 넣으면 같은 영역으로 한꺼번에 자릅니다.'),
   ],
   mount(root, ctx) {
     imageShell(root, ctx, {
       multiple: true, open,
-      title: '자를 이미지를 골라 주세요',
-      hint: '여러 장을 넣으면 같은 영역으로 한꺼번에 자를 수 있어요. Ctrl+V 로 붙여 넣어도 됩니다.',
+      title: uiText('자를 이미지를 골라 주세요'),
+      hint: uiText('여러 장을 넣으면 같은 영역으로 한꺼번에 자를 수 있어요. Ctrl+V 로 붙여 넣어도 됩니다.'),
     });
   },
 };

@@ -1,3 +1,4 @@
+import { uiText } from '../lang.js';
 // 글자 인식(OCR) — 스캔한 PDF의 글자를 읽어, 원래 쪽 위에 보이지 않는 글자 층을 얹습니다(검색·복사 가능).
 import { baseName, UserError, tick } from '../core/files.js';
 import { openDoc, renderPage, pageText, loadPdf, savePdf, exportPages, inView, koreanFont } from '../core/pdf.js';
@@ -5,10 +6,10 @@ import { lib } from '../core/libs.js';
 
 const LANGS = { 'kor+eng': ['kor', 'eng'], kor: ['kor'], eng: ['eng'] };
 const STATUS = {
-  'loading tesseract core': '글자 인식 엔진을 불러오는 중',
-  'initializing tesseract': '글자 인식 엔진을 준비하는 중',
-  'loading language traineddata': '글자 인식 자료를 내려받는 중 (처음 한 번만)',
-  'initializing api': '글자 인식 엔진을 준비하는 중',
+  'loading tesseract core': uiText('글자 인식 엔진을 불러오는 중'),
+  'initializing tesseract': uiText('글자 인식 엔진을 준비하는 중'),
+  'loading language traineddata': uiText('글자 인식 자료를 내려받는 중 (처음 한 번만)'),
+  'initializing api': uiText('글자 인식 엔진을 준비하는 중'),
 };
 
 /** 인식한 줄들을 쪽 위에 보이지 않는 글자로 얹습니다. scale: 캔버스 화소 ÷ pt */
@@ -39,21 +40,21 @@ async function addTextLayer(page, font, ok, lines, scale) {
 }
 
 export default {
-  action: '글자 인식하기',
-  dropTitle: '스캔한 PDF를 골라 주세요',
+  action: uiText('글자 인식하기'),
+  dropTitle: uiText('스캔한 PDF를 골라 주세요'),
   help: [
-    '스캔하거나 사진으로 만든 PDF를 넣습니다.',
-    '언어와 결과 형식을 고르고 ‘글자 인식하기’를 누릅니다. 한 쪽에 몇 초~십여 초 걸립니다.',
-    '결과 PDF는 겉모습은 그대로이고, Ctrl+F 검색과 글자 복사가 됩니다. 인식이 틀린 글자가 있을 수 있으니 중요한 내용은 확인하세요.',
+    uiText('스캔하거나 사진으로 만든 PDF를 넣습니다.'),
+    uiText('언어와 결과 형식을 고르고 ‘글자 인식하기’를 누릅니다. 한 쪽에 몇 초~십여 초 걸립니다.'),
+    uiText('결과 PDF는 겉모습은 그대로이고, Ctrl+F 검색과 글자 복사가 됩니다. 인식이 틀린 글자가 있을 수 있으니 중요한 내용은 확인하세요.'),
   ],
   options: [
-    { id: 'lang', type: 'select', label: '언어', default: 'kor+eng', choices: [['kor+eng', '한국어 + 영어'], ['kor', '한국어'], ['eng', '영어']] },
-    { id: 'dpi', type: 'select', label: '인식 해상도', default: 200, choices: [[200, '200 — 보통 (빠름)'], [300, '300 — 작은 글씨까지 (느림)']] },
-    { id: 'out', type: 'seg', label: '결과', default: 'pdf', choices: [['pdf', '검색되는 PDF'], ['txt', '글자만 (TXT)'], ['both', '둘 다']] },
-    { id: 'skipText', type: 'check', label: '이미 글자가 있는 쪽은 건너뛰기', hint: '글자를 긁을 수 있는 쪽은 다시 인식하지 않습니다.', default: true },
-    { id: 'pages', type: 'pages', label: '인식할 쪽' },
+    { id: 'lang', type: 'select', label: uiText('언어'), default: 'kor+eng', choices: [['kor+eng', uiText('한국어 + 영어')], ['kor', uiText('한국어')], ['eng', uiText('영어')]] },
+    { id: 'dpi', type: 'select', label: uiText('인식 해상도'), default: 200, choices: [[200, uiText('200 — 보통 (빠름)')], [300, uiText('300 — 작은 글씨까지 (느림)')]] },
+    { id: 'out', type: 'seg', label: uiText('결과'), default: 'pdf', choices: [['pdf', uiText('검색되는 PDF')], ['txt', uiText('글자만 (TXT)')], ['both', uiText('둘 다')]] },
+    { id: 'skipText', type: 'check', label: uiText('이미 글자가 있는 쪽은 건너뛰기'), hint: uiText('글자를 긁을 수 있는 쪽은 다시 인식하지 않습니다.'), default: true },
+    { id: 'pages', type: 'pages', label: uiText('인식할 쪽') },
   ],
-  note: '처음 한 번은 글자 인식 자료(약 10MB)를 내려받습니다. 손글씨·흐린 복사본·기울어진 스캔은 잘 읽히지 않습니다.',
+  note: uiText('처음 한 번은 글자 인식 자료(약 10MB)를 내려받습니다. 손글씨·흐린 복사본·기울어진 스캔은 잘 읽히지 않습니다.'),
   resultNote: outs => outs[0].tip,
   async run({ files, opts, progress }) {
     const file = files[0], base = baseName(file.name);
@@ -66,11 +67,11 @@ export default {
       const part = new Array(idx.length).fill(0);
       let stage = '';
       const report = () => progress(part.reduce((s, v) => s + v, 0) / idx.length * 0.92,
-        stage || `${Math.min(idx.length, res.filter(Boolean).length + 1)} / ${idx.length}쪽 글자 읽는 중`);
+        stage || uiText`${Math.min(idx.length, res.filter(Boolean).length + 1)} / ${idx.length}쪽 글자 읽는 중`);
       // 쪽이 많으면 일꾼을 둘 써서 빠르게
       const count = idx.length >= 4 && (navigator.hardwareConcurrency || 2) >= 4 ? 2 : 1;
       let cur = new Array(count).fill(-1);
-      progress(null, '글자 인식 엔진을 불러오는 중 (처음 한 번은 글자 인식 자료를 내려받습니다)');
+      progress(null, uiText('글자 인식 엔진을 불러오는 중 (처음 한 번은 글자 인식 자료를 내려받습니다)'));
       for (let wi = 0; wi < count; wi++) {
         try {
           workers.push(await T.createWorker(LANGS[opts.lang] || LANGS['kor+eng'], 1, {
@@ -80,7 +81,7 @@ export default {
             },
           }));
         } catch (e) {
-          if (!workers.length) throw new UserError('글자 인식 엔진을 불러오지 못했습니다. 인터넷 연결을 확인한 뒤 다시 시도해 주세요.');
+          if (!workers.length) throw new UserError(uiText('글자 인식 엔진을 불러오지 못했습니다. 인터넷 연결을 확인한 뒤 다시 시도해 주세요.'));
         }
       }
       let next = 0;
@@ -110,12 +111,12 @@ export default {
 
       const read = res.filter(r => !r.skipped), skipped = res.length - read.length;
       const chars = read.reduce((s, r) => s + r.text.replace(/\s/g, '').length, 0);
-      if (!read.length && opts.out !== 'txt') throw new UserError('모든 쪽에 이미 글자가 들어 있어 인식할 것이 없습니다. 그래도 하려면 ‘이미 글자가 있는 쪽은 건너뛰기’를 꺼 주세요.');
-      if (read.length && !chars) throw new UserError('글자를 찾지 못했습니다. 해상도를 300으로 올리거나 언어 설정을 확인해 보세요.');
-      const tip = `${read.length}쪽에서 글자 ${chars.toLocaleString()}자를 읽었습니다.` + (skipped ? ` 이미 글자가 있는 ${skipped}쪽은 건너뛰었습니다.` : '') + ' 인식이 틀린 글자가 있을 수 있습니다.';
+      if (!read.length && opts.out !== 'txt') throw new UserError(uiText('모든 쪽에 이미 글자가 들어 있어 인식할 것이 없습니다. 그래도 하려면 ‘이미 글자가 있는 쪽은 건너뛰기’를 꺼 주세요.'));
+      if (read.length && !chars) throw new UserError(uiText('글자를 찾지 못했습니다. 해상도를 300으로 올리거나 언어 설정을 확인해 보세요.'));
+      const tip = uiText`${read.length}쪽에서 글자 ${chars.toLocaleString()}자를 읽었습니다.` + (skipped ? uiText` 이미 글자가 있는 ${skipped}쪽은 건너뛰었습니다.` : '') + uiText(' 인식이 틀린 글자가 있을 수 있습니다.');
       const out = [];
       if (opts.out !== 'txt') {
-        progress(0.94, '글자 층을 넣는 중');
+        progress(0.94, uiText('글자 층을 넣는 중'));
         const pdf = await loadPdf(file);
         const pages = pdf.getPages();
         const all = read.map(r => r.lines.map(l => l.words.map(w => w.text).join('')).join('')).join('');
@@ -125,12 +126,12 @@ export default {
           if (res[k].skipped || !res[k].lines.length || !pages[idx[k]]) continue;
           await addTextLayer(pages[idx[k]], font, ok, res[k].lines, res[k].scale);
         }
-        progress(0.98, '저장 중');
-        out.push({ name: `${base}_글자인식.pdf`, bytes: await savePdf(pdf), tip });
+        progress(0.98, uiText('저장 중'));
+        out.push({ name: uiText`${base}_글자인식.pdf`, bytes: await savePdf(pdf), tip });
       }
       if (opts.out !== 'pdf') {
-        const text = res.map((r, k) => (idx.length > 1 ? `[${idx[k] + 1}쪽]\n` : '') + r.text).join('\n\n');
-        out.push({ name: `${base}_글자.txt`, text, tip });
+        const text = res.map((r, k) => (idx.length > 1 ? uiText`[${idx[k] + 1}쪽]\n` : '') + r.text).join('\n\n');
+        out.push({ name: uiText`${base}_글자.txt`, text, tip });
       }
       return out;
     } finally {

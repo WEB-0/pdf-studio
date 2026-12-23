@@ -1,3 +1,4 @@
+import { uiText } from '../lang.js';
 // 편집기·가리기 공통: 쪽 썸네일 줄
 import { h } from '../core/dom.js';
 import { renderPage } from '../core/pdf.js';
@@ -26,7 +27,7 @@ export function thumbStrip(doc, { onPick }) {
     }
   }, { root: null, rootMargin: '200px' });
   for (let n = 1; n <= doc.numPages; n++) {
-    const b = h('button', { class: 'ed-th', type: 'button', dataset: { n }, 'aria-label': `${n}쪽`, onclick: () => onPick(n) },
+    const b = h('button', { class: 'ed-th', type: 'button', dataset: { n }, 'aria-label': uiText`${n}쪽`, onclick: () => onPick(n) },
       h('span', { class: 'ed-th-img' }), h('span', { class: 'ed-th-no' }, n), h('span', { class: 'ed-th-badge', hidden: true }));
     items.push(b);
     io.observe(b);

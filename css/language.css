@@ -1,0 +1,16 @@
+.languages{display:flex;align-items:center;margin-left:auto;gap:18px;font-size:14px;font-weight:600;white-space:nowrap}
+.languages a{color:var(--ink-2)}
+.languages button{background:transparent;color:#293c35;border:1px solid #aaa99d;border-radius:30px;padding:8px 15px;cursor:pointer;font:inherit}
+.languages button:hover{background:#e8eee9}
+:lang(en):root{--display:Georgia,serif;--font:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+html[lang=en] body{letter-spacing:0;word-break:normal}
+html[lang=en] :is(.tool-head h1,.section-heading h2,.hero-copy h1){letter-spacing:-.04em}
+html[lang=en] :is(.btn,.chip,.seg button){line-height:1.3;white-space:normal}
+html[lang=en] :is(.tool-page,.tool-head,.card,.catalog-empty){overflow-wrap:anywhere}
+@media(max-width:680px){
+ .top-in{height:auto;min-height:58px;display:grid;grid-template-columns:1fr auto;gap:0 8px;padding-top:6px}
+ .languages{grid-column:2;grid-row:1;gap:12px;font-size:13px}
+ .top-nav{grid-column:1/-1;margin:0;gap:20px}
+ .top-nav a{min-height:34px}
+ .languages button{padding:7px 12px}
+}

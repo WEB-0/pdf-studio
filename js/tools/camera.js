@@ -1,3 +1,4 @@
+import { uiText } from '../lang.js';
 // 카메라로 스캔 — 카메라(또는 사진 파일)로 찍어 PDF·JPG로
 import { h, fill, icon, toast } from '../core/dom.js';
 import { ACCEPT, describeError, filterAccept, padNum, tick } from '../core/files.js';
@@ -62,10 +63,10 @@ function rotate90(src) {
 
 function camMessage(e) {
   const n = e && e.name;
-  if (n === 'NotAllowedError' || n === 'SecurityError') return '카메라 사용이 허용되지 않았습니다. 주소창의 카메라 표시를 눌러 허용하거나, ‘사진 파일로 넣기’를 써 주세요.';
-  if (n === 'NotFoundError' || n === 'OverconstrainedError') return '쓸 수 있는 카메라를 찾지 못했습니다. ‘사진 파일로 넣기’를 써 주세요.';
-  if (n === 'NotReadableError' || n === 'AbortError') return '다른 프로그램이 카메라를 쓰고 있어 켤 수 없습니다. 그 프로그램을 닫고 다시 눌러 주세요.';
-  return '카메라를 켜지 못했습니다. ‘사진 파일로 넣기’를 써 주세요.';
+  if (n === 'NotAllowedError' || n === 'SecurityError') return uiText('카메라 사용이 허용되지 않았습니다. 주소창의 카메라 표시를 눌러 허용하거나, ‘사진 파일로 넣기’를 써 주세요.');
+  if (n === 'NotFoundError' || n === 'OverconstrainedError') return uiText('쓸 수 있는 카메라를 찾지 못했습니다. ‘사진 파일로 넣기’를 써 주세요.');
+  if (n === 'NotReadableError' || n === 'AbortError') return uiText('다른 프로그램이 카메라를 쓰고 있어 켤 수 없습니다. 그 프로그램을 닫고 다시 눌러 주세요.');
+  return uiText('카메라를 켜지 못했습니다. ‘사진 파일로 넣기’를 써 주세요.');
 }
 
 const today = () => { const d = new Date(); return `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`; };
@@ -85,7 +86,7 @@ function mount(root, ctx) {
   fileInp.setAttribute('capture', 'environment');
   const camBox = h('div', { class: 'panel' });
   const prevStage = h('div', { class: 'preview-stage' });
-  const prevBox = h('div', { class: 'preview', hidden: true }, h('div', { class: 'preview-cap' }, '미리 보기'), prevStage);
+  const prevBox = h('div', { class: 'preview', hidden: true }, h('div', { class: 'preview-cap' }, uiText('미리 보기')), prevStage);
   const listEl = h('div', { class: 'vw-cam-list' });
   const listHead = h('div', { class: 'panel-h' });
   const seg = (choices, get, set) => {
@@ -94,19 +95,19 @@ function mount(root, ctx) {
     paintSeg();
     return h('div', { class: 'seg', role: 'group' }, btns);
   };
-  const pdfBtn = h('button', { class: 'btn btn-primary btn-lg btn-block', onclick: () => make('pdf') }, icon('download'), 'PDF 만들기');
-  const imgBtn = h('button', { class: 'btn btn-block', onclick: () => make('jpg') }, icon('image'), '이미지로 저장 (JPG)');
+  const pdfBtn = h('button', { class: 'btn btn-primary btn-lg btn-block', onclick: () => make('pdf') }, icon('download'), uiText('PDF 만들기'));
+  const imgBtn = h('button', { class: 'btn btn-block', onclick: () => make('jpg') }, icon('image'), uiText('이미지로 저장 (JPG)'));
 
   const view = h('div', { class: 'work' },
     h('div', { class: 'work-main' }, camBox, prevBox),
     h('aside', { class: 'work-side' }, h('div', { class: 'panel' },
       listHead, listEl,
       h('div', { class: 'form', style: { marginTop: '14px' } },
-        h('div', { class: 'field' }, h('div', { class: 'lab' }, '보정'),
-          seg([['orig', '원본'], ['doc', '문서용'], ['gray', '회색'], ['bw', '흑백']], () => mode, v => { mode = v; renderList(); renderPreview(); }),
-          h('p', { class: 'hint' }, '‘문서용’은 그림자와 누런 배경을 걷어 내고 종이를 하얗게 만듭니다.')),
-        h('div', { class: 'field' }, h('div', { class: 'lab' }, 'PDF 용지'),
-          seg([['A4', 'A4에 맞춤'], ['photo', '사진 크기 그대로']], () => paper, v => { paper = v; }))),
+        h('div', { class: 'field' }, h('div', { class: 'lab' }, uiText('보정')),
+          seg([['orig', uiText('원본')], ['doc', uiText('문서용')], ['gray', uiText('회색')], ['bw', uiText('흑백')]], () => mode, v => { mode = v; renderList(); renderPreview(); }),
+          h('p', { class: 'hint' }, uiText('‘문서용’은 그림자와 누런 배경을 걷어 내고 종이를 하얗게 만듭니다.'))),
+        h('div', { class: 'field' }, h('div', { class: 'lab' }, uiText('PDF 용지')),
+          seg([['A4', uiText('A4에 맞춤')], ['photo', uiText('사진 크기 그대로')]], () => paper, v => { paper = v; }))),
       h('div', { class: 'vw-cam-out' }, pdfBtn, imgBtn))));
   root.append(fileInp);
   fill(stage, view);
@@ -122,7 +123,7 @@ function mount(root, ctx) {
     stopCamera();
     cam.error = '';
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      cam.error = '이 브라우저(또는 주소)에서는 카메라를 바로 쓸 수 없습니다. ‘사진 파일로 넣기’를 써 주세요.';
+      cam.error = uiText('이 브라우저(또는 주소)에서는 카메라를 바로 쓸 수 없습니다. ‘사진 파일로 넣기’를 써 주세요.');
       return renderCam();
     }
     const my = ++cam.token;
@@ -154,7 +155,7 @@ function mount(root, ctx) {
     startCamera(cam.devices[(k + 1) % cam.devices.length].deviceId);
   }
   function grab() {
-    if (cam.state !== 'on' || !video.videoWidth) return toast('카메라 화면이 아직 준비되지 않았습니다.', 'warn');
+    if (cam.state !== 'on' || !video.videoWidth) return toast(uiText('카메라 화면이 아직 준비되지 않았습니다.'), 'warn');
     const c = newCanvas(video.videoWidth, video.videoHeight);
     c.getContext('2d').drawImage(video, 0, 0);
     videoWrap.classList.remove('flash'); void videoWrap.offsetWidth; videoWrap.classList.add('flash');
@@ -162,28 +163,28 @@ function mount(root, ctx) {
   }
 
   function renderCam() {
-    const fileBtn = big => h('button', { class: 'btn' + (big ? ' btn-lg' : ''), onclick: () => fileInp.click() }, icon('image'), '사진 파일로 넣기');
-    const drop = dropzone({ accept: ACCEPT.image, multiple: true, compact: true, title: '사진 파일을 여기로 끌어다 놓아도 됩니다', onFiles: addFiles });
-    const retakeNote = retake >= 0 ? h('p', { class: 'note warn' }, `${retake + 1}쪽을 다시 찍습니다. 촬영하거나 사진을 넣으면 그 쪽이 바뀝니다. `,
-      h('button', { class: 'link', onclick: () => { retake = -1; renderCam(); } }, '그만두기')) : null;
+    const fileBtn = big => h('button', { class: 'btn' + (big ? ' btn-lg' : ''), onclick: () => fileInp.click() }, icon('image'), uiText('사진 파일로 넣기'));
+    const drop = dropzone({ accept: ACCEPT.image, multiple: true, compact: true, title: uiText('사진 파일을 여기로 끌어다 놓아도 됩니다'), onFiles: addFiles });
+    const retakeNote = retake >= 0 ? h('p', { class: 'note warn' }, uiText`${retake + 1}쪽을 다시 찍습니다. 촬영하거나 사진을 넣으면 그 쪽이 바뀝니다. `,
+      h('button', { class: 'link', onclick: () => { retake = -1; renderCam(); } }, uiText('그만두기'))) : null;
     if (cam.state === 'on') {
       fill(camBox, h('div', { class: 'vw-cam-live' }, retakeNote, videoWrap,
         h('div', { class: 'row' },
-          h('button', { class: 'btn btn-primary btn-lg', onclick: grab }, icon('camera'), '촬영 (Space)'),
-          cam.devices.length > 1 ? h('button', { class: 'btn', onclick: switchCamera }, icon('swap'), '카메라 바꾸기') : null,
+          h('button', { class: 'btn btn-primary btn-lg', onclick: grab }, icon('camera'), uiText('촬영 (Space)')),
+          cam.devices.length > 1 ? h('button', { class: 'btn', onclick: switchCamera }, icon('swap'), uiText('카메라 바꾸기')) : null,
           fileBtn(false),
           h('span', { class: 'grow' }),
-          h('button', { class: 'btn', onclick: () => { stopCamera(); renderCam(); } }, icon('close'), '카메라 끄기'))), drop);
+          h('button', { class: 'btn', onclick: () => { stopCamera(); renderCam(); } }, icon('close'), uiText('카메라 끄기')))), drop);
       return;
     }
     fill(camBox, h('div', { class: 'vw-cam-start' },
       icon('camera'),
-      h('h3', null, cam.state === 'starting' ? '카메라를 켜는 중…' : '문서를 카메라로 찍어 보세요'),
-      h('p', { class: 'muted' }, cam.state === 'starting' ? '권한을 묻는 창이 뜨면 ‘허용’을 눌러 주세요.' : '휴대폰·태블릿에서는 ‘사진 파일로 넣기’를 누르면 카메라 앱이 바로 열립니다.'),
+      h('h3', null, cam.state === 'starting' ? uiText('카메라를 켜는 중…') : uiText('문서를 카메라로 찍어 보세요')),
+      h('p', { class: 'muted' }, cam.state === 'starting' ? uiText('권한을 묻는 창이 뜨면 ‘허용’을 눌러 주세요.') : uiText('휴대폰·태블릿에서는 ‘사진 파일로 넣기’를 누르면 카메라 앱이 바로 열립니다.')),
       h('div', { class: 'row', style: { justifyContent: 'center' } },
         cam.state === 'starting'
-          ? h('button', { class: 'btn btn-lg', onclick: () => { stopCamera(); renderCam(); } }, '그만두기')
-          : h('button', { class: 'btn btn-primary btn-lg', onclick: () => startCamera() }, icon('camera'), '카메라 켜기'),
+          ? h('button', { class: 'btn btn-lg', onclick: () => { stopCamera(); renderCam(); } }, uiText('그만두기'))
+          : h('button', { class: 'btn btn-primary btn-lg', onclick: () => startCamera() }, icon('camera'), uiText('카메라 켜기')),
         fileBtn(true)),
       cam.error ? h('p', { class: 'note warn' }, cam.error) : null,
       retakeNote), drop);
@@ -192,7 +193,7 @@ function mount(root, ctx) {
   // ── 쪽 목록 ──
   async function addFiles(fs) {
     fs = filterAccept(fs, ACCEPT.image);
-    if (!fs.length) return toast('사진(이미지) 파일만 넣을 수 있습니다.', 'warn');
+    if (!fs.length) return toast(uiText('사진(이미지) 파일만 넣을 수 있습니다.'), 'warn');
     for (const f of fs) {
       try { addPage(flatten(await fileToCanvas(f, { maxSide: 3200 }))); }
       catch (e) { toast(`“${f.name}” — ${describeError(e)}`, 'error', 5000); }
@@ -207,20 +208,20 @@ function mount(root, ctx) {
   }
   const thumbOf = p => p.thumbs[mode] || (p.thumbs[mode] = enhance(fitCanvas(p.canvas, 180), mode));
   function renderList() {
-    listHead.textContent = pages.length ? `찍은 쪽 (${pages.length})` : '찍은 쪽';
+    listHead.textContent = pages.length ? uiText`찍은 쪽 (${pages.length})` : uiText('찍은 쪽');
     pdfBtn.disabled = imgBtn.disabled = !pages.length;
     const act = (name, label, fn, off) => h('button', { type: 'button', class: 'icon-btn sm', title: label, 'aria-label': label, disabled: off, onclick: e => { e.stopPropagation(); fn(); } }, icon(name));
     fill(listEl, pages.length ? pages.map((p, i) => {
       const move = d => { const j = i + d; [pages[i], pages[j]] = [pages[j], pages[i]]; if (sel === i) sel = j; else if (sel === j) sel = i; renderList(); };
       return h('div', { class: 'vw-cam-row' + (i === sel ? ' on' : ''), onclick: () => { sel = i; renderList(); renderPreview(); } },
         h('div', { class: 'vw-cam-th' }, thumbOf(p)),
-        h('div', { class: 'grow' }, `${i + 1}쪽`, h('small', null, `${p.canvas.width}×${p.canvas.height}`)),
+        h('div', { class: 'grow' }, uiText`${i + 1}쪽`, h('small', null, `${p.canvas.width}×${p.canvas.height}`)),
         h('div', { class: 'vw-cam-acts' },
-          act('up', '위로', () => move(-1), i === 0), act('down', '아래로', () => move(1), i === pages.length - 1),
-          act('rotate', '오른쪽으로 90° 돌리기', () => { p.canvas = rotate90(p.canvas); p.thumbs = {}; renderList(); if (sel === i) renderPreview(); }),
-          act('camera', '다시 찍기', () => { retake = i; renderCam(); if (cam.state !== 'on') toast('‘카메라 켜기’ 또는 ‘사진 파일로 넣기’로 다시 찍어 주세요.', 'info'); }),
-          act('trash', '지우기', () => { pages.splice(i, 1); if (retake === i) retake = -1; sel = Math.min(sel > i ? sel - 1 : sel, pages.length - 1); renderList(); renderPreview(); renderCam(); })));
-    }) : h('p', { class: 'muted small' }, '아직 찍은 쪽이 없습니다. 찍는 대로 여기에 쌓입니다.'));
+          act('up', uiText('위로'), () => move(-1), i === 0), act('down', uiText('아래로'), () => move(1), i === pages.length - 1),
+          act('rotate', uiText('오른쪽으로 90° 돌리기'), () => { p.canvas = rotate90(p.canvas); p.thumbs = {}; renderList(); if (sel === i) renderPreview(); }),
+          act('camera', uiText('다시 찍기'), () => { retake = i; renderCam(); if (cam.state !== 'on') toast(uiText('‘카메라 켜기’ 또는 ‘사진 파일로 넣기’로 다시 찍어 주세요.'), 'info'); }),
+          act('trash', uiText('지우기'), () => { pages.splice(i, 1); if (retake === i) retake = -1; sel = Math.min(sel > i ? sel - 1 : sel, pages.length - 1); renderList(); renderPreview(); renderCam(); })));
+    }) : h('p', { class: 'muted small' }, uiText('아직 찍은 쪽이 없습니다. 찍는 대로 여기에 쌓입니다.')));
     const on = listEl.querySelector('.on');
     if (on) listEl.scrollTop = Math.max(listEl.scrollTop, on.offsetTop - listEl.offsetTop + on.offsetHeight - listEl.clientHeight);
   }
@@ -236,17 +237,17 @@ function mount(root, ctx) {
 
   // ── 내보내기 ──
   async function make(kind) {
-    if (!pages.length) return toast('먼저 한 쪽 이상 찍어 주세요.', 'warn');
+    if (!pages.length) return toast(uiText('먼저 한 쪽 이상 찍어 주세요.'), 'warn');
     stopCamera();
     renderCam();
     try {
       const out = await withProgress(stage, async progress => {
         const doc = kind === 'pdf' ? await newPdf() : null, imgs = [];
         for (let k = 0; k < pages.length; k++) {
-          progress(k / pages.length, `${k + 1} / ${pages.length}쪽 만드는 중`);
+          progress(k / pages.length, uiText`${k + 1} / ${pages.length}쪽 만드는 중`);
           await tick();
           const c = enhance(fitCanvas(pages[k].canvas, 2600), mode);
-          if (!doc) { imgs.push({ name: `스캔_${today()}_${padNum(k + 1, pages.length)}.jpg`, blob: await encode(c, 'jpg', 0.9) }); continue; }
+          if (!doc) { imgs.push({ name: uiText`스캔_${today()}_${padNum(k + 1, pages.length)}.jpg`, blob: await encode(c, 'jpg', 0.9) }); continue; }
           const img = await embedCanvas(doc, c, { format: 'jpeg', quality: 0.85 });
           let pw, ph, box;
           if (paper === 'A4') {
@@ -262,11 +263,11 @@ function mount(root, ctx) {
           c.width = c.height = 0;
         }
         if (!doc) return imgs;
-        progress(1, '저장 중');
-        return { name: `스캔_${today()}.pdf`, bytes: await savePdf(doc) };
-      }, kind === 'pdf' ? 'PDF를 만드는 중' : '이미지를 만드는 중');
+        progress(1, uiText('저장 중'));
+        return { name: uiText`스캔_${today()}.pdf`, bytes: await savePdf(doc) };
+      }, kind === 'pdf' ? uiText('PDF를 만드는 중') : uiText('이미지를 만드는 중'));
       showResult(stage, {
-        outputs: out, inputs: [{ name: '스캔', size: 0 }], ctx,
+        outputs: out, inputs: [{ name: uiText('스캔'), size: 0 }], ctx,
         onBack: () => fill(stage, view),
         onReset: () => { pages.length = 0; sel = -1; retake = -1; fill(stage, view); renderList(); renderPreview(); renderCam(); },
       });
@@ -296,9 +297,9 @@ function mount(root, ctx) {
 
 export default {
   help: [
-    '‘카메라 켜기’를 누르고 문서를 화면에 가득 차게 맞춘 뒤 ‘촬영’을 누릅니다. 휴대폰에서는 ‘사진 파일로 넣기’가 편합니다.',
-    '찍은 쪽은 오른쪽에 쌓입니다. 순서를 바꾸거나 돌리고, ‘보정’으로 종이를 하얗게 만듭니다.',
-    '‘PDF 만들기’를 누르면 찍은 쪽이 한 파일로 묶입니다.',
+    uiText('‘카메라 켜기’를 누르고 문서를 화면에 가득 차게 맞춘 뒤 ‘촬영’을 누릅니다. 휴대폰에서는 ‘사진 파일로 넣기’가 편합니다.'),
+    uiText('찍은 쪽은 오른쪽에 쌓입니다. 순서를 바꾸거나 돌리고, ‘보정’으로 종이를 하얗게 만듭니다.'),
+    uiText('‘PDF 만들기’를 누르면 찍은 쪽이 한 파일로 묶입니다.'),
   ],
   mount,
 };

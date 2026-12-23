@@ -1,3 +1,4 @@
+import { uiText } from '../lang.js';
 // PDF 편집기 — 글자·필기·도형·이미지·서명을 쪽 위에 얹어 저장합니다.
 // 도구 id: edit / fill(글자) / annotate(형광펜) / sign(서명). 같은 화면을 시작 도구만 바꿔 씁니다.
 import { h, fill, icon, toast, confirmBox, debounce, clamp, typing, bindSaveShortcut } from '../core/dom.js';
@@ -29,14 +30,14 @@ const SHAPES = new Set(['rect', 'ellipse', 'line', 'arrow', 'cover']);
 const MARKS = new Set(['check', 'circle', 'cross']);
 const ZOOMS = [0.5, 0.67, 0.8, 1, 1.25, 1.5, 2, 3];
 const HINTS = {
-  select: '얹은 것을 눌러 고르고, 끌어서 옮기거나 모서리를 끌어 크기를 바꿉니다.',
-  text: '글자를 넣을 곳을 누르고 바로 입력하세요. 다른 곳을 누르면 이어서 넣을 수 있습니다.',
-  pen: '쪽 위에서 끌어 손글씨를 씁니다.',
-  highlight: '강조할 글자 위를 끌어 칠합니다. 옆으로 곧게 끌면 반듯한 띠가 됩니다.',
-  rect: '끌어서 사각형을 그립니다.', ellipse: '끌어서 타원을 그립니다.',
-  line: '끌어서 선을 긋습니다. Shift 를 누르면 반듯하게 그어집니다.', arrow: '끌어서 화살표를 그립니다.',
-  cover: '가릴 곳을 끌어 덮습니다. 덮기만 하므로, 내용을 완전히 지우려면 ‘개인정보 가리기’를 쓰세요.',
-  check: '표시할 칸을 누르세요.', circle: '표시할 곳을 누르세요.', cross: '표시할 곳을 누르세요.',
+  select: uiText('얹은 것을 눌러 고르고, 끌어서 옮기거나 모서리를 끌어 크기를 바꿉니다.'),
+  text: uiText('글자를 넣을 곳을 누르고 바로 입력하세요. 다른 곳을 누르면 이어서 넣을 수 있습니다.'),
+  pen: uiText('쪽 위에서 끌어 손글씨를 씁니다.'),
+  highlight: uiText('강조할 글자 위를 끌어 칠합니다. 옆으로 곧게 끌면 반듯한 띠가 됩니다.'),
+  rect: uiText('끌어서 사각형을 그립니다.'), ellipse: uiText('끌어서 타원을 그립니다.'),
+  line: uiText('끌어서 선을 긋습니다. Shift 를 누르면 반듯하게 그어집니다.'), arrow: uiText('끌어서 화살표를 그립니다.'),
+  cover: uiText('가릴 곳을 끌어 덮습니다. 덮기만 하므로, 내용을 완전히 지우려면 ‘개인정보 가리기’를 쓰세요.'),
+  check: uiText('표시할 칸을 누르세요.'), circle: uiText('표시할 곳을 누르세요.'), cross: uiText('표시할 곳을 누르세요.'),
 };
 
 // 글자 첫 줄의 기준선이 줄 상자 위에서 얼마나 내려와 있는지(글자 크기의 배수). 화면과 PDF가 같은 값을 씁니다.
@@ -45,7 +46,7 @@ function baselineRatio(bold) {
   const k = bold ? 'bold' : 'regular';
   if (blCache[k] != null) return blCache[k];
   const mark = h('span', { style: 'display:inline-block;width:0;height:0' });
-  const box = h('div', { style: `position:absolute;left:-9999px;top:0;font:${bold ? 700 : 400} 100px/${LH} ${FAMILY};white-space:pre;letter-spacing:0` }, '가', mark);
+  const box = h('div', { style: `position:absolute;left:-9999px;top:0;font:${bold ? 700 : 400} 100px/${LH} ${FAMILY};white-space:pre;letter-spacing:0` }, uiText('가'), mark);
   document.body.append(box);
   const v = (mark.getBoundingClientRect().bottom - box.getBoundingClientRect().top) / 100;
   box.remove();
@@ -89,15 +90,15 @@ async function mount(root, ctx) {
   // ── 시작 화면 ──
   function showStart() {
     fill(host, dropzone({
-      accept: ACCEPT.pdf, title: 'PDF를 골라 주세요',
-      hint: ctx.id === 'sign' ? '서명이나 도장을 넣을 PDF를 여기로 끌어다 놓거나 눌러서 고르세요' : '편집할 PDF를 여기로 끌어다 놓거나 눌러서 고르세요',
+      accept: ACCEPT.pdf, title: uiText('PDF를 골라 주세요'),
+      hint: ctx.id === 'sign' ? uiText('서명이나 도장을 넣을 PDF를 여기로 끌어다 놓거나 눌러서 고르세요') : uiText('편집할 PDF를 여기로 끌어다 놓거나 눌러서 고르세요'),
       onFiles: fs => load(fs[0]),
     }));
   }
 
   async function load(file) {
     try {
-      const doc = await withProgress(host, () => openDoc(file), 'PDF를 여는 중…');
+      const doc = await withProgress(host, () => openDoc(file), uiText('PDF를 여는 중…'));
       close();
       Object.assign(st, { file, doc, pageNo: 1, sizes: [], pages: Array.from({ length: doc.numPages }, () => []), sel: null, zoom: 1, hist: [], hi: -1, dirty: false });
       pushHist(true);
@@ -123,30 +124,30 @@ async function mount(root, ctx) {
     const tb = (id, label, ico, title) => (u.toolBtns[id] = h('button', { class: 'ed-tool', type: 'button', title: title || label, onclick: () => pickTool(id) }, ico, h('span', null, label)));
     const mb = (id, label, ico) => (u.toolBtns[id] = h('button', { class: 'icon-btn sm', type: 'button', title: label, 'aria-label': label, onclick: () => pickTool(id) }, ico));
     const group = (label, ...btns) => h('div', { class: 'ed-group' }, h('div', { class: 'ed-group-b' }, btns), h('span', { class: 'ed-group-l' }, label));
-    u.undo = h('button', { class: 'icon-btn', type: 'button', title: '되돌리기 (Ctrl+Z)', 'aria-label': '되돌리기', onclick: undo }, icon('undo'));
-    u.redo = h('button', { class: 'icon-btn', type: 'button', title: '다시 하기 (Ctrl+Shift+Z)', 'aria-label': '다시 하기', onclick: redo }, icon('redo'));
+    u.undo = h('button', { class: 'icon-btn', type: 'button', title: uiText('되돌리기 (Ctrl+Z)'), 'aria-label': uiText('되돌리기'), onclick: undo }, icon('undo'));
+    u.redo = h('button', { class: 'icon-btn', type: 'button', title: uiText('다시 하기 (Ctrl+Shift+Z)'), 'aria-label': uiText('다시 하기'), onclick: redo }, icon('redo'));
     u.props = h('div', { class: 'ed-props' });
     u.pageLab = h('span', { class: 'count' });
-    u.zoomLab = h('button', { class: 'btn btn-sm btn-ghost ed-zoom', type: 'button', title: '너비에 맞춤', onclick: () => setZoom(1) }, '100%');
-    u.prev = h('button', { class: 'icon-btn sm', type: 'button', title: '앞쪽', 'aria-label': '앞쪽', onclick: () => goPage(st.pageNo - 1) }, icon('arrowL'));
-    u.next = h('button', { class: 'icon-btn sm', type: 'button', title: '뒤쪽', 'aria-label': '뒤쪽', onclick: () => goPage(st.pageNo + 1) }, icon('arrowR'));
+    u.zoomLab = h('button', { class: 'btn btn-sm btn-ghost ed-zoom', type: 'button', title: uiText('너비에 맞춤'), onclick: () => setZoom(1) }, '100%');
+    u.prev = h('button', { class: 'icon-btn sm', type: 'button', title: uiText('앞쪽'), 'aria-label': uiText('앞쪽'), onclick: () => goPage(st.pageNo - 1) }, icon('arrowL'));
+    u.next = h('button', { class: 'icon-btn sm', type: 'button', title: uiText('뒤쪽'), 'aria-label': uiText('뒤쪽'), onclick: () => goPage(st.pageNo + 1) }, icon('arrowR'));
     u.top = h('div', { class: 'toolbar sticky ed-bar' },
       h('div', { class: 'ed-row' },
-        tb('select', '선택', icon('cursor')), tb('text', '글자', icon('type')), tb('pen', '펜', icon('pen')), tb('highlight', '형광펜', icon('highlight')),
+        tb('select', uiText('선택'), icon('cursor')), tb('text', uiText('글자'), icon('type')), tb('pen', uiText('펜'), icon('pen')), tb('highlight', uiText('형광펜'), icon('highlight')),
         h('span', { class: 'sep' }),
-        group('도형', mb('rect', '사각형', icon('square')), mb('ellipse', '타원', icon('circle')), mb('line', '선', icon('line')), mb('arrow', '화살표', icon('arrow'))),
-        group('표시', mb('check', '✓ 표시', icon('check')), mb('circle', '○ 표시', ic('<circle cx="12" cy="12" r="7.500"/>')), mb('cross', '✕ 표시', icon('close'))),
+        group(uiText('도형'), mb('rect', uiText('사각형'), icon('square')), mb('ellipse', uiText('타원'), icon('circle')), mb('line', uiText('선'), icon('line')), mb('arrow', uiText('화살표'), icon('arrow'))),
+        group(uiText('표시'), mb('check', uiText('✓ 표시'), icon('check')), mb('circle', uiText('○ 표시'), ic('<circle cx="12" cy="12" r="7.500"/>')), mb('cross', uiText('✕ 표시'), icon('close'))),
         h('span', { class: 'sep' }),
-        tb('cover', '가리개', icon('eraser'), '흰 상자로 덮어 가립니다. 덮기만 하므로, 내용을 완전히 지우려면 ‘개인정보 가리기’를 쓰세요.'),
-        tb('image', '이미지', icon('image')), tb('sign', '서명·도장', icon('sign')), tb('date', '날짜', icon('calendar'), '오늘 날짜 넣기'),
+        tb('cover', uiText('가리개'), icon('eraser'), uiText('흰 상자로 덮어 가립니다. 덮기만 하므로, 내용을 완전히 지우려면 ‘개인정보 가리기’를 쓰세요.')),
+        tb('image', uiText('이미지'), icon('image')), tb('sign', uiText('서명·도장'), icon('sign')), tb('date', uiText('날짜'), icon('calendar'), uiText('오늘 날짜 넣기')),
         h('span', { class: 'spacer' }), u.undo, u.redo,
         h('button', { class: 'btn btn-primary', type: 'button', onclick: save,
-          title: '저장하기 (Ctrl+S / ⌘S)', 'aria-keyshortcuts': 'Control+S Meta+S' }, icon('download'), '저장하기')),
+          title: uiText('저장하기 (Ctrl+S / ⌘S)'), 'aria-keyshortcuts': 'Control+S Meta+S' }, icon('download'), uiText('저장하기'))),
       h('div', { class: 'ed-row ed-row2' }, u.props, h('span', { class: 'spacer' }),
         u.prev, u.pageLab, u.next, h('span', { class: 'sep' }),
-        h('button', { class: 'icon-btn sm', type: 'button', title: '작게', 'aria-label': '작게', onclick: () => stepZoom(-1) }, icon('zoomOut')),
+        h('button', { class: 'icon-btn sm', type: 'button', title: uiText('작게'), 'aria-label': uiText('작게'), onclick: () => stepZoom(-1) }, icon('zoomOut')),
         u.zoomLab,
-        h('button', { class: 'icon-btn sm', type: 'button', title: '크게', 'aria-label': '크게', onclick: () => stepZoom(1) }, icon('zoomIn'))));
+        h('button', { class: 'icon-btn sm', type: 'button', title: uiText('크게'), 'aria-label': uiText('크게'), onclick: () => stepZoom(1) }, icon('zoomIn'))));
 
     u.svg = s('svg', { class: 'ed-svg' });
     u.layer = h('div', { class: 'ed-ui' });
@@ -155,7 +156,7 @@ async function mount(root, ctx) {
     strip = thumbStrip(st.doc, { onPick: goPage });
     u.body = h('div', { class: 'ed-body' },
       h('aside', { class: 'ed-side' }, strip.el,
-        h('button', { class: 'btn btn-sm btn-ghost', type: 'button', onclick: changeFile }, icon('file'), '다른 파일')),
+        h('button', { class: 'btn btn-sm btn-ghost', type: 'button', onclick: changeFile }, icon('file'), uiText('다른 파일'))),
       u.scroll);
     fill(host, u.top, u.body);
 
@@ -342,31 +343,31 @@ async function mount(root, ctx) {
     };
     const sw = (label, key, colors, none) => h('div', { class: 'ed-prop' }, h('span', { class: 'ed-prop-l' }, label),
       h('div', { class: 'swatches' },
-        none ? h('button', { class: 'swatch ed-none' + (!cur[key] ? ' on' : ''), type: 'button', title: '없음', onclick: () => set(key, '') }) : null,
+        none ? h('button', { class: 'swatch ed-none' + (!cur[key] ? ' on' : ''), type: 'button', title: uiText('없음'), onclick: () => set(key, '') }) : null,
         colors.map(c => h('button', { class: 'swatch' + (cur[key] === c ? ' on' : ''), type: 'button', title: c, style: { background: c }, onclick: () => set(key, c) })),
-        h('input', { type: 'color', value: cur[key] || '#ffffff', title: '다른 색', oninput: e => set(key, e.target.value, true), onchange: e => set(key, e.target.value) })));
+        h('input', { type: 'color', value: cur[key] || '#ffffff', title: uiText('다른 색'), oninput: e => set(key, e.target.value, true), onchange: e => set(key, e.target.value) })));
     const seg = (label, key, choices) => h('div', { class: 'ed-prop' }, h('span', { class: 'ed-prop-l' }, label),
       h('div', { class: 'seg' }, choices.map(([v, lab]) => h('button', { class: 'seg-b' + (cur[key] === v ? ' on' : ''), type: 'button', onclick: () => set(key, v) }, lab))));
     const items = [];
     if (kind === 'text') {
-      const inp = h('input', { class: 'inp ed-num', type: 'number', min: 4, max: 200, step: 1, value: Math.round(cur.size * 10) / 10, 'aria-label': '글자 크기',
+      const inp = h('input', { class: 'inp ed-num', type: 'number', min: 4, max: 200, step: 1, value: Math.round(cur.size * 10) / 10, 'aria-label': uiText('글자 크기'),
         onchange: () => set('size', clamp(+inp.value || 12, 4, 200)) });
-      items.push(sw('색', 'color', COLORS),
-        h('div', { class: 'ed-prop' }, h('span', { class: 'ed-prop-l' }, '크기'),
-          h('button', { class: 'icon-btn sm', type: 'button', 'aria-label': '글자 작게', onclick: () => set('size', clamp(Math.round(cur.size) - 1, 4, 200)) }, icon('minus')), inp,
-          h('button', { class: 'icon-btn sm', type: 'button', 'aria-label': '글자 크게', onclick: () => set('size', clamp(Math.round(cur.size) + 1, 4, 200)) }, icon('plus'))),
-        h('button', { class: 'btn btn-sm' + (cur.bold ? ' on' : ''), type: 'button', onclick: () => set('bold', !cur.bold) }, h('b', null, '굵게')));
-    } else if (kind === 'pen') items.push(sw('색', 'color', ['#1d3fbf', ...COLORS.filter(c => c !== '#2268e8')]), seg('굵기', 'width', [[1.2, '가늘게'], [2, '보통'], [3.5, '굵게']]));
-    else if (kind === 'highlight') items.push(sw('색', 'color', HL_COLORS), seg('굵기', 'width', [[9, '가늘게'], [14, '보통'], [22, '굵게']]));
-    else if (kind === 'rect' || kind === 'ellipse') items.push(sw('선', 'color', COLORS), seg('굵기', 'width', [[0.8, '가늘게'], [1.5, '보통'], [3, '굵게']]), sw('채우기', 'fill', ['#ffffff', '#fff3b0', '#dbeaff'], true));
-    else if (kind === 'line' || kind === 'arrow') items.push(sw('색', 'color', COLORS), seg('굵기', 'width', [[0.8, '가늘게'], [1.5, '보통'], [3, '굵게']]));
-    else if (kind === 'cover') items.push(sw('가리개 색', 'fill', COVER_COLORS));
-    else if (kind === 'mark') items.push(sw('색', 'color', COLORS));
+      items.push(sw(uiText('색'), 'color', COLORS),
+        h('div', { class: 'ed-prop' }, h('span', { class: 'ed-prop-l' }, uiText('크기')),
+          h('button', { class: 'icon-btn sm', type: 'button', 'aria-label': uiText('글자 작게'), onclick: () => set('size', clamp(Math.round(cur.size) - 1, 4, 200)) }, icon('minus')), inp,
+          h('button', { class: 'icon-btn sm', type: 'button', 'aria-label': uiText('글자 크게'), onclick: () => set('size', clamp(Math.round(cur.size) + 1, 4, 200)) }, icon('plus'))),
+        h('button', { class: 'btn btn-sm' + (cur.bold ? ' on' : ''), type: 'button', onclick: () => set('bold', !cur.bold) }, h('b', null, uiText('굵게'))));
+    } else if (kind === 'pen') items.push(sw(uiText('색'), 'color', ['#1d3fbf', ...COLORS.filter(c => c !== '#2268e8')]), seg(uiText('굵기'), 'width', [[1.2, uiText('가늘게')], [2, uiText('보통')], [3.5, uiText('굵게')]]));
+    else if (kind === 'highlight') items.push(sw(uiText('색'), 'color', HL_COLORS), seg(uiText('굵기'), 'width', [[9, uiText('가늘게')], [14, uiText('보통')], [22, uiText('굵게')]]));
+    else if (kind === 'rect' || kind === 'ellipse') items.push(sw(uiText('선'), 'color', COLORS), seg(uiText('굵기'), 'width', [[0.8, uiText('가늘게')], [1.5, uiText('보통')], [3, uiText('굵게')]]), sw(uiText('채우기'), 'fill', ['#ffffff', '#fff3b0', '#dbeaff'], true));
+    else if (kind === 'line' || kind === 'arrow') items.push(sw(uiText('색'), 'color', COLORS), seg(uiText('굵기'), 'width', [[0.8, uiText('가늘게')], [1.5, uiText('보통')], [3, uiText('굵게')]]));
+    else if (kind === 'cover') items.push(sw(uiText('가리개 색'), 'fill', COVER_COLORS));
+    else if (kind === 'mark') items.push(sw(uiText('색'), 'color', COLORS));
     if (o) {
       items.push(h('span', { class: 'sep' }),
-        st.doc.numPages > 1 ? h('button', { class: 'btn btn-sm', type: 'button', title: '고른 것을 모든 쪽의 같은 자리에 넣습니다', onclick: toAllPages }, icon('files'), '모든 쪽에 넣기') : null,
-        h('button', { class: 'btn btn-sm', type: 'button', onclick: duplicate }, icon('copy'), '복제'),
-        h('button', { class: 'btn btn-sm btn-danger', type: 'button', onclick: removeSel }, icon('trash'), '삭제'));
+        st.doc.numPages > 1 ? h('button', { class: 'btn btn-sm', type: 'button', title: uiText('고른 것을 모든 쪽의 같은 자리에 넣습니다'), onclick: toAllPages }, icon('files'), uiText('모든 쪽에 넣기')) : null,
+        h('button', { class: 'btn btn-sm', type: 'button', onclick: duplicate }, icon('copy'), uiText('복제')),
+        h('button', { class: 'btn btn-sm btn-danger', type: 'button', onclick: removeSel }, icon('trash'), uiText('삭제')));
     } else items.push(h('span', { class: 'ed-hint' }, HINTS[st.tool] || ''));
     fill(ui.props, items);
   }
@@ -381,7 +382,7 @@ async function mount(root, ctx) {
     startEdit(o, true);
   }
   function startEdit(o, isNew) {
-    const ta = h('textarea', { class: 'ed-ta', spellcheck: false, wrap: 'off', rows: 1, 'aria-label': '글자 입력' });
+    const ta = h('textarea', { class: 'ed-ta', spellcheck: false, wrap: 'off', rows: 1, 'aria-label': uiText('글자 입력') });
     ta.value = o.text;
     st.edit = { o, ta, isNew, before: o.text };
     st.sel = o.id;
@@ -636,7 +637,7 @@ async function mount(root, ctx) {
     let n = 0;
     st.pages.forEach((list, i) => { if (i !== st.pageNo - 1) { const c = clone(o); c.id = newId(); list.push(c); n++; } });
     pushHist();
-    toast(`다른 ${n}쪽의 같은 자리에도 넣었습니다.`, 'ok');
+    toast(uiText`다른 ${n}쪽의 같은 자리에도 넣었습니다.`, 'ok');
   }
 
   // ── 자판 ──
@@ -697,8 +698,8 @@ async function mount(root, ctx) {
     close();
   });
   if (document.fonts && document.fonts.load) {
-    document.fonts.load('400 20px "Pretendard Variable"', '가A1').catch(() => {});
-    document.fonts.load('700 20px "Pretendard Variable"', '가A1').catch(() => {});
+    document.fonts.load('400 20px "Pretendard Variable"', uiText('가A1')).catch(() => {});
+    document.fonts.load('700 20px "Pretendard Variable"', uiText('가A1')).catch(() => {});
   }
 
   // ── 확대 ──
@@ -716,7 +717,7 @@ async function mount(root, ctx) {
   async function save() {
     if (!active() || ui.saving || st.drag) return;
     commitEdit();
-    if (!st.pages.some(a => a && a.length)) return toast('아직 넣은 것이 없습니다. 글자나 서명 등을 넣은 뒤 저장해 주세요.', 'warn');
+    if (!st.pages.some(a => a && a.length)) return toast(uiText('아직 넣은 것이 없습니다. 글자나 서명 등을 넣은 뒤 저장해 주세요.'), 'warn');
     lastNudge = null;
     const current = ui;
     current.saving = current.top.inert = current.body.inert = true;
@@ -724,18 +725,18 @@ async function mount(root, ctx) {
       const bytes = await withProgress(host, async progress => {
         await document.fonts.ready;
         if (ui === current) return exportBytes(progress);
-      }, '저장할 PDF를 만드는 중…');
+      }, uiText('저장할 PDF를 만드는 중…'));
       if (ui !== current) return;
       st.dirty = false;
       const top = ui.top, body = ui.body;
       showResult(host, {
-        outputs: { name: baseName(st.file.name) + (ctx.id === 'sign' ? '_서명.pdf' : '_편집.pdf'), bytes },
+        outputs: { name: baseName(st.file.name) + (ctx.id === 'sign' ? uiText('_서명.pdf') : uiText('_편집.pdf')), bytes },
         inputs: [st.file], ctx,
         onBack: () => { fill(host, top, body); renderPageView(); },
         onReset: () => { close(); showStart(); },
       });
       const back = host.querySelector('.result-foot .btn');
-      if (back && back.lastChild && back.lastChild.nodeType === 3) back.lastChild.textContent = '계속 편집하기';
+      if (back && back.lastChild && back.lastChild.nodeType === 3) back.lastChild.textContent = uiText('계속 편집하기');
       window.scrollTo({ top: 0 });
     } catch (e) {
       if (ui === current) toast(describeError(e), 'error');
@@ -745,7 +746,7 @@ async function mount(root, ctx) {
   }
 
   async function changeFile() {
-    if (st.dirty && !(await confirmBox('다른 파일 열기', '지금까지 넣은 것은 사라집니다. 다른 파일을 열까요?', '다른 파일 열기'))) return;
+    if (st.dirty && !(await confirmBox(uiText('다른 파일 열기'), uiText('지금까지 넣은 것은 사라집니다. 다른 파일을 열까요?'), uiText('다른 파일 열기')))) return;
     close(); showStart();
   }
 
@@ -757,10 +758,10 @@ async function mount(root, ctx) {
 
 export default {
   help: [
-    'PDF를 넣고 위쪽에서 도구(글자·펜·형광펜·도형·서명 등)를 고릅니다.',
-    '쪽 위를 누르거나 끌어서 넣습니다. 넣은 것은 ‘선택’ 도구로 옮기고 크기를 바꿀 수 있습니다.',
-    '도장·서명처럼 모든 쪽에 필요한 것은 고른 뒤 ‘모든 쪽에 넣기’를 누릅니다.',
-    '‘저장하기’ 또는 Ctrl+S(Mac은 ⌘S)를 누르고 결과 화면에서 새 PDF를 내려받으세요. 원본 파일은 바뀌지 않습니다.',
+    uiText('PDF를 넣고 위쪽에서 도구(글자·펜·형광펜·도형·서명 등)를 고릅니다.'),
+    uiText('쪽 위를 누르거나 끌어서 넣습니다. 넣은 것은 ‘선택’ 도구로 옮기고 크기를 바꿀 수 있습니다.'),
+    uiText('도장·서명처럼 모든 쪽에 필요한 것은 고른 뒤 ‘모든 쪽에 넣기’를 누릅니다.'),
+    uiText('‘저장하기’ 또는 Ctrl+S(Mac은 ⌘S)를 누르고 결과 화면에서 새 PDF를 내려받으세요. 원본 파일은 바뀌지 않습니다.'),
   ],
   mount,
 };

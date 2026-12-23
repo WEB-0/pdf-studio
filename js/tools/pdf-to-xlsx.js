@@ -1,3 +1,4 @@
+import { uiText } from '../lang.js';
 // PDF 표를 Excel로 — 글자의 위치를 보고 행과 열을 나눠 칸에 옮깁니다
 import { baseName, UserError, tick } from '../core/files.js';
 import { openDoc, exportPages } from '../core/pdf.js';
@@ -61,7 +62,7 @@ function toGrid(rows, seps, em) {
 async function readTables(doc, idx, oneSheet, progress = () => {}) {
   const pages = [];
   for (let k = 0; k < idx.length; k++) {
-    if (k % 4 === 0) { progress(k / idx.length, `${k + 1} / ${idx.length}쪽 읽는 중`); await tick(); }
+    if (k % 4 === 0) { progress(k / idx.length, uiText`${k + 1} / ${idx.length}쪽 읽는 중`); await tick(); }
     const page = await doc.getPage(idx[k] + 1);
     const { items } = await pageItems(page);
     page.cleanup();
@@ -90,28 +91,28 @@ function sheetOf(XLSX, grid) {
 }
 
 const def = {
-  action: 'Excel로 바꾸기',
+  action: uiText('Excel로 바꾸기'),
   help: [
-    '표가 들어 있는 PDF를 넣습니다.',
-    '미리 보기에서 칸이 제대로 나뉘는지 확인합니다.',
-    '‘Excel로 바꾸기’를 누르고, 내려받은 파일에서 어긋난 곳만 손봅니다.',
+    uiText('표가 들어 있는 PDF를 넣습니다.'),
+    uiText('미리 보기에서 칸이 제대로 나뉘는지 확인합니다.'),
+    uiText('‘Excel로 바꾸기’를 누르고, 내려받은 파일에서 어긋난 곳만 손봅니다.'),
   ],
   options: [
-    { id: 'pages', type: 'pages', label: '바꿀 쪽' },
-    { id: 'sheets', type: 'seg', label: '시트 구성', default: 'page', choices: [['page', '쪽마다 시트'], ['one', '한 시트에 이어서']], hint: '명렬표처럼 표가 여러 쪽에 이어지면 ‘한 시트에 이어서’가 편합니다.' },
-    { id: 'format', type: 'seg', label: '형식', default: 'xlsx', choices: [['xlsx', 'Excel (XLSX)'], ['csv', 'CSV']] },
+    { id: 'pages', type: 'pages', label: uiText('바꿀 쪽') },
+    { id: 'sheets', type: 'seg', label: uiText('시트 구성'), default: 'page', choices: [['page', uiText('쪽마다 시트')], ['one', uiText('한 시트에 이어서')]], hint: uiText('명렬표처럼 표가 여러 쪽에 이어지면 ‘한 시트에 이어서’가 편합니다.') },
+    { id: 'format', type: 'seg', label: uiText('형식'), default: 'xlsx', choices: [['xlsx', 'Excel (XLSX)'], ['csv', 'CSV']] },
   ],
-  note: '글자의 위치만 보고 칸을 나눕니다. 선이 복잡한 표나 병합된 칸은 어긋날 수 있고, 한 칸 안에서 줄이 바뀐 글은 여러 행으로 나뉩니다. 스캔한 PDF는 ‘글자 인식 (OCR)’ 을 먼저 해 주세요.',
+  note: uiText('글자의 위치만 보고 칸을 나눕니다. 선이 복잡한 표나 병합된 칸은 어긋날 수 있고, 한 칸 안에서 줄이 바뀐 글은 여러 행으로 나뉩니다. 스캔한 PDF는 ‘글자 인식 (OCR)’ 을 먼저 해 주세요.'),
   // 첫 쪽이 어떻게 나뉘는지 표로 보여 줍니다.
   async preview({ files, opts }) {
     const doc = await openDoc(files[0]);
     try {
       const first = exportPages(opts.pages, doc.numPages)[0];
       const [pg] = await readTables(doc, [first], false);
-      if (!pg.grid.length) return h('p', { class: 'muted' }, `${first + 1}쪽에는 옮길 글자가 없습니다.`);
+      if (!pg.grid.length) return h('p', { class: 'muted' }, uiText`${first + 1}쪽에는 옮길 글자가 없습니다.`);
       const rows = pg.grid.slice(0, 40);
       return h('div', { class: 'cv-gridprev' },
-        h('div', { class: 'cv-textprev-cap' }, `${first + 1}쪽 · ${pg.grid.length}행 × ${pg.grid[0].length}열` + (pg.grid.length > 40 ? ' (앞 40행만 표시)' : '')),
+        h('div', { class: 'cv-textprev-cap' }, uiText`${first + 1}쪽 · ${pg.grid.length}행 × ${pg.grid[0].length}열` + (pg.grid.length > 40 ? uiText(' (앞 40행만 표시)') : '')),
         h('div', { class: 'cv-grid-scroll' }, h('table', { class: 'cv-grid' },
           rows.map(r => h('tr', null, r.map(v => h('td', { class: typeof v === 'number' ? 'num' : '' }, v == null ? '' : String(v))))))));
     } finally { doc.destroy(); }
@@ -123,13 +124,13 @@ const def = {
       const idx = [...new Set(exportPages(opts.pages, doc.numPages))];
       const one = opts.sheets === 'one';
       const pages = (await readTables(doc, idx, one, (f, m) => progress(f * 0.9, m))).filter(p => p.grid.length);
-      if (!pages.length) throw new UserError('옮길 수 있는 글자가 없습니다. 스캔한 문서라면 ‘글자 인식 (OCR)’ 도구를 먼저 써 주세요.');
-      progress(0.92, '표 파일을 만드는 중');
+      if (!pages.length) throw new UserError(uiText('옮길 수 있는 글자가 없습니다. 스캔한 문서라면 ‘글자 인식 (OCR)’ 도구를 먼저 써 주세요.'));
+      progress(0.92, uiText('표 파일을 만드는 중'));
       const XLSX = await lib.xlsx();
       const sheets = one
-        ? [{ name: '표', grid: pages.flatMap(p => p.grid) }]
-        : pages.map(p => ({ name: `${p.n}쪽`, grid: p.grid }));
-      const note = s => `${s.grid.length}행 × ${Math.max(...s.grid.map(r => r.length))}열`;
+        ? [{ name: uiText('표'), grid: pages.flatMap(p => p.grid) }]
+        : pages.map(p => ({ name: uiText`${p.n}쪽`, grid: p.grid }));
+      const note = s => uiText`${s.grid.length}행 × ${Math.max(...s.grid.map(r => r.length))}열`;
       if (opts.format === 'csv') {
         // 엑셀이 한글을 제대로 읽도록 BOM 을 붙입니다.
         return sheets.map(s => ({
@@ -142,7 +143,7 @@ const def = {
       for (const s of sheets) XLSX.utils.book_append_sheet(wb, sheetOf(XLSX, s.grid), s.name);
       return {
         name: base + '.xlsx', bytes: new Uint8Array(XLSX.write(wb, { type: 'array', bookType: 'xlsx', compression: true })),
-        note: sheets.length > 1 ? `시트 ${sheets.length}개` : note(sheets[0]),
+        note: sheets.length > 1 ? uiText`시트 ${sheets.length}개` : note(sheets[0]),
       };
     } finally { doc.destroy(); }
   },

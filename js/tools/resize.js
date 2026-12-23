@@ -1,3 +1,4 @@
+import { uiText } from '../lang.js';
 // 용지 크기 바꾸기 — 쪽을 A4·B5 등으로 맞추거나 여백을 줍니다(글자·책갈피는 그대로)
 import { baseName, UserError } from '../core/files.js';
 import { loadPdf, savePdf, viewInfo, PAPER_CHOICES, mm } from '../core/pdf.js';
@@ -57,21 +58,21 @@ function moveAnnots(page, M, rot) {
 }
 
 const def = {
-  action: '크기 바꾸기',
+  action: uiText('크기 바꾸기'),
   help: [
-    'PDF를 넣고 바꿀 용지 크기를 고릅니다(예: B4 시험지를 A4로).',
-    '맞춤 방식과 여백을 정합니다. ‘내용 크기’로 조금 더 키우거나 줄일 수 있습니다.',
-    '미리 보기로 확인한 뒤 ‘크기 바꾸기’를 누릅니다.',
+    uiText('PDF를 넣고 바꿀 용지 크기를 고릅니다(예: B4 시험지를 A4로).'),
+    uiText('맞춤 방식과 여백을 정합니다. ‘내용 크기’로 조금 더 키우거나 줄일 수 있습니다.'),
+    uiText('미리 보기로 확인한 뒤 ‘크기 바꾸기’를 누릅니다.'),
   ],
   options: [
-    { id: 'paper', type: 'select', label: '용지', default: 'A4', choices: [...PAPER_CHOICES, ['keep', '원래 크기 그대로 (내용을 줄여 여백 주기)'], ['grow', '원래 크기 + 여백 (용지를 여백만큼 키우기)']] },
-    { id: 'orient', type: 'seg', label: '방향', default: 'auto', choices: [['auto', '원본에 맞춤'], ['p', '세로'], ['l', '가로']], showIf: isPaper },
-    { id: 'fit', type: 'select', label: '맞춤', default: 'contain', choices: [['contain', '비율 유지하며 안에 맞추기'], ['cover', '꽉 채우기 (넘치면 잘림)'], ['stretch', '늘여서 채우기']], showIf: isPaper },
-    { id: 'margin', type: 'number', label: '여백', default: 0, min: 0, max: 40, unit: 'mm' },
-    { id: 'scale', type: 'range', label: '내용 크기', default: 100, min: 50, max: 150, step: 1, unit: '%' },
-    { id: 'pages', type: 'pages', label: '바꿀 쪽', hint: '비워 두면 모든 쪽. 여기에 없는 쪽은 그대로 둡니다.' },
+    { id: 'paper', type: 'select', label: uiText('용지'), default: 'A4', choices: [...PAPER_CHOICES, ['keep', uiText('원래 크기 그대로 (내용을 줄여 여백 주기)')], ['grow', uiText('원래 크기 + 여백 (용지를 여백만큼 키우기)')]] },
+    { id: 'orient', type: 'seg', label: uiText('방향'), default: 'auto', choices: [['auto', uiText('원본에 맞춤')], ['p', uiText('세로')], ['l', uiText('가로')]], showIf: isPaper },
+    { id: 'fit', type: 'select', label: uiText('맞춤'), default: 'contain', choices: [['contain', uiText('비율 유지하며 안에 맞추기')], ['cover', uiText('꽉 채우기 (넘치면 잘림)')], ['stretch', uiText('늘여서 채우기')]], showIf: isPaper },
+    { id: 'margin', type: 'number', label: uiText('여백'), default: 0, min: 0, max: 40, unit: 'mm' },
+    { id: 'scale', type: 'range', label: uiText('내용 크기'), default: 100, min: 50, max: 150, step: 1, unit: '%' },
+    { id: 'pages', type: 'pages', label: uiText('바꿀 쪽'), hint: uiText('비워 두면 모든 쪽. 여기에 없는 쪽은 그대로 둡니다.') },
   ],
-  note: '글자와 책갈피는 그대로 남습니다. 돌려져 있던 쪽은 바로 세워서 저장합니다.',
+  note: uiText('글자와 책갈피는 그대로 남습니다. 돌려져 있던 쪽은 바로 세워서 저장합니다.'),
   preview: previewRun(1, () => def),
   async run({ files, opts, progress }) {
     const doc = await loadPdf(files[0]);
@@ -85,7 +86,7 @@ const def = {
       else if (opts.paper === 'grow') { [pw, ph] = [v.W + 2 * m, v.H + 2 * m]; fit = 'contain'; }
       else [pw, ph] = paperSize(opts.paper, opts.orient === 'auto' ? v.W > v.H : opts.orient === 'l');
       const box = { x: m, y: m, width: pw - 2 * m, height: ph - 2 * m };
-      if (box.width < 20 || box.height < 20) throw new UserError('여백이 너무 커서 내용을 넣을 자리가 없습니다.');
+      if (box.width < 20 || box.height < 20) throw new UserError(uiText('여백이 너무 커서 내용을 넣을 자리가 없습니다.'));
       let sx = Math.min(box.width / v.W, box.height / v.H), sy = sx;
       if (fit === 'cover') sx = sy = Math.max(box.width / v.W, box.height / v.H);
       if (fit === 'stretch') { sx = box.width / v.W; sy = box.height / v.H; }
@@ -97,10 +98,10 @@ const def = {
       const clip = { x: cx, y: cy, width: Math.min(px + dw, lim.x + lim.width) - cx, height: Math.min(py + dh, lim.y + lim.height) - cy };
       const u = userToView(v);
       place(page, v, [sx * u[0], sy * u[1], sx * u[2], sy * u[3], px + sx * u[4], py + sy * u[5]], clip, pw, ph);
-      if (j % 30 === 0) progress(j / idx.length, `${j + 1} / ${idx.length}쪽`);
+      if (j % 30 === 0) progress(j / idx.length, uiText`${j + 1} / ${idx.length}쪽`);
     }
-    progress(1, '저장 중');
-    const tag = isPaper(opts) ? opts.paper : '여백';
+    progress(1, uiText('저장 중'));
+    const tag = isPaper(opts) ? opts.paper : uiText('여백');
     return { name: `${baseName(files[0].name)}_${tag}.pdf`, bytes: await savePdf(doc) };
   },
 };

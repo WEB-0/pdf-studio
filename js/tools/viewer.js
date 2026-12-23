@@ -1,3 +1,4 @@
+import { uiText } from '../lang.js';
 // PDF 보기·인쇄 — 이어서 넘겨 보기 · 찾기 · 책갈피 · 인쇄 · 전체 화면
 import { h, fill, icon, toast, debounce, clamp } from '../core/dom.js';
 import { ACCEPT, describeError, filterAccept, tick } from '../core/files.js';
@@ -46,8 +47,8 @@ function mount(root, ctx) {
   let s = null, dead = false, opening = 0;
   const stage = h('div', { class: 'vw-stage' });
   const big = dropzone({
-    accept: ACCEPT.pdf, title: '볼 PDF를 골라 주세요',
-    hint: '여기로 끌어다 놓거나 눌러서 고르세요. 암호가 걸린 파일도 열 수 있습니다.',
+    accept: ACCEPT.pdf, title: uiText('볼 PDF를 골라 주세요'),
+    hint: uiText('여기로 끌어다 놓거나 눌러서 고르세요. 암호가 걸린 파일도 열 수 있습니다.'),
     onFiles: fs => open(fs[0]),
   });
   const pick = h('input', { type: 'file', accept: ACCEPT.pdf, hidden: true, onchange: () => { const f = pick.files[0]; pick.value = ''; if (f) open(f); } });
@@ -84,12 +85,12 @@ function mount(root, ctx) {
             const p = await doc.getPage(i);
             const vp = p.getViewport({ scale: 1, rotation: 0 });
             pages.push({ w: vp.width, h: vp.height, rot: ((p.rotate % 360) + 360) % 360 });
-            if (i % 50 === 0) { progress(i / doc.numPages, `${i} / ${doc.numPages}쪽 확인 중`); await tick(); }
+            if (i % 50 === 0) { progress(i / doc.numPages, uiText`${i} / ${doc.numPages}쪽 확인 중`); await tick(); }
           }
           const outline = await readOutline(doc).catch(() => []);
           return { doc, pages, outline };
         } catch (e) { doc.destroy(); throw e; }
-      }, '문서를 여는 중');
+      }, uiText('문서를 여는 중'));
     } catch (e) {
       console.error(e);
       if (!dead) toast(describeError(e), 'error', 6000);
@@ -113,46 +114,46 @@ function mount(root, ctx) {
     // ── 화면 요소 ──
     const ib = (name, label, fn, cls = '') => h('button', { type: 'button', class: 'icon-btn ' + cls, title: label, 'aria-label': label, onclick: fn }, icon(name));
     const pageInp = h('input', {
-      class: 'inp vw-pageinp', type: 'text', inputMode: 'numeric', value: '1', 'aria-label': '쪽 번호', autocomplete: 'off',
+      class: 'inp vw-pageinp', type: 'text', inputMode: 'numeric', value: '1', 'aria-label': uiText('쪽 번호'), autocomplete: 'off',
       onfocus: () => pageInp.select(),
       onkeydown: e => { if (e.key === 'Enter') { e.preventDefault(); goPage(parseInt(pageInp.value, 10) || st.cur); scroll.focus(); } },
       onblur: () => { pageInp.value = st.cur; },
     });
-    const zoomLab = h('button', { type: 'button', class: 'vw-zoom', title: '실제 크기(100%)로 보기', onclick: () => setZoom(CSS_PT) }, '100%');
-    const fitW = h('button', { type: 'button', class: 'btn btn-sm', onclick: () => setFit('width') }, '너비 맞춤');
-    const fitP = h('button', { type: 'button', class: 'btn btn-sm', onclick: () => setFit('page') }, '한 쪽 맞춤');
-    const outBtn = outline.length ? ib('bookmark', '책갈피', () => toggleSide('outline')) : null;
-    const findBtn = ib('search', '찾기 (Ctrl+F)', () => toggleSide('search'));
-    const fsBtn = ib('expand', '전체 화면', toggleFs);
+    const zoomLab = h('button', { type: 'button', class: 'vw-zoom', title: uiText('실제 크기(100%)로 보기'), onclick: () => setZoom(CSS_PT) }, '100%');
+    const fitW = h('button', { type: 'button', class: 'btn btn-sm', onclick: () => setFit('width') }, uiText('너비 맞춤'));
+    const fitP = h('button', { type: 'button', class: 'btn btn-sm', onclick: () => setFit('page') }, uiText('한 쪽 맞춤'));
+    const outBtn = outline.length ? ib('bookmark', uiText('책갈피'), () => toggleSide('outline')) : null;
+    const findBtn = ib('search', uiText('찾기 (Ctrl+F)'), () => toggleSide('search'));
+    const fsBtn = ib('expand', uiText('전체 화면'), toggleFs);
     const toolbar = h('div', { class: 'toolbar vw-bar' },
       outBtn, findBtn, h('span', { class: 'sep' }),
-      ib('up', '이전 쪽 (←)', () => goPage(st.cur - 1)),
+      ib('up', uiText('이전 쪽 (←)'), () => goPage(st.cur - 1)),
       h('span', { class: 'vw-pageno' }, pageInp, h('span', null, '/ ' + N)),
-      ib('down', '다음 쪽 (→)', () => goPage(st.cur + 1)),
+      ib('down', uiText('다음 쪽 (→)'), () => goPage(st.cur + 1)),
       h('span', { class: 'sep' }),
-      ib('zoomOut', '축소 (-)', () => zoomBy(1 / 1.2)), zoomLab, ib('zoomIn', '확대 (+)', () => zoomBy(1.2)),
+      ib('zoomOut', uiText('축소 (-)'), () => zoomBy(1 / 1.2)), zoomLab, ib('zoomIn', uiText('확대 (+)'), () => zoomBy(1.2)),
       fitW, fitP,
-      ib('rotate', '보기 회전 (파일은 바뀌지 않습니다)', rotate),
+      ib('rotate', uiText('보기 회전 (파일은 바뀌지 않습니다)'), rotate),
       h('span', { class: 'spacer' }),
       h('span', { class: 'vw-name', title: file.name }, file.name),
-      h('button', { type: 'button', class: 'btn btn-sm', onclick: print }, icon('print'), '인쇄'),
+      h('button', { type: 'button', class: 'btn btn-sm', onclick: print }, icon('print'), uiText('인쇄')),
       fsBtn,
-      h('button', { type: 'button', class: 'btn btn-sm', onclick: () => pick.click() }, icon('file'), '다른 파일'));
+      h('button', { type: 'button', class: 'btn btn-sm', onclick: () => pick.click() }, icon('file'), uiText('다른 파일')));
 
     const cells = pages.map((p, i) => ({ el: h('div', { class: 'vw-page', dataset: { n: i + 1 } }, h('span', { class: 'vw-page-no' }, String(i + 1))), canvas: null, gen: -1, busy: -1, hl: null }));
     const pagesEl = h('div', { class: 'vw-pages' }, cells.map(c => c.el));
-    const scroll = h('div', { class: 'vw-scroll', tabIndex: 0, 'aria-label': '문서 내용' }, pagesEl);
+    const scroll = h('div', { class: 'vw-scroll', tabIndex: 0, 'aria-label': uiText('문서 내용') }, pagesEl);
 
     // 옆 칸: 책갈피 또는 찾기
     const sideTitle = h('strong');
     const sideBody = h('div', { class: 'vw-side-body' });
     const side = h('aside', { class: 'vw-side', hidden: true },
-      h('div', { class: 'vw-side-head' }, sideTitle, ib('close', '닫기', () => openSide(null), 'sm')),
+      h('div', { class: 'vw-side-head' }, sideTitle, ib('close', uiText('닫기'), () => openSide(null), 'sm')),
       sideBody);
     const outlineEl = outline.length ? h('div', { class: 'vw-outline' }, (function walk(items, depth) {
       return items.map(it => [
         h('button', { type: 'button', class: 'vw-ol', style: { paddingLeft: 10 + depth * 14 + 'px' }, title: it.title, onclick: () => goPage(it.page + 1) },
-          h('span', { class: 'grow' }, it.title || '(제목 없음)'), h('span', { class: 'vw-ol-no' }, String(it.page + 1))),
+          h('span', { class: 'grow' }, it.title || uiText('(제목 없음)')), h('span', { class: 'vw-ol-no' }, String(it.page + 1))),
         it.children.length ? walk(it.children, depth + 1) : null]);
     })(outline, 0)) : null;
     let composing = false;
@@ -163,7 +164,7 @@ function mount(root, ctx) {
       if (q !== st.query) search(q);
     }, 280);
     const findInp = h('input', {
-      class: 'inp', type: 'search', placeholder: '찾을 낱말', 'aria-label': '찾을 낱말', autocomplete: 'off', spellcheck: false,
+      class: 'inp', type: 'search', placeholder: uiText('찾을 낱말'), 'aria-label': uiText('찾을 낱말'), autocomplete: 'off', spellcheck: false,
       oncompositionstart: () => { composing = true; },
       oncompositionend: () => { composing = false; searchSoon(); },
       oninput: searchSoon,
@@ -173,10 +174,10 @@ function mount(root, ctx) {
         else if (e.key === 'Escape') { openSide(null); scroll.focus(); }
       },
     });
-    const hitInfo = h('div', { class: 'vw-hitinfo' }, '문서 안의 글자를 찾습니다. 띄어쓰기는 달라도 됩니다.');
+    const hitInfo = h('div', { class: 'vw-hitinfo' }, uiText('문서 안의 글자를 찾습니다. 띄어쓰기는 달라도 됩니다.'));
     const hitList = h('div', { class: 'vw-hits' });
     const searchEl = h('div', { class: 'vw-search' },
-      h('div', { class: 'vw-find-row' }, findInp, ib('up', '이전 결과 (Shift+Enter)', () => stepHit(-1), 'sm'), ib('down', '다음 결과 (Enter)', () => stepHit(1), 'sm')),
+      h('div', { class: 'vw-find-row' }, findInp, ib('up', uiText('이전 결과 (Shift+Enter)'), () => stepHit(-1), 'sm'), ib('down', uiText('다음 결과 (Enter)'), () => stepHit(1), 'sm')),
       hitInfo, hitList);
 
     const viewer = h('div', { class: 'vw-viewer' }, toolbar, h('div', { class: 'vw-body' }, side, scroll));
@@ -323,7 +324,7 @@ function mount(root, ctx) {
       if (outBtn) outBtn.classList.toggle('on', mode === 'outline');
       findBtn.classList.toggle('on', mode === 'search');
       if (mode) {
-        sideTitle.textContent = mode === 'outline' ? '책갈피' : '찾기';
+        sideTitle.textContent = mode === 'outline' ? uiText('책갈피') : uiText('찾기');
         fill(sideBody, mode === 'outline' ? outlineEl : searchEl);
       }
       if (mode === 'search') setTimeout(() => { findInp.focus(); findInp.select(); }, 0);
@@ -371,7 +372,7 @@ function mount(root, ctx) {
       paintHits();
       fill(hitList);
       const nq = squash(q).norm;
-      if (!nq) { hitInfo.textContent = '문서 안의 글자를 찾습니다. 띄어쓰기는 달라도 됩니다.'; return; }
+      if (!nq) { hitInfo.textContent = uiText('문서 안의 글자를 찾습니다. 띄어쓰기는 달라도 됩니다.'); return; }
       let chars = 0, full = false;
       try {
         for (let i = 0; i < N && !full; i++) {
@@ -383,26 +384,26 @@ function mount(root, ctx) {
             st.hits.push({ page: i, rects: rectsOf(t, a, b), snip: snippet(t.str, a, b), els: [] });
             if (st.hits.length >= MAX_HITS) { full = true; break; }
           }
-          if (i % 10 === 9) { hitInfo.textContent = `찾는 중… (${i + 1} / ${N}쪽, ${st.hits.length}곳)`; await tick(); }
+          if (i % 10 === 9) { hitInfo.textContent = uiText`찾는 중… (${i + 1} / ${N}쪽, ${st.hits.length}곳)`; await tick(); }
         }
       } catch (e) { console.warn(e); hitInfo.textContent = describeError(e); return; }
       if (my !== st.seq || st.dead) return;
       paintHits();
       fill(hitList, st.hits.slice(0, LIST_HITS).map((hit, k) =>
         h('button', { type: 'button', class: 'vw-hit', onclick: () => showHit(k) },
-          h('span', { class: 'vw-hit-no' }, `${hit.page + 1}쪽`),
+          h('span', { class: 'vw-hit-no' }, uiText`${hit.page + 1}쪽`),
           h('span', { class: 'vw-hit-text' }, hit.snip[0], h('mark', null, hit.snip[1]), hit.snip[2]))),
-        st.hits.length > LIST_HITS ? h('div', { class: 'muted small vw-hit-more' }, `… 외 ${st.hits.length - LIST_HITS}곳 (Enter 로 차례로 볼 수 있습니다)`) : null);
+        st.hits.length > LIST_HITS ? h('div', { class: 'muted small vw-hit-more' }, uiText`… 외 ${st.hits.length - LIST_HITS}곳 (Enter 로 차례로 볼 수 있습니다)`) : null);
       if (st.hits.length) { hitInfoText(); showHit(firstHitFrom(st.cur - 1)); return; }
       if (!chars) {
-        fill(hitInfo, '스캔본이라 글자가 없습니다. 글자 인식(OCR)을 거치면 찾을 수 있습니다.',
-          ctx.tool && ctx.tool('ocr') ? h('button', { type: 'button', class: 'chip vw-ocr', onclick: () => ctx.go('ocr', [file]) }, icon('ocr'), '글자 인식(OCR)으로 보내기') : null);
-      } else hitInfo.textContent = `“${q}” 을(를) 찾지 못했습니다.`;
+        fill(hitInfo, uiText('스캔본이라 글자가 없습니다. 글자 인식(OCR)을 거치면 찾을 수 있습니다.'),
+          ctx.tool && ctx.tool('ocr') ? h('button', { type: 'button', class: 'chip vw-ocr', onclick: () => ctx.go('ocr', [file]) }, icon('ocr'), uiText('글자 인식(OCR)으로 보내기')) : null);
+      } else hitInfo.textContent = uiText`“${q}” 을(를) 찾지 못했습니다.`;
     }
     const firstHitFrom = page => { const k = st.hits.findIndex(x => x.page >= page); return k < 0 ? 0 : k; };
     function hitInfoText() {
       const n = st.hits.length;
-      hitInfo.textContent = `${n}${n >= MAX_HITS ? '곳 이상' : '곳'} 찾음` + (st.hitIdx >= 0 ? ` · ${st.hitIdx + 1}번째` : '');
+      hitInfo.textContent = uiText`${n}${n >= MAX_HITS ? uiText('곳 이상') : uiText('곳')} 찾음` + (st.hitIdx >= 0 ? uiText` · ${st.hitIdx + 1}번째` : '');
     }
     function paintHits() {
       for (const c of cells) if (c.hl) { c.hl.remove(); c.hl = null; }
@@ -452,8 +453,8 @@ function mount(root, ctx) {
         if (!st.printUrl) st.printUrl = URL.createObjectURL(new Blob([await pdfBytes(file)], { type: 'application/pdf' }));
         if (st.frame) st.frame.remove();
         const url = st.printUrl;
-        const fallback = () => { if (!window.open(url, '_blank')) toast('인쇄 창을 열지 못했습니다. 팝업 차단을 풀고 다시 눌러 주세요.', 'warn', 5000); };
-        const fr = st.frame = h('iframe', { class: 'vw-print', title: '인쇄용', tabIndex: -1 });
+        const fallback = () => { if (!window.open(url, '_blank')) toast(uiText('인쇄 창을 열지 못했습니다. 팝업 차단을 풀고 다시 눌러 주세요.'), 'warn', 5000); };
+        const fr = st.frame = h('iframe', { class: 'vw-print', title: uiText('인쇄용'), tabIndex: -1 });
         fr.setAttribute('aria-hidden', 'true');
         fr.onload = () => setTimeout(() => {
           if (st.dead) return;
@@ -462,7 +463,7 @@ function mount(root, ctx) {
         fr.onerror = fallback;
         fr.src = url;
         document.body.append(fr);
-        toast('인쇄 창을 여는 중입니다…', 'info', 1800);
+        toast(uiText('인쇄 창을 여는 중입니다…'), 'info', 1800);
       } catch (e) { toast(describeError(e), 'error'); }
     }
 
@@ -486,7 +487,7 @@ function mount(root, ctx) {
       if (st.dead || on === viewer.classList.contains('vw-fs')) return;
       viewer.classList.toggle('vw-fs', on);
       fill(fsBtn, icon(on ? 'shrink' : 'expand'));
-      fsBtn.title = on ? '전체 화면 끝내기 (Esc)' : '전체 화면';
+      fsBtn.title = on ? uiText('전체 화면 끝내기 (Esc)') : uiText('전체 화면');
       fsBtn.setAttribute('aria-label', fsBtn.title);
       const n = st.cur;
       if (on) { st.saved = { fit: st.fit, scale: st.scale }; st.fit = 'page'; scroll.focus(); }
@@ -554,9 +555,9 @@ function mount(root, ctx) {
 
 export default {
   help: [
-    'PDF를 넣으면 바로 펼쳐집니다. 스크롤하거나 ← → 키로 넘겨 봅니다.',
-    '돋보기 단추(Ctrl+F)로 낱말을 찾고, 책갈피가 있는 문서는 목차에서 바로 이동합니다.',
-    '‘전체 화면’은 수업 화면에 띄울 때(방향키·스페이스로 넘김), ‘인쇄’는 종이로 뽑을 때 씁니다.',
+    uiText('PDF를 넣으면 바로 펼쳐집니다. 스크롤하거나 ← → 키로 넘겨 봅니다.'),
+    uiText('돋보기 단추(Ctrl+F)로 낱말을 찾고, 책갈피가 있는 문서는 목차에서 바로 이동합니다.'),
+    uiText('‘전체 화면’은 수업 화면에 띄울 때(방향키·스페이스로 넘김), ‘인쇄’는 종이로 뽑을 때 씁니다.'),
   ],
   mount,
 };

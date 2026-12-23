@@ -1,3 +1,4 @@
+import { uiText } from '../lang.js';
 // 외부 라이브러리 주소를 한곳에 모아 둡니다.
 // 버전을 고정해 두었으므로 주소를 바꾸지 않는 한 항상 같은 파일이 내려옵니다.
 // 학교망에서 CDN이 막혀 있다면 파일을 저장소의 vendor/ 폴더에 내려받아 두고 아래 주소만 바꾸면 됩니다.
@@ -33,7 +34,7 @@ export const URLS = {
 /** 라이브러리를 내려받지 못했을 때 던지는 오류 */
 export class LibError extends Error {
   constructor(url) {
-    super('필요한 구성 요소를 내려받지 못했습니다. 인터넷 연결을 확인한 뒤 다시 시도해 주세요.');
+    super(uiText('필요한 구성 요소를 내려받지 못했습니다. 인터넷 연결을 확인한 뒤 다시 시도해 주세요.'));
     this.name = 'LibError';
     this.url = url;
   }
