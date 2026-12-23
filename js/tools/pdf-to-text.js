@@ -20,6 +20,7 @@ export default {
   ],
   options: [
     { id: 'pages', type: 'pages', label: '추출할 쪽', hint: '비워 두면 모든 쪽에서 추출합니다.' },
+    { id: 'separate', type: 'check', label: '쪽마다 TXT 파일 만들기', hint: '선택 순서와 원본 쪽 번호를 파일 이름에 넣습니다. 빈 쪽도 유지합니다.', default: false },
     { id: 'marks', type: 'check', label: '쪽 구분 표시 넣기', hint: '쪽이 바뀌는 곳에 “── 3쪽 ──” 줄을 넣습니다.', default: false },
   ],
   note: '스캔한 문서처럼 글자가 그림으로 들어 있는 PDF에서는 추출되지 않습니다. 그럴 때는 ‘글자 인식 (OCR)’ 도구를 써 주세요. 표나 여러 단으로 된 문서는 글자 순서가 원본과 다를 수 있습니다.',
@@ -50,9 +51,16 @@ export default {
         if (!t) empty.push(idx[k]);
         for (const char of t) if (!/\s/.test(char)) count++;
         if (opts.marks) parts.push(`── ${idx[k] + 1}쪽 ──` + (t ? '\n' + t : ''));
-        else if (t) parts.push(t);
+        else if (t || opts.separate) parts.push(t);
       }
       if (!count) throw new UserError('추출할 수 있는 글자가 없습니다. 스캔한 문서라면 ‘글자 인식 (OCR)’ 도구를 먼저 써 주세요.');
+      if (opts.separate) {
+        const width = String(idx.length).length;
+        return parts.map((part, i) => ({
+          name: `${baseName(file.name)}_${String(i + 1).padStart(width, '0')}_p${idx[i] + 1}.txt`,
+          text: part ? part + '\n' : '',
+        }));
+      }
       const text = parts.join('\n\n') + '\n';
       return {
         name: baseName(file.name) + '.txt', text,

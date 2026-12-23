@@ -253,6 +253,10 @@ async function extractedTextSummary(PDFDocument) {
       tool.action + ' 범위 초과 시 변환 전에 실제 쪽 수 안내');
   }
   const extract = (pages, marks) => pdfText.run({ files, opts: { pages, marks }, progress() {} });
+  const splitText = await pdfText.run({ files, opts: { pages: '4,2,4', separate: true }, progress() {} });
+  check(splitText.length === 3 && splitText[0].text === 'C\n' && splitText[1].text === ''
+    && splitText[2].text === 'C\n' && splitText[0].name.endsWith('_1_p4.txt')
+    && splitText[2].name.endsWith('_3_p4.txt'), '쪽별 TXT에서 중복 선택과 빈 쪽의 위치 보존');
   const plain = await extract('4-1', false);
   const marked = await extract('4-1', true);
   check(plain.text === 'C\n\nA B\n' && marked.text.includes('── 3쪽 ──'), '역순 본문과 빈 쪽의 구분 표시를 TXT에 유지');
