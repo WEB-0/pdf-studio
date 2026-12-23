@@ -2,6 +2,7 @@
 import viewer from '../js/tools/viewer.js';
 import editor from '../js/tools/editor.js';
 import svgEditor from '../js/tools/svg-edit.js';
+import pdfText from '../js/tools/pdf-to-text.js';
 import pdfImage from '../js/tools/pdf-to-image.js';
 import nup from '../js/tools/nup.js';
 import pageNumbers from '../js/tools/page-numbers.js';
@@ -214,6 +215,28 @@ async function joinPages(PDFDocument) {
   check(error?.name === 'UserError' && renders === 0, '32,000px를 넘는 이미지 합성은 첫 쪽을 그리기 전에 중단');
 }
 
+async function extractedTextSummary(PDFDocument) {
+  const source = await PDFDocument.create();
+  source.addPage().drawText('A B');
+  source.addPage();
+  source.addPage();
+  source.addPage().drawText('C');
+  const files = [new File([await source.save()], '활동지.pdf')];
+  const extract = (pages, marks) => pdfText.run({ files, opts: { pages, marks }, progress() {} });
+  const plain = await extract('4-1', false);
+  const marked = await extract('4-1', true);
+  check(plain.text === 'C\n\nA B\n' && marked.text.includes('── 3쪽 ──'), '역순 본문과 빈 쪽의 구분 표시를 TXT에 유지');
+  check(plain.note === marked.note && marked.note.startsWith('본문 3자 '), '공백과 쪽 구분 표시를 빼고 본문 글자만 집계');
+  check(marked.note.includes('2-3쪽'), '추출한 글자가 없는 원본 쪽 범위 안내');
+  const repeated = await extract('4, 2, 2, 4', true);
+  check(repeated.note.startsWith('본문 2자 ') && repeated.note.endsWith('2쪽'), '반복한 본문은 매번 세고 글자가 없는 같은 쪽은 한 번만 안내');
+  let emptyError;
+  try { await extract('2-3', true); } catch (error) { emptyError = error; }
+  check(emptyError?.message.includes('OCR'), '구분 표시만 남는 경우에는 TXT 대신 OCR 안내');
+  const single = await extract('1', false);
+  check(!single.note.includes('없는 쪽') && single.note.includes('2자'), '선택하지 않은 쪽은 결과 요약에서 제외');
+}
+
 async function selectedPreview(PDFDocument) {
   const source = await PDFDocument.create();
   for (let i = 1; i <= 20; i++) {
@@ -406,6 +429,7 @@ start.onclick = async () => {
     await splitPdf(PDFDocument);
     await duplexMerge(PDFDocument);
     await interleaveScans(PDFDocument);
+    await extractedTextSummary(PDFDocument);
     await selectedPreview(PDFDocument);
     await joinPages(PDFDocument);
     await selectPageRange(PDFDocument);
