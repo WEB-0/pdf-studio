@@ -294,6 +294,14 @@ async function selectedPreview(PDFDocument) {
     check((await pageText(labeled, 2)).includes('ID ' + special + ' / 2') &&
       (await pageText(labeled, 1)) === '1', '머리글의 파일명에 포함된 달러 기호와 치환 문자열을 그대로 유지');
   } finally { await labeled.destroy(); }
+  const marks = { tl: '{n} / {N}', pages: '1,17-20', skipFirst: true, size: 10, color: '#000000' };
+  const cap = (await headerFooter.preview({ files, opts: marks })).querySelector('canvas');
+  const marked = await headerFooter.run({ files, opts: marks, progress() {} });
+  const actual = await openDoc(marked.bytes);
+  try {
+    const saved = await renderPage(actual, 17, { width: cap.width });
+    check(saved.toDataURL() === cap.toDataURL(), '표지 제외 시 17쪽 머리글 미리 보기와 원본 쪽 번호 일치');
+  } finally { await actual.destroy(); }
   const number = optionsForm(pageNumbers.options, { pages: '19, 17-18, 17', format: '{n} / {N}' }).values;
   check(await sameAsSaved(pageNumbers, number, 17), '쪽 번호 미리 보기에 실제 첫 대상 쪽과 중복을 뺀 전체 수 반영');
   const padded = { ...number, digits: 3, start: 8 };
