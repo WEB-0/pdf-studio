@@ -270,7 +270,10 @@ async function extractedTextSummary(PDFDocument) {
 async function selectedPreview(PDFDocument) {
   const mixed = await PDFDocument.create();
   for (const width of [200, 200, 500, 200]) mixed.addPage([width, 300]);
+  mixed.getPage(0).setRotation(window.PDFLib.degrees(180));
+  mixed.getPage(3).setRotation(window.PDFLib.degrees(-180));
   const info = await readInfo(await mixed.save());
+  check(JSON.stringify(info.rotations) === '[[180,"1, 4"]]', '회전이 설정된 쪽만 각도별로 묶어 표시');
   check(info.sizes[0][2] === '1-2, 4' && info.sizes[1][2] === '3',
     '문서 정보에서 용지 크기별로 연속·비연속 원본 쪽 번호 확인');
   const source = await PDFDocument.create();
