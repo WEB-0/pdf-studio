@@ -1,3 +1,7 @@
+import pdfXlsx from '../js/tools/pdf-to-xlsx.js';
+import pdfDocx from '../js/tools/pdf-to-docx.js';
+import pdfPptx from '../js/tools/pdf-to-pptx.js';
+import pdfHwpx from '../js/tools/pdf-to-hwpx.js';
 // 브라우저에서만 동작하는 편집기, ZIP, 도구 간 파일 전달을 한 번에 검사합니다.
 import viewer from '../js/tools/viewer.js';
 import editor from '../js/tools/editor.js';
@@ -231,6 +235,21 @@ async function extractedTextSummary(PDFDocument) {
   source.addPage();
   source.addPage().drawText('C');
   const files = [new File([await source.save()], '활동지.pdf')];
+  for (const tool of [pdfText, pdfDocx, pdfXlsx, pdfPptx, pdfHwpx]) {
+    if (tool.preview) {
+      let invalid;
+      try { await tool.preview({ files, opts: { pages: '2-5' } }); }
+      catch (e) { invalid = e; }
+      check(invalid?.name === 'UserError' && invalid.message.includes('4쪽'),
+        tool.action + ' 범위 초과 시 첫 쪽 대신 미리 보기 오류 안내');
+    }
+    let error, started = false;
+    try {
+      await tool.run({ files, opts: { pages: '5-2' }, progress() { started = true; } });
+    } catch (e) { error = e; }
+    check(error?.name === 'UserError' && error.message.includes('4쪽') && !started,
+      tool.action + ' 범위 초과 시 변환 전에 실제 쪽 수 안내');
+  }
   const extract = (pages, marks) => pdfText.run({ files, opts: { pages, marks }, progress() {} });
   const plain = await extract('4-1', false);
   const marked = await extract('4-1', true);

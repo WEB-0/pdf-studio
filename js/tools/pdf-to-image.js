@@ -1,6 +1,6 @@
 // PDF를 이미지로 — 쪽마다 JPG·PNG·WEBP
 import { baseName, padNum, UserError, tick } from '../core/files.js';
-import { openDoc, renderPage, renderSize, parsePages } from '../core/pdf.js';
+import { openDoc, renderPage, renderSize, exportPages } from '../core/pdf.js';
 import { encode, newCanvas } from '../core/image.js';
 
 export default {
@@ -22,7 +22,7 @@ export default {
     const file = files[0], base = baseName(file.name);
     const doc = await openDoc(file);
     try {
-      const idx = parsePages(opts.pages?.trim() || '전체', doc.numPages, { strict: true });
+      const idx = exportPages(opts.pages, doc.numPages);
       const q = opts.quality / 100;
       if (opts.join) {
         // 먼저 각 쪽의 크기만 읽어 큰 문서를 모두 그린 뒤에야 실패하는 일을 막습니다.

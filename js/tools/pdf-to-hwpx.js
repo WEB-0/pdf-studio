@@ -1,6 +1,6 @@
 // PDF를 한글(HWPX)로 — rhwp 의 PDF 가져오기 기능을 씁니다 (시험판)
 import { baseName, UserError, tick } from '../core/files.js';
-import { pdfBytes, openDoc, parsePages } from '../core/pdf.js';
+import { pdfBytes, openDoc, exportPages } from '../core/pdf.js';
 import { lib } from '../core/libs.js';
 
 /** rhwp 가 알려 주는 오류 코드를 쉬운 말로 바꿉니다. */
@@ -34,7 +34,7 @@ export default {
     const pj = await openDoc(file);
     const total = pj.numPages;
     pj.destroy();
-    const idx = [...new Set(parsePages(opts.pages, total))].sort((a, b) => a - b);
+    const idx = [...new Set(exportPages(opts.pages, total))].sort((a, b) => a - b);
     if (idx.length > 1024) throw new UserError('한 번에 1,024쪽까지만 바꿀 수 있습니다. 쪽 범위를 나눠 주세요.');
     progress(null, '한글 문서 엔진을 불러오는 중… (처음 한 번, 약 8MB)');
     const mod = await lib.rhwp();

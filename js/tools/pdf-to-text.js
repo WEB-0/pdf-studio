@@ -1,6 +1,6 @@
 // PDF 글자 추출 — 본문 글자만 뽑아 TXT로
 import { baseName, UserError, tick } from '../core/files.js';
-import { openDoc, pageText, parsePages, formatPages } from '../core/pdf.js';
+import { openDoc, pageText, exportPages, formatPages } from '../core/pdf.js';
 import { h } from '../core/dom.js';
 
 /** 한 쪽의 글자. 줄마다 빈 줄이 끼어 나오는 문서는 빈 줄을 걷어 냅니다. */
@@ -27,8 +27,7 @@ export default {
   async preview({ files, opts }) {
     const doc = await openDoc(files[0]);
     try {
-      let first = 0;
-      try { first = parsePages(opts.pages, doc.numPages)[0]; } catch { /* 적는 중일 수 있음 */ }
+      const first = exportPages(opts.pages, doc.numPages)[0];
       const text = await readPage(doc, first + 1);
       return h('div', { class: 'cv-textprev' },
         h('div', { class: 'cv-textprev-cap' }, `${first + 1}쪽에서 찾은 글자`),
@@ -40,7 +39,7 @@ export default {
     const file = files[0];
     const doc = await openDoc(file);
     try {
-      const idx = parsePages(opts.pages, doc.numPages);
+      const idx = exportPages(opts.pages, doc.numPages);
       const parts = [];
       const empty = [];
       let count = 0;

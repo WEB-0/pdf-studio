@@ -1,6 +1,6 @@
 // PDF를 Word로 — 글자를 뽑아 문단으로 옮기거나(글자 위주), 쪽을 그림으로 넣거나(모양 그대로)
 import { baseName, UserError, tick } from '../core/files.js';
-import { openDoc, renderPage, parsePages, canvasBlob } from '../core/pdf.js';
+import { openDoc, renderPage, exportPages, canvasBlob } from '../core/pdf.js';
 import { lib } from '../core/libs.js';
 import { h } from '../core/dom.js';
 import { pageItems, joinItems } from './_cv-text.js';
@@ -214,8 +214,7 @@ export default {
   async preview({ files, opts }) {
     const doc = await openDoc(files[0]);
     try {
-      let first = 0;
-      try { first = parsePages(opts.pages, doc.numPages)[0]; } catch { /* 적는 중일 수 있음 */ }
+      const first = exportPages(opts.pages, doc.numPages)[0];
       if (opts.mode === 'image') return await renderPage(doc, first + 1, { width: 900 });
       const { pages } = await readModel(doc, [first]);
       const paras = pages[0].paras;
@@ -230,7 +229,7 @@ export default {
     const file = files[0];
     const doc = await openDoc(file);
     try {
-      const idx = parsePages(opts.pages, doc.numPages);
+      const idx = exportPages(opts.pages, doc.numPages);
       progress(null, 'Word 도구를 불러오는 중');
       const D = await lib.docx();
       const { docx, note } = opts.mode === 'image'

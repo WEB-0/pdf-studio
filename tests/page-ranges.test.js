@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { UserError } from '../js/core/files.js';
-import { parsePages } from '../js/core/pdf.js';
+import { parsePages, exportPages } from '../js/core/pdf.js';
 import { splitRanges } from '../js/tools/split.js';
 
 test('전각 숫자와 쉼표, 문서에서 복사한 여러 범위 기호를 읽는다', () => {
@@ -66,4 +66,14 @@ test('PDF 나누기에서 없는 쪽이나 단독 기호를 다른 범위로 바
   }
   assert.deepEqual(splitRanges('8-, -2, 전체', 8).map(g => g.pages),
     [[7], [0, 1], [0, 1, 2, 3, 4, 5, 6, 7]]);
+});
+
+test('문서 변환은 빈칸과 열린 범위를 허용하고 일부만 유효한 범위는 거부한다', () => {
+  for (const value of [undefined, '', '  ', '전체']) {
+    assert.deepEqual(exportPages(value, 3), [0, 1, 2]);
+  }
+  assert.deepEqual(exportPages('3-1, 2-', 3), [2, 1, 0, 1, 2]);
+  for (const value of ['1-4', '4-1', '1,4', '4-', '-']) {
+    assert.throws(() => exportPages(value, 3), UserError);
+  }
 });

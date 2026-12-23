@@ -233,6 +233,11 @@ export function parsePages(str, total, { strict = false } = {}) {
   return out;
 }
 
+// 변환할 쪽을 비우면 전체를 선택하되, 입력한 번호는 모두 실제 쪽이어야 한다.
+export function exportPages(value, total) {
+  return parsePages(String(value ?? '').trim() || '전체', total, { strict: true });
+}
+
 /** 번호 배열을 "1-3, 5" 같은 문자열로 */
 export function formatPages(indices) {
   const a = [...new Set(indices)].sort((x, y) => x - y);

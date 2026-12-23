@@ -1,6 +1,6 @@
 // PDF를 PPT로 — 쪽마다 그림 한 장짜리 슬라이드로
 import { baseName, UserError, tick, MIME } from '../core/files.js';
-import { openDoc, renderPage, pageText, parsePages } from '../core/pdf.js';
+import { openDoc, renderPage, pageText, exportPages } from '../core/pdf.js';
 import { newCanvas } from '../core/image.js';
 import { lib } from '../core/libs.js';
 
@@ -42,8 +42,7 @@ export default {
   async preview({ files, opts }) {
     const doc = await openDoc(files[0]);
     try {
-      let first = 0;
-      try { first = parsePages(opts.pages, doc.numPages)[0]; } catch { /* 적는 중일 수 있음 */ }
+      const first = exportPages(opts.pages, doc.numPages)[0];
       const [sw, sh] = await slideSize(doc, opts.size, first + 1);
       const W = 1120, H = Math.round(W * sh / sw);
       const page = await renderPage(doc, first + 1, { width: W });
@@ -60,7 +59,7 @@ export default {
     const file = files[0], base = baseName(file.name);
     const doc = await openDoc(file);
     try {
-      const idx = parsePages(opts.pages, doc.numPages);
+      const idx = exportPages(opts.pages, doc.numPages);
       if (idx.length > 400) throw new UserError('한 번에 400쪽까지만 바꿀 수 있습니다. 쪽 범위를 나눠 주세요.');
       progress(null, '슬라이드 도구를 불러오는 중');
       const PptxGenJS = await lib.pptx();

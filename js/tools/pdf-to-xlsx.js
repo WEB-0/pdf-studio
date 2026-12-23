@@ -1,6 +1,6 @@
 // PDF 표를 Excel로 — 글자의 위치를 보고 행과 열을 나눠 칸에 옮깁니다
 import { baseName, UserError, tick } from '../core/files.js';
-import { openDoc, parsePages } from '../core/pdf.js';
+import { openDoc, exportPages } from '../core/pdf.js';
 import { lib } from '../core/libs.js';
 import { h } from '../core/dom.js';
 import { pageItems, groupRows, joinItems, median } from './_cv-text.js';
@@ -106,8 +106,7 @@ const def = {
   async preview({ files, opts }) {
     const doc = await openDoc(files[0]);
     try {
-      let first = 0;
-      try { first = parsePages(opts.pages, doc.numPages)[0]; } catch { /* 적는 중일 수 있음 */ }
+      const first = exportPages(opts.pages, doc.numPages)[0];
       const [pg] = await readTables(doc, [first], false);
       if (!pg.grid.length) return h('p', { class: 'muted' }, `${first + 1}쪽에는 옮길 글자가 없습니다.`);
       const rows = pg.grid.slice(0, 40);
@@ -121,7 +120,7 @@ const def = {
     const file = files[0], base = baseName(file.name);
     const doc = await openDoc(file);
     try {
-      const idx = [...new Set(parsePages(opts.pages, doc.numPages))];
+      const idx = [...new Set(exportPages(opts.pages, doc.numPages))];
       const one = opts.sheets === 'one';
       const pages = (await readTables(doc, idx, one, (f, m) => progress(f * 0.9, m))).filter(p => p.grid.length);
       if (!pages.length) throw new UserError('옮길 수 있는 글자가 없습니다. 스캔한 문서라면 ‘글자 인식 (OCR)’ 도구를 먼저 써 주세요.');
