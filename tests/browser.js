@@ -15,6 +15,7 @@ import headerFooter from '../js/tools/header-footer.js';
 import pageNumbers from '../js/tools/page-numbers.js';
 import merge from '../js/tools/merge.js';
 import organize from '../js/tools/organize.js';
+import { plan as imagePlan } from '../js/tools/image-resize.js';
 import split from '../js/tools/split.js';
 import { normOutputs, zipOutputs } from '../js/core/files.js';
 import { lib } from '../js/core/libs.js';
@@ -273,6 +274,10 @@ async function extractedTextSummary(PDFDocument) {
 }
 
 async function selectedPreview(PDFDocument) {
+  const box = { basis:'exact', width:100, height:100, fit:'cover' };
+  check(imagePlan(200,100,box).dx===-50 && imagePlan(200,100,{...box,anchor:'right'}).dx===-100,
+    '가로 사진에서 오른쪽 가장자리를 남기며 자르기');
+  check(imagePlan(200,100,{...box,fit:'pad',anchor:'bottom'}).dy===50,'여백 안에서 아래 정렬');
   for (const range of ['2-7', '7-2', '-', ' ', '1, 4-9']) {
     let error;
     try { cropTargets(range, 4); } catch (e) { error = e; }
