@@ -1,3 +1,4 @@
+import { uiText } from '../lang.js';
 // 배경 투명하게 — 도장·서명 스캔의 종이 배경을 지워 투명 PNG로
 import { h, icon, toast, debounce, clamp } from '../core/dom.js';
 import { baseName, describeError, tick, UserError } from '../core/files.js';
@@ -176,13 +177,13 @@ async function open(files, api) {
 
   const sw = h('span', { class: 'ix-bgsw' });
   const bgLab = h('span', { class: 'muted' });
-  const pickBtn = h('button', { type: 'button', class: 'btn btn-sm', onclick: () => setPick(!picking) }, '배경색 찍기');
-  const autoBtn = h('button', { type: 'button', class: 'btn btn-sm', onclick: () => { bg = null; syncBg(); update(); } }, '자동');
-  const bgRow = h('div', { class: 'field' }, h('div', { class: 'lab' }, h('span', null, '지울 배경색')), h('div', { class: 'ix-bgrow' }, sw, bgLab, pickBtn, autoBtn));
-  function syncBg() { sw.style.background = hex(bg || autoBg); bgLab.textContent = bg ? '직접 찍은 색' : '자동으로 찾은 색'; autoBtn.hidden = !bg; }
+  const pickBtn = h('button', { type: 'button', class: 'btn btn-sm', onclick: () => setPick(!picking) }, uiText('배경색 찍기'));
+  const autoBtn = h('button', { type: 'button', class: 'btn btn-sm', onclick: () => { bg = null; syncBg(); update(); } }, uiText('자동'));
+  const bgRow = h('div', { class: 'field' }, h('div', { class: 'lab' }, h('span', null, uiText('지울 배경색'))), h('div', { class: 'ix-bgrow' }, sw, bgLab, pickBtn, autoBtn));
+  function syncBg() { sw.style.background = hex(bg || autoBg); bgLab.textContent = bg ? uiText('직접 찍은 색') : uiText('자동으로 찾은 색'); autoBtn.hidden = !bg; }
   function setPick(on) {
     picking = on; pickBtn.classList.toggle('on', on); wrap.classList.toggle('pick', on);
-    tip.textContent = on ? '사진에서 지울 배경색이 있는 곳을 눌러 주세요.' : '';
+    tip.textContent = on ? uiText('사진에서 지울 배경색이 있는 곳을 눌러 주세요.') : '';
     refresh();
   }
   view.addEventListener('click', e => {
@@ -197,19 +198,19 @@ async function open(files, api) {
 
   const isC = o => o.mode === 'color', isS = o => o.mode === 'stamp', isG = o => o.mode === 'sign';
   const form = optionsForm([
-    { id: 'mode', type: 'seg', label: '방법', default: guessMode(it.prev), choices: [['color', '배경색 지우기'], ['stamp', '도장'], ['sign', '서명']] },
-    { type: 'note', label: '붉은 인주만 남기고 종이와 검은 글자는 지웁니다.', showIf: isS },
-    { type: 'note', label: '펜으로 쓴 어두운 선만 남깁니다. 종이의 그림자나 얼룩은 걸러냅니다.', showIf: isG },
-    { id: 'tol', type: 'range', label: '허용 범위', min: 1, max: 100, default: 18, showIf: isC, hint: '높이면 배경과 비슷한 색까지 더 많이 지웁니다.' },
-    { id: 'feather', type: 'range', label: '경계 부드럽게', min: 0, max: 50, default: 12, showIf: isC },
-    { id: 'connected', type: 'check', label: '바깥과 이어진 배경만 지우기', hint: '그림 안쪽의 같은 색은 남깁니다. 끄면 같은 색을 모두 지웁니다.', default: true, showIf: isC },
-    { id: 'redTol', type: 'range', label: '남길 범위', min: 0, max: 100, default: 50, showIf: isS, hint: '높이면 연한 붉은색까지 남깁니다.' },
-    { id: 'redGain', type: 'range', label: '진하기', min: 0, max: 100, default: 50, showIf: isS },
-    { id: 'uniform', type: 'check', label: '색을 인주색으로 고르게', hint: '흐리거나 얼룩진 도장을 선명한 붉은색으로 맞춥니다.', default: false, showIf: isS },
-    { id: 'dark', type: 'range', label: '선 굵기·진하기', min: 0, max: 100, default: 50, showIf: isG },
-    { id: 'ink', type: 'seg', label: '잉크 색', default: 'orig', choices: [['orig', '원래 색'], ['black', '검정'], ['blue', '파랑']], showIf: isG },
-    { id: 'trim', type: 'check', label: '여백 자동으로 잘라내기', default: true },
-    { id: 'pbg', type: 'seg', label: '미리 보기 배경', default: 'checker', choices: [['checker', '투명 무늬'], ['white', '흰색'], ['paper', '문서색'], ['dark', '어두운색']] },
+    { id: 'mode', type: 'seg', label: uiText('방법'), default: guessMode(it.prev), choices: [['color', uiText('배경색 지우기')], ['stamp', uiText('도장')], ['sign', uiText('서명')]] },
+    { type: 'note', label: uiText('붉은 인주만 남기고 종이와 검은 글자는 지웁니다.'), showIf: isS },
+    { type: 'note', label: uiText('펜으로 쓴 어두운 선만 남깁니다. 종이의 그림자나 얼룩은 걸러냅니다.'), showIf: isG },
+    { id: 'tol', type: 'range', label: uiText('허용 범위'), min: 1, max: 100, default: 18, showIf: isC, hint: uiText('높이면 배경과 비슷한 색까지 더 많이 지웁니다.') },
+    { id: 'feather', type: 'range', label: uiText('경계 부드럽게'), min: 0, max: 50, default: 12, showIf: isC },
+    { id: 'connected', type: 'check', label: uiText('바깥과 이어진 배경만 지우기'), hint: uiText('그림 안쪽의 같은 색은 남깁니다. 끄면 같은 색을 모두 지웁니다.'), default: true, showIf: isC },
+    { id: 'redTol', type: 'range', label: uiText('남길 범위'), min: 0, max: 100, default: 50, showIf: isS, hint: uiText('높이면 연한 붉은색까지 남깁니다.') },
+    { id: 'redGain', type: 'range', label: uiText('진하기'), min: 0, max: 100, default: 50, showIf: isS },
+    { id: 'uniform', type: 'check', label: uiText('색을 인주색으로 고르게'), hint: uiText('흐리거나 얼룩진 도장을 선명한 붉은색으로 맞춥니다.'), default: false, showIf: isS },
+    { id: 'dark', type: 'range', label: uiText('선 굵기·진하기'), min: 0, max: 100, default: 50, showIf: isG },
+    { id: 'ink', type: 'seg', label: uiText('잉크 색'), default: 'orig', choices: [['orig', uiText('원래 색')], ['black', uiText('검정')], ['blue', uiText('파랑')]], showIf: isG },
+    { id: 'trim', type: 'check', label: uiText('여백 자동으로 잘라내기'), default: true },
+    { id: 'pbg', type: 'seg', label: uiText('미리 보기 배경'), default: 'checker', choices: [['checker', uiText('투명 무늬')], ['white', uiText('흰색')], ['paper', uiText('문서색')], ['dark', uiText('어두운색')]] },
   ], {}, (v, id) => {
     if (id === 'pbg') return setBg();
     bgRow.hidden = !isC(v);
@@ -229,30 +230,30 @@ async function open(files, api) {
   }, 80);
 
   const tip = h('span', { class: 'ix-tip' });
-  const hold = holdButton('원본과 비교', () => { holding = true; refresh(); }, () => { holding = false; refresh(); });
+  const hold = holdButton(uiText('원본과 비교'), () => { holding = true; refresh(); }, () => { holding = false; refresh(); });
 
   async function run() {
     try {
       const o = opts();
       const outputs = await api.busy(async progress => {
-        progress(null, '배경을 지우는 중');
+        progress(null, uiText('배경을 지우는 중'));
         await tick();
         const full = await fileToCanvas(it.file);
         const out = removeBg(full, { ...o, trim: false });
         const cut = trimCanvas(out);
         const fin = o.trim ? cut : out;
-        if (!cut) throw new UserError('남은 부분이 없습니다. 범위를 조절한 뒤 다시 해 주세요.');
-        return [{ name: `${baseName(it.file.name)}_투명.png`, blob: await encode(fin, 'png'), note: `${fin.width}×${fin.height}px` }];
-      }, '배경을 지우고 있어요…');
-      api.result(outputs, { inputs: [it.file], note: '배경이 투명한 PNG입니다. 한글·워드 문서나 ‘PDF 서명·도장 넣기’에 그대로 올려 쓸 수 있어요.' });
+        if (!cut) throw new UserError(uiText('남은 부분이 없습니다. 범위를 조절한 뒤 다시 해 주세요.'));
+        return [{ name: uiText`${baseName(it.file.name)}_투명.png`, blob: await encode(fin, 'png'), note: `${fin.width}×${fin.height}px` }];
+      }, uiText('배경을 지우고 있어요…'));
+      api.result(outputs, { inputs: [it.file], note: uiText('배경이 투명한 PNG입니다. 한글·워드 문서나 ‘PDF 서명·도장 넣기’에 그대로 올려 쓸 수 있어요.') });
     } catch (e) { console.error(e); toast(describeError(e), 'error', 6000); }
   }
 
   const main = h('div', { class: 'work-main' }, h('div', { class: 'panel ix-pane' }, h('div', { class: 'ix-bar' }, tip, h('span', { class: 'spacer' }), hold), wrap));
   const side = h('aside', { class: 'work-side ix-side' },
-    h('div', { class: 'panel' }, h('div', { class: 'panel-h' }, '지우는 방법'), form.el,
-      h('button', { class: 'btn btn-primary btn-lg btn-block', onclick: run }, icon('download'), '투명 PNG로 저장'),
-      h('button', { class: 'btn btn-block ix-again', onclick: api.reset }, '다른 이미지')));
+    h('div', { class: 'panel' }, h('div', { class: 'panel-h' }, uiText('지우는 방법')), form.el,
+      h('button', { class: 'btn btn-primary btn-lg btn-block', onclick: run }, icon('download'), uiText('투명 PNG로 저장')),
+      h('button', { class: 'btn btn-block ix-again', onclick: api.reset }, uiText('다른 이미지'))));
   const el = h('div', { class: 'work' }, main, side);
   syncBg(); setBg(); paint(it.prev); update();
   return { el, shown: fit, destroy: () => fit.stop() };
@@ -260,11 +261,11 @@ async function open(files, api) {
 
 export default {
   help: [
-    '도장·서명을 찍거나 스캔한 이미지를 넣습니다.',
-    '‘배경색 지우기 / 도장 / 서명’ 가운데 알맞은 방법을 고르고 미리 보기를 보며 범위를 맞춥니다.',
-    '‘투명 PNG로 저장’을 누르면 배경이 투명한 이미지가 만들어집니다.',
+    uiText('도장·서명을 찍거나 스캔한 이미지를 넣습니다.'),
+    uiText('‘배경색 지우기 / 도장 / 서명’ 가운데 알맞은 방법을 고르고 미리 보기를 보며 범위를 맞춥니다.'),
+    uiText('‘투명 PNG로 저장’을 누르면 배경이 투명한 이미지가 만들어집니다.'),
   ],
   mount(root, ctx) {
-    imageShell(root, ctx, { open, title: '배경을 지울 이미지를 골라 주세요', hint: '도장·서명·로고처럼 배경이 단순한 이미지에 알맞습니다. Ctrl+V 로 붙여 넣어도 됩니다.' });
+    imageShell(root, ctx, { open, title: uiText('배경을 지울 이미지를 골라 주세요'), hint: uiText('도장·서명·로고처럼 배경이 단순한 이미지에 알맞습니다. Ctrl+V 로 붙여 넣어도 됩니다.') });
   },
 };

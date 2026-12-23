@@ -1,3 +1,4 @@
+import { uiText } from '../lang.js';
 // PDF 용량 줄이기 — 문서 속 사진만 다시 압축하거나(글자는 그대로), 쪽 전체를 이미지로 바꿉니다.
 import { baseName, fmtBytes, tick } from '../core/files.js';
 import { loadPdf, pdfBytes, qpdf, rasterizePdf, savePdf } from '../core/pdf.js';
@@ -75,7 +76,7 @@ async function shrinkImages(doc, lv, progress) {
   let changed = 0;
   for (let i = 0; i < list.length; i++) {
     const [ref, st] = list[i];
-    progress(i / list.length, `사진 ${i + 1} / ${list.length}장 줄이는 중`);
+    progress(i / list.length, uiText`사진 ${i + 1} / ${list.length}장 줄이는 중`);
     try {
       const r = await shrinkOne(st, lv);
       if (r) { ctx.assign(ref, PDFRawStream.of(r.dict, r.bytes)); changed++; }
@@ -112,48 +113,48 @@ async function compressOne(file, opts, progress) {
   let bytes, tip;
   if (opts.method === 'raster') {
     bytes = await rasterizePdf(file, { dpi: lv.dpi, quality: lv.rq, progress: (f, m) => progress(f * 0.95, m) });
-    tip = '쪽 전체를 이미지로 바꿨습니다. 글자 검색이 필요하면 ‘글자 인식(OCR)’을 이어서 쓰세요.';
+    tip = uiText('쪽 전체를 이미지로 바꿨습니다. 글자 검색이 필요하면 ‘글자 인식(OCR)’을 이어서 쓰세요.');
   } else {
     let doc = null;
     try { doc = await loadPdf(file); } catch { /* pdf-lib 이 못 여는 문서는 구조만 다시 압축 */ }
     if (doc) {
       const r = await shrinkImages(doc, lv, (f, m) => progress(f * 0.8, m));
       stripInfo(doc, opts.strip);
-      progress(0.85, '저장 중');
+      progress(0.85, uiText('저장 중'));
       bytes = await savePdf(doc);
-      tip = r.total ? `사진 ${r.total}장 가운데 ${r.changed}장을 줄였습니다.` : '줄일 사진이 없는 문서라 구조만 다시 압축했습니다.';
+      tip = r.total ? uiText`사진 ${r.total}장 가운데 ${r.changed}장을 줄였습니다.` : uiText('줄일 사진이 없는 문서라 구조만 다시 압축했습니다.');
     } else bytes = await pdfBytes(file);
-    progress(0.92, '구조 정리 중');
+    progress(0.92, uiText('구조 정리 중'));
     bytes = await repack(bytes);
   }
   if (bytes.length >= file.size) {
     return {
-      name: file.name, blob: file, note: '더 줄일 수 없어 원본 그대로',
+      name: file.name, blob: file, note: uiText('더 줄일 수 없어 원본 그대로'),
       tip: opts.method === 'raster'
-        ? '이미지로 바꾸면 오히려 커지는 문서입니다. ‘사진만 줄이기’ 방식을 써 보세요.'
-        : '이미 충분히 작은 문서입니다. 스캔본이라면 ‘쪽 전체를 이미지로’ 방식을, 더 줄여야 하면 ‘강하게’를 골라 보세요.',
+        ? uiText('이미지로 바꾸면 오히려 커지는 문서입니다. ‘사진만 줄이기’ 방식을 써 보세요.')
+        : uiText('이미 충분히 작은 문서입니다. 스캔본이라면 ‘쪽 전체를 이미지로’ 방식을, 더 줄여야 하면 ‘강하게’를 골라 보세요.'),
     };
   }
-  return { name: `${baseName(file.name)}_줄임.pdf`, bytes, note: `${fmtBytes(file.size)} → ${fmtBytes(bytes.length)}`, tip };
+  return { name: uiText`${baseName(file.name)}_줄임.pdf`, bytes, note: `${fmtBytes(file.size)} → ${fmtBytes(bytes.length)}`, tip };
 }
 
 export default {
   multiple: true,
   sortable: false,
   saving: true,
-  dropTitle: '용량을 줄일 PDF를 골라 주세요',
-  dropHint: '여러 개를 한꺼번에 넣을 수 있어요.',
-  action: '용량 줄이기',
+  dropTitle: uiText('용량을 줄일 PDF를 골라 주세요'),
+  dropHint: uiText('여러 개를 한꺼번에 넣을 수 있어요.'),
+  action: uiText('용량 줄이기'),
   help: [
-    'PDF를 넣습니다(여러 개 가능).',
-    '보통은 ‘사진만 줄이기’로 충분합니다. 글자와 도형은 선명한 그대로 남습니다.',
-    '스캔한 문서인데 잘 줄지 않으면 ‘쪽 전체를 이미지로’ 방식을 써 보세요.',
+    uiText('PDF를 넣습니다(여러 개 가능).'),
+    uiText('보통은 ‘사진만 줄이기’로 충분합니다. 글자와 도형은 선명한 그대로 남습니다.'),
+    uiText('스캔한 문서인데 잘 줄지 않으면 ‘쪽 전체를 이미지로’ 방식을 써 보세요.'),
   ],
   options: [
-    { id: 'level', type: 'seg', label: '줄이는 정도', default: 'mid', choices: [['low', '약하게'], ['mid', '보통'], ['high', '강하게']], hint: '약하게는 화질 우선, 강하게는 용량 우선입니다. 먼저 ‘보통’으로 해 보세요.' },
-    { id: 'method', type: 'select', label: '방식', default: 'images', choices: [['images', '글자는 그대로, 사진만 줄이기 (권장)'], ['raster', '스캔본 전용: 쪽 전체를 이미지로']] },
-    { type: 'note', warn: true, label: '쪽 전체가 이미지로 바뀌어 글자 검색·복사가 되지 않고, 글자가 조금 흐려집니다. 스캔한 문서에만 쓰세요.', showIf: o => o.method === 'raster' },
-    { id: 'strip', type: 'check', label: '문서 정보 지우기', hint: '만든 사람·만든 프로그램 같은 숨은 정보를 함께 지웁니다.', default: false, showIf: o => o.method !== 'raster' },
+    { id: 'level', type: 'seg', label: uiText('줄이는 정도'), default: 'mid', choices: [['low', uiText('약하게')], ['mid', uiText('보통')], ['high', uiText('강하게')]], hint: uiText('약하게는 화질 우선, 강하게는 용량 우선입니다. 먼저 ‘보통’으로 해 보세요.') },
+    { id: 'method', type: 'select', label: uiText('방식'), default: 'images', choices: [['images', uiText('글자는 그대로, 사진만 줄이기 (권장)')], ['raster', uiText('스캔본 전용: 쪽 전체를 이미지로')]] },
+    { type: 'note', warn: true, label: uiText('쪽 전체가 이미지로 바뀌어 글자 검색·복사가 되지 않고, 글자가 조금 흐려집니다. 스캔한 문서에만 쓰세요.'), showIf: o => o.method === 'raster' },
+    { id: 'strip', type: 'check', label: uiText('문서 정보 지우기'), hint: uiText('만든 사람·만든 프로그램 같은 숨은 정보를 함께 지웁니다.'), default: false, showIf: o => o.method !== 'raster' },
   ],
   resultNote: outs => (outs.length === 1 ? outs[0].tip : null),
   async run({ files, opts, progress }) {

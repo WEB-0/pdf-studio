@@ -1,3 +1,4 @@
+import { uiText } from '../lang.js';
 // 이미지 나누기 — 칸으로 나누거나, 긴 캡처를 일정 높이·너비마다 자르기
 import { ACCEPT, baseName, padNum, tick, UserError } from '../core/files.js';
 import { fileToCanvas, newCanvas, encode } from '../core/image.js';
@@ -9,9 +10,9 @@ const isGrid = o => o.mode === 'grid';
 /** 한 방향을 길이 size 조각으로(겹침 포함) 나눈 [시작, 길이] 목록 */
 function strips(total, size, overlap) {
   size = Math.round(size);
-  if (!(size >= 10)) throw new UserError('조각 크기를 10px 이상으로 정해 주세요.');
+  if (!(size >= 10)) throw new UserError(uiText('조각 크기를 10px 이상으로 정해 주세요.'));
   overlap = Math.max(0, Math.round(overlap || 0));
-  if (overlap >= size) throw new UserError('겹치는 부분은 조각 크기보다 작아야 합니다.');
+  if (overlap >= size) throw new UserError(uiText('겹치는 부분은 조각 크기보다 작아야 합니다.'));
   const step = size - overlap, list = [];
   for (let p = 0; p < total; p += step) {
     list.push([p, Math.min(size, total - p)]);
@@ -25,8 +26,8 @@ function pieces(w, h, o) {
   let xs = [[0, w]], ys = [[0, h]];
   if (isGrid(o)) {
     const cols = Math.max(1, Math.round(+o.cols || 1)), rows = Math.max(1, Math.round(+o.rows || 1));
-    if (cols * rows < 2) throw new UserError('가로나 세로 칸 수를 2 이상으로 정해 주세요.');
-    if (cols > w || rows > h) throw new UserError('칸 수가 이미지 크기보다 많습니다.');
+    if (cols * rows < 2) throw new UserError(uiText('가로나 세로 칸 수를 2 이상으로 정해 주세요.'));
+    if (cols > w || rows > h) throw new UserError(uiText('칸 수가 이미지 크기보다 많습니다.'));
     const cut = (n, total) => Array.from({ length: n }, (_, i) => { const a = Math.round(i * total / n); return [a, Math.round((i + 1) * total / n) - a]; });
     xs = cut(cols, w); ys = cut(rows, h);
   } else if (o.mode === 'width') {
@@ -35,7 +36,7 @@ function pieces(w, h, o) {
     ys = strips(h, o.a4 ? w * 297 / 210 : o.pieceH, o.overlap);
   }
   const n = xs.length * ys.length;
-  if (n > MAX_PIECES) throw new UserError(`조각이 ${n}개나 됩니다. 조각 크기를 키우거나 칸 수를 줄여 주세요(최대 ${MAX_PIECES}개).`);
+  if (n > MAX_PIECES) throw new UserError(uiText`조각이 ${n}개나 됩니다. 조각 크기를 키우거나 칸 수를 줄여 주세요(최대 ${MAX_PIECES}개).`);
   const both = xs.length > 1 && ys.length > 1;
   const list = [];
   ys.forEach(([y, hh], r) => xs.forEach(([x, ww], c) => {
@@ -48,22 +49,22 @@ export default {
   accept: ACCEPT.image,
   multiple: true,
   sortable: false,
-  dropTitle: '나눌 이미지를 골라 주세요',
-  dropHint: '긴 화면 캡처나 큰 그림을 여러 조각으로 나눕니다.',
-  action: '나누기',
+  dropTitle: uiText('나눌 이미지를 골라 주세요'),
+  dropHint: uiText('긴 화면 캡처나 큰 그림을 여러 조각으로 나눕니다.'),
+  action: uiText('나누기'),
   help: [
-    '이미지를 넣습니다. 여러 장을 넣으면 모두 같은 방법으로 나눕니다.',
-    '칸 수로 나누거나, 긴 캡처는 ‘일정 높이마다’를 골라 A4 비율로 자를 수 있습니다.',
-    '미리 보기의 점선을 확인한 뒤 조각들을 ZIP으로 받습니다.',
+    uiText('이미지를 넣습니다. 여러 장을 넣으면 모두 같은 방법으로 나눕니다.'),
+    uiText('칸 수로 나누거나, 긴 캡처는 ‘일정 높이마다’를 골라 A4 비율로 자를 수 있습니다.'),
+    uiText('미리 보기의 점선을 확인한 뒤 조각들을 ZIP으로 받습니다.'),
   ],
   options: [
-    { id: 'mode', type: 'seg', label: '나누는 방법', default: 'grid', choices: [['grid', '칸으로'], ['height', '일정 높이마다'], ['width', '일정 너비마다']] },
-    { id: 'cols', type: 'number', label: '가로 칸 수', default: 2, min: 1, max: 20, showIf: isGrid },
-    { id: 'rows', type: 'number', label: '세로 칸 수', default: 2, min: 1, max: 20, showIf: isGrid },
-    { id: 'a4', type: 'check', label: 'A4 종이 비율로 자르기', hint: '조각 높이를 너비의 1.414배로 맞춥니다. 긴 캡처를 인쇄할 때 편합니다.', default: false, showIf: o => o.mode === 'height' },
-    { id: 'pieceH', type: 'number', label: '조각 높이', default: 1500, min: 10, max: 30000, step: 10, unit: 'px', showIf: o => o.mode === 'height' && !o.a4 },
-    { id: 'pieceW', type: 'number', label: '조각 너비', default: 1000, min: 10, max: 30000, step: 10, unit: 'px', showIf: o => o.mode === 'width' },
-    { id: 'overlap', type: 'number', label: '겹치는 부분', default: 0, min: 0, max: 2000, step: 10, unit: 'px', showIf: o => !isGrid(o), hint: '잘린 자리의 글줄이 끊기지 않게, 앞 조각의 끝을 다음 조각에 조금 되풀이합니다.' },
+    { id: 'mode', type: 'seg', label: uiText('나누는 방법'), default: 'grid', choices: [['grid', uiText('칸으로')], ['height', uiText('일정 높이마다')], ['width', uiText('일정 너비마다')]] },
+    { id: 'cols', type: 'number', label: uiText('가로 칸 수'), default: 2, min: 1, max: 20, showIf: isGrid },
+    { id: 'rows', type: 'number', label: uiText('세로 칸 수'), default: 2, min: 1, max: 20, showIf: isGrid },
+    { id: 'a4', type: 'check', label: uiText('A4 종이 비율로 자르기'), hint: uiText('조각 높이를 너비의 1.414배로 맞춥니다. 긴 캡처를 인쇄할 때 편합니다.'), default: false, showIf: o => o.mode === 'height' },
+    { id: 'pieceH', type: 'number', label: uiText('조각 높이'), default: 1500, min: 10, max: 30000, step: 10, unit: 'px', showIf: o => o.mode === 'height' && !o.a4 },
+    { id: 'pieceW', type: 'number', label: uiText('조각 너비'), default: 1000, min: 10, max: 30000, step: 10, unit: 'px', showIf: o => o.mode === 'width' },
+    { id: 'overlap', type: 'number', label: uiText('겹치는 부분'), default: 0, min: 0, max: 2000, step: 10, unit: 'px', showIf: o => !isGrid(o), hint: uiText('잘린 자리의 글줄이 끊기지 않게, 앞 조각의 끝을 다음 조각에 조금 되풀이합니다.') },
   ],
   async preview({ files, opts }) {
     let small = await smallCanvas(files[0], 1600, fileToCanvas);
@@ -102,7 +103,7 @@ export default {
       ctx.fillStyle = '#fff';
       ctx.fillText(label, x + u * 3 + fs * 0.35, y + u * 3 + fs * 0.28);
     });
-    c.title = `${w}×${h}px → ${list.length}조각`;
+    c.title = uiText`${w}×${h}px → ${list.length}조각`;
     return previewFrame(c, true, cls);
   },
   async run({ files, opts, progress }) {
@@ -114,7 +115,7 @@ export default {
       const list = pieces(src.width, src.height, opts);
       for (let j = 0; j < list.length; j++) {
         const p = list[j];
-        progress((i + j / list.length) / files.length, files.length > 1 ? `${i + 1} / ${files.length}장 · ${j + 1}번째 조각` : `${j + 1} / ${list.length}조각`);
+        progress((i + j / list.length) / files.length, files.length > 1 ? uiText`${i + 1} / ${files.length}장 · ${j + 1}번째 조각` : uiText`${j + 1} / ${list.length}조각`);
         const c = newCanvas(p.w, p.h);
         c.getContext('2d').drawImage(src, p.x, p.y, p.w, p.h, 0, 0, p.w, p.h);
         out.push({ name: `${baseName(f.name)}_${p.tag}.${fmt}`, blob: await encode(c, fmt, 0.92), note: `${p.w}×${p.h}` });

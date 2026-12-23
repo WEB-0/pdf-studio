@@ -1,3 +1,4 @@
+import { uiText } from '../lang.js';
 // 한글(HWP·HWPX)을 PDF로 — rhwp 로 문서를 그려서 PDF·이미지로 저장하거나 인쇄합니다
 import { baseName, readBytes, padNum, UserError, describeError, tick } from '../core/files.js';
 import { newPdf, savePdf, exportPages, canvasBlob } from '../core/pdf.js';
@@ -8,7 +9,7 @@ import { dropzone, optionsForm, withProgress, showResult } from '../core/ui.js';
 import { frameHtml, makeFrame, printFrame } from './_cv-print.js';
 
 const ACCEPT = '.hwp,.hwpx';
-const LOADING = '한글 문서 엔진을 불러오는 중… (처음 한 번, 약 8MB)';
+const LOADING = uiText('한글 문서 엔진을 불러오는 중… (처음 한 번, 약 8MB)');
 
 /** 문서를 엽니다. → { doc, count, sizes: [{ w, h }] (px, 96dpi), fonts } */
 async function openHwp(file) {
@@ -19,11 +20,11 @@ async function openHwp(file) {
   catch (e) {
     const m = String(e?.message || e);
     throw new UserError(/암호|password|encrypt/i.test(m)
-      ? '암호가 걸린 한글 문서는 열 수 없습니다. 한글 프로그램에서 암호를 푼 뒤 다시 넣어 주세요.'
-      : `한글 문서를 열지 못했습니다. 파일이 손상되었거나 지원하지 않는 형식일 수 있습니다. (${m.slice(0, 120)})`);
+      ? uiText('암호가 걸린 한글 문서는 열 수 없습니다. 한글 프로그램에서 암호를 푼 뒤 다시 넣어 주세요.')
+      : uiText`한글 문서를 열지 못했습니다. 파일이 손상되었거나 지원하지 않는 형식일 수 있습니다. (${m.slice(0, 120)})`);
   }
   const count = doc.pageCount();
-  if (!count) { doc.free(); throw new UserError('쪽이 없는 문서입니다.'); }
+  if (!count) { doc.free(); throw new UserError(uiText('쪽이 없는 문서입니다.')); }
   const sizes = [];
   for (let i = 0; i < count; i++) {
     let w = 793.7, hgt = 1122.5;
@@ -72,7 +73,7 @@ async function pageCanvas(hw, i, dpi) {
 async function toPdf(hw, idx, dpi, progress) {
   const pdf = await newPdf();
   for (let k = 0; k < idx.length; k++) {
-    progress(k / idx.length, `${k + 1} / ${idx.length}쪽 그리는 중`);
+    progress(k / idx.length, uiText`${k + 1} / ${idx.length}쪽 그리는 중`);
     const i = idx[k], c = await pageCanvas(hw, i, dpi);
     // JPEG 과 PNG 중 작은 쪽을 넣습니다(글자만 있는 쪽은 PNG 가 더 작고 또렷함).
     let blob = await canvasBlob(c, 'image/jpeg', 0.92), png = false;
@@ -84,14 +85,14 @@ async function toPdf(hw, idx, dpi, progress) {
     pdf.addPage([w, hgt]).drawImage(img, { x: 0, y: 0, width: w, height: hgt });
     await tick();
   }
-  progress(1, '저장 중');
+  progress(1, uiText('저장 중'));
   return savePdf(pdf);
 }
 
 async function toPngs(hw, idx, dpi, base, progress) {
   const out = [];
   for (let k = 0; k < idx.length; k++) {
-    progress(k / idx.length, `${k + 1} / ${idx.length}쪽 그리는 중`);
+    progress(k / idx.length, uiText`${k + 1} / ${idx.length}쪽 그리는 중`);
     const c = await pageCanvas(hw, idx[k], dpi);
     out.push({ name: `${base}_${padNum(idx[k] + 1, hw.count)}.png`, blob: await canvasBlob(c, 'image/png'), note: `${c.width}×${c.height}` });
     c.width = c.height = 0;
@@ -116,15 +117,15 @@ export async function buildPrintFrame(hw, idx, title) {
 }
 
 const OPTIONS = [
-  { id: 'pages', type: 'pages', label: '저장할 쪽', hint: '비워 두면 모든 쪽을 저장합니다.' },
-  { id: 'dpi', type: 'seg', label: '해상도', default: 200, choices: [[150, '150'], [200, '200'], [300, '300']], hint: '화면으로 볼 문서는 150, 인쇄할 문서는 300을 권합니다.' },
+  { id: 'pages', type: 'pages', label: uiText('저장할 쪽'), hint: uiText('비워 두면 모든 쪽을 저장합니다.') },
+  { id: 'dpi', type: 'seg', label: uiText('해상도'), default: 200, choices: [[150, '150'], [200, '200'], [300, '300']], hint: uiText('화면으로 볼 문서는 150, 인쇄할 문서는 300을 권합니다.') },
 ];
 
 export default {
   help: [
-    'HWP 또는 HWPX 파일을 넣으면 화면에 문서가 보입니다.',
-    '‘PDF로 저장’을 누르면 보이는 모양 그대로 PDF가 만들어집니다.',
-    'PDF에서 글자를 선택·검색해야 하면 ‘인쇄해서 PDF로 저장’을 쓰세요.',
+    uiText('HWP 또는 HWPX 파일을 넣으면 화면에 문서가 보입니다.'),
+    uiText('‘PDF로 저장’을 누르면 보이는 모양 그대로 PDF가 만들어집니다.'),
+    uiText('PDF에서 글자를 선택·검색해야 하면 ‘인쇄해서 PDF로 저장’을 쓰세요.'),
   ],
   // 화면 없이 실행(점검·다른 도구에서 넘겨받을 때): opts.output = 'pdf' | 'png'
   async run({ files, opts = {}, progress = () => {} }) {
@@ -150,7 +151,7 @@ export default {
     ctx.onCleanup(close);
 
     const drop = dropzone({
-      accept: ACCEPT, title: '한글 파일을 골라 주세요', hint: 'HWP · HWPX 파일을 여기로 끌어다 놓거나 눌러서 고르세요',
+      accept: ACCEPT, title: uiText('한글 파일을 골라 주세요'), hint: uiText('HWP · HWPX 파일을 여기로 끌어다 놓거나 눌러서 고르세요'),
       onFiles: fs => load(fs[0]),
     });
     const showDrop = () => { close(); file = null; fill(root, drop); };
@@ -159,7 +160,7 @@ export default {
       close();
       fill(root, drop);
       try {
-        hw = await withProgress(root, async p => { p(null, LOADING); const r = await openHwp(f); p(null, '문서를 여는 중'); return r; }, LOADING);
+        hw = await withProgress(root, async p => { p(null, LOADING); const r = await openHwp(f); p(null, uiText('문서를 여는 중')); return r; }, LOADING);
         file = f;
         showDoc();
       } catch (e) { console.error(e); toast(describeError(e), 'error', 7000); }
@@ -178,7 +179,7 @@ export default {
         try {
           const url = URL.createObjectURL(new Blob([hw.doc.renderPageSvg(+cell.dataset.i)], { type: 'image/svg+xml' }));
           urls.push(url);
-          cell.querySelector('.cv-page-in').append(h('img', { src: url, alt: `${+cell.dataset.i + 1}쪽`, draggable: false }));
+          cell.querySelector('.cv-page-in').append(h('img', { src: url, alt: uiText`${+cell.dataset.i + 1}쪽`, draggable: false }));
         } catch (err) { console.warn(err); }
       };
       io = new IntersectionObserver(es => {
@@ -202,25 +203,25 @@ export default {
       };
       const miss = missingFonts(hw.fonts);
       const side = h('aside', { class: 'work-side' }, h('div', { class: 'panel' },
-        h('div', { class: 'panel-h' }, '저장'),
+        h('div', { class: 'panel-h' }, uiText('저장')),
         form.el,
-        h('button', { class: 'btn btn-primary btn-lg btn-block', onclick: () => act('PDF를 만드는 중', async (idx, p) => ({ name: base + '.pdf', bytes: await toPdf(hw, idx, form.values.dpi, p), note: `${idx.length}쪽` })) }, icon('download'), 'PDF로 저장'),
+        h('button', { class: 'btn btn-primary btn-lg btn-block', onclick: () => act(uiText('PDF를 만드는 중'), async (idx, p) => ({ name: base + '.pdf', bytes: await toPdf(hw, idx, form.values.dpi, p), note: uiText`${idx.length}쪽` })) }, icon('download'), uiText('PDF로 저장')),
         h('div', { class: 'cv-actions' },
           h('button', {
-            class: 'btn btn-block', onclick: () => act('인쇄할 문서를 준비하는 중', async idx => {
+            class: 'btn btn-block', onclick: () => act(uiText('인쇄할 문서를 준비하는 중'), async idx => {
               printFrameEl?.remove();
               printFrameEl = await buildPrintFrame(hw, idx, base);
               printFrame(printFrameEl, base);
               return null;
             }),
-          }, icon('print'), '인쇄해서 PDF로 저장 (글자 선택 가능)'),
-          h('button', { class: 'btn btn-block', onclick: () => act('이미지를 만드는 중', (idx, p) => toPngs(hw, idx, form.values.dpi, base, p)) }, icon('image'), '이미지(PNG)로 저장')),
-        h('p', { class: 'note' }, '‘PDF로 저장’은 쪽을 그림으로 담습니다. 글자를 선택·검색할 수 있는 PDF가 필요하면 ‘인쇄해서 PDF로 저장’을 누르고, 인쇄 창의 ‘대상(프린터)’을 “PDF로 저장”으로 고르세요.'),
-        miss.length ? h('p', { class: 'note warn' }, `이 컴퓨터에 없는 글꼴: ${miss.slice(0, 6).join(', ')}${miss.length > 6 ? ' 등' : ''}. 비슷한 글꼴로 바뀌어 줄 바꿈이나 모양이 조금 달라질 수 있습니다.`) : null,
-        h('p', { class: 'hint' }, '복잡한 표·그림·수식이 있는 문서는 한글 프로그램에서 볼 때와 다르게 보일 수 있습니다. 저장하기 전에 왼쪽 미리 보기를 꼭 확인해 주세요.')));
+          }, icon('print'), uiText('인쇄해서 PDF로 저장 (글자 선택 가능)')),
+          h('button', { class: 'btn btn-block', onclick: () => act(uiText('이미지를 만드는 중'), (idx, p) => toPngs(hw, idx, form.values.dpi, base, p)) }, icon('image'), uiText('이미지(PNG)로 저장'))),
+        h('p', { class: 'note' }, uiText('‘PDF로 저장’은 쪽을 그림으로 담습니다. 글자를 선택·검색할 수 있는 PDF가 필요하면 ‘인쇄해서 PDF로 저장’을 누르고, 인쇄 창의 ‘대상(프린터)’을 “PDF로 저장”으로 고르세요.')),
+        miss.length ? h('p', { class: 'note warn' }, uiText`이 컴퓨터에 없는 글꼴: ${miss.slice(0, 6).join(', ')}${miss.length > 6 ? uiText(' 등') : ''}. 비슷한 글꼴로 바뀌어 줄 바꿈이나 모양이 조금 달라질 수 있습니다.`) : null,
+        h('p', { class: 'hint' }, uiText('복잡한 표·그림·수식이 있는 문서는 한글 프로그램에서 볼 때와 다르게 보일 수 있습니다. 저장하기 전에 왼쪽 미리 보기를 꼭 확인해 주세요.'))));
       const main = h('div', { class: 'work-main' }, h('div', { class: 'panel' },
-        h('div', { class: 'cv-filebar' }, icon('hwp'), h('span', { class: 'cv-filebar-name', title: file.name }, file.name), h('span', { class: 'muted small' }, `${hw.count}쪽`),
-          h('span', { class: 'grow' }), h('button', { class: 'btn btn-sm', onclick: showDrop }, '다른 파일')),
+        h('div', { class: 'cv-filebar' }, icon('hwp'), h('span', { class: 'cv-filebar-name', title: file.name }, file.name), h('span', { class: 'muted small' }, uiText`${hw.count}쪽`),
+          h('span', { class: 'grow' }), h('button', { class: 'btn btn-sm', onclick: showDrop }, uiText('다른 파일'))),
         list));
       fill(work, main, side);
       fill(root, work);
@@ -232,7 +233,7 @@ export default {
       const f = [...(e.dataTransfer?.files || [])].find(x => /\.hwpx?$/i.test(x.name));
       if (!e.dataTransfer?.files.length) return;
       e.preventDefault();
-      if (f) load(f); else toast('HWP·HWPX 파일만 열 수 있습니다.', 'warn');
+      if (f) load(f); else toast(uiText('HWP·HWPX 파일만 열 수 있습니다.'), 'warn');
     });
 
     const first = (ctx.initialFiles || []).find(x => /\.hwpx?$/i.test(x.name));

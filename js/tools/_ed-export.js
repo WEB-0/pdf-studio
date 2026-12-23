@@ -1,3 +1,4 @@
+import { uiText } from '../lang.js';
 // 편집기: 얹은 것들을 실제 PDF에 그려 넣습니다.
 import { loadPdf, savePdf, inView, koreanFont, drawTextAt, color } from '../core/pdf.js';
 import { tick } from '../core/files.js';
@@ -31,7 +32,7 @@ export async function exportEdited({ file, pages, sizes, images, baseline, progr
 
   for (let k = 0; k < todo.length; k++) {
     const [i, list] = todo[k];
-    progress(k / todo.length, `${k + 1} / ${todo.length}쪽 저장 중`);
+    progress(k / todo.length, uiText`${k + 1} / ${todo.length}쪽 저장 중`);
     const page = pdfPages[i];
     await inView(page, async v => {
       // 화면에서 잰 크기와 다르면(드문 경우) 비율로 맞춥니다.
@@ -88,6 +89,6 @@ export async function exportEdited({ file, pages, sizes, images, baseline, progr
     });
     await tick();
   }
-  progress(1, '저장 중');
+  progress(1, uiText('저장 중'));
   return savePdf(doc);
 }

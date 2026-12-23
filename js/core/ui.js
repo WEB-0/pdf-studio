@@ -1,3 +1,4 @@
+import { uiText } from '../lang.js';
 // 도구 화면의 공통 부품: 파일 놓는 곳 · 옵션 양식 · 진행 표시 · 결과 · 쪽 고르기
 // 그리고 대부분의 도구가 쓰는 “파일 넣기 → 옵션 → 실행 → 내려받기” 기본 화면(mountSimpleTool)
 import { h, fill, icon, toast, debounce } from './dom.js';
@@ -14,7 +15,7 @@ export const queue = fn => (chain = chain.then(fn, fn));
 
 // ── 파일 놓는 곳 ───────────────────────────────────────────────────────
 /** dropzone({ accept, multiple, title, hint, onFiles, compact }) → 요소 */
-export function dropzone({ accept = '', multiple = false, title = '파일 선택', hint, onFiles, compact = false }) {
+export function dropzone({ accept = '', multiple = false, title = uiText('파일 선택'), hint, onFiles, compact = false }) {
   const input = h('input', {
     type: 'file', accept, multiple, hidden: true,
     onchange: () => { const fs = [...input.files]; input.value = ''; if (fs.length) onFiles(fs); },
@@ -29,13 +30,13 @@ export function dropzone({ accept = '', multiple = false, title = '파일 선택
       e.preventDefault(); e.stopPropagation();
       el.classList.remove('over');
       const fs = filterAccept([...e.dataTransfer.files], accept);
-      if (!fs.length) return toast('이 도구에서 쓸 수 없는 파일 형식입니다.', 'warn');
+      if (!fs.length) return toast(uiText('이 도구에서 쓸 수 없는 파일 형식입니다.'), 'warn');
       onFiles(multiple ? fs : fs.slice(0, 1));
     },
   }, input, icon(compact ? 'plus' : 'upload', 'dz-icon'),
     h('div', { class: 'dz-title' }, title),
-    compact ? null : h('div', { class: 'dz-hint' }, hint || '여기로 끌어다 놓거나 눌러서 고르세요'),
-    compact ? null : h('span', { class: 'dz-pick' }, '파일 선택', icon('plus')));
+    compact ? null : h('div', { class: 'dz-hint' }, hint || uiText('여기로 끌어다 놓거나 눌러서 고르세요')),
+    compact ? null : h('span', { class: 'dz-pick' }, uiText('파일 선택'), icon('plus')));
   return el;
 }
 
@@ -87,7 +88,7 @@ function fallback(f) {
 }
 
 const POS = ['tl', 'tc', 'tr', 'ml', 'mc', 'mr', 'bl', 'bc', 'br'];
-const POS_NAME = { tl: '왼쪽 위', tc: '위 가운데', tr: '오른쪽 위', ml: '왼쪽 가운데', mc: '정가운데', mr: '오른쪽 가운데', bl: '왼쪽 아래', bc: '아래 가운데', br: '오른쪽 아래' };
+const POS_NAME = { tl: uiText('왼쪽 위'), tc: uiText('위 가운데'), tr: uiText('오른쪽 위'), ml: uiText('왼쪽 가운데'), mc: uiText('정가운데'), mr: uiText('오른쪽 가운데'), bl: uiText('왼쪽 아래'), bc: uiText('아래 가운데'), br: uiText('오른쪽 아래') };
 
 function buildField(f, values, changed) {
   const set = v => { values[f.id] = v; changed(f.id); };
@@ -148,16 +149,16 @@ function buildField(f, values, changed) {
       break;
     }
     case 'pages':
-      ctrl = h('input', { class: 'inp', type: 'text', value: v0, placeholder: f.placeholder || '예: 1-3, 5, 8-', autocomplete: 'off', spellcheck: false, oninput: () => set(ctrl.value) });
-      if (f.hint === undefined) f = { ...f, hint: '비워 두면 모든 쪽에 적용합니다. “홀수”, “짝수” 도 됩니다.' };
+      ctrl = h('input', { class: 'inp', type: 'text', value: v0, placeholder: f.placeholder || uiText('예: 1-3, 5, 8-'), autocomplete: 'off', spellcheck: false, oninput: () => set(ctrl.value) });
+      if (f.hint === undefined) f = { ...f, hint: uiText('비워 두면 모든 쪽에 적용합니다. “홀수”, “짝수” 도 됩니다.') };
       sync = v => { ctrl.value = v; };
       break;
     case 'file': {
       const input = h('input', { type: 'file', accept: f.accept || '', hidden: true, onchange: () => { const file = input.files[0] || null; input.value = ''; if (file) { sync(file); set(file); } } });
       const name = h('span', { class: 'file-name' });
-      const clear = h('button', { type: 'button', class: 'icon-btn sm', 'aria-label': '지우기', onclick: () => { sync(null); set(null); } }, icon('close'));
-      ctrl = h('div', { class: 'file-pick' }, input, h('button', { type: 'button', class: 'btn btn-sm', onclick: () => input.click() }, f.button || '파일 고르기'), name, clear);
-      sync = v => { name.textContent = v ? v.name : '선택한 파일 없음'; name.classList.toggle('muted', !v); clear.hidden = !v; };
+      const clear = h('button', { type: 'button', class: 'icon-btn sm', 'aria-label': uiText('지우기'), onclick: () => { sync(null); set(null); } }, icon('close'));
+      ctrl = h('div', { class: 'file-pick' }, input, h('button', { type: 'button', class: 'btn btn-sm', onclick: () => input.click() }, f.button || uiText('파일 고르기')), name, clear);
+      sync = v => { name.textContent = v ? v.name : uiText('선택한 파일 없음'); name.classList.toggle('muted', !v); clear.hidden = !v; };
       sync(v0);
       break;
     }
@@ -181,13 +182,13 @@ function buildField(f, values, changed) {
 
 // ── 진행 표시 ──────────────────────────────────────────────────────────
 /** progressBox() → { el, set(비율 0~1 | null, 문구) } */
-export function progressBox(message = '처리하고 있어요…') {
+export function progressBox(message = uiText('처리하고 있어요…')) {
   const bar = h('div', { class: 'bar-fill' });
   const msg = h('div', { class: 'progress-msg' }, message);
   const pct = h('div', { class: 'progress-pct' });
   const el = h('div', { class: 'progress', role: 'status' },
     h('div', { class: 'spinner' }), msg, h('div', { class: 'bar' }, bar), pct,
-    h('div', { class: 'progress-sub' }, '파일은 이 컴퓨터 안에서만 처리됩니다.'));
+    h('div', { class: 'progress-sub' }, uiText('파일은 이 컴퓨터 안에서만 처리됩니다.')));
   return {
     el,
     set(frac, text) {
@@ -227,7 +228,7 @@ export function fileMeta(file) {
         const doc = await openDoc(file);
         try {
           m.pages = doc.numPages;
-          m.info.textContent = `${doc.numPages}쪽 · ${fmtBytes(file.size)}`;
+          m.info.textContent = uiText`${doc.numPages}쪽 · ${fmtBytes(file.size)}`;
           fill(m.thumb, await renderPage(doc, 1, { width: 120 }));
         } finally { doc.destroy(); }
       } else if (img) {
@@ -237,7 +238,7 @@ export function fileMeta(file) {
       }
     } catch (e) {
       m.error = describeError(e);
-      m.info.textContent = '열 수 없는 파일';
+      m.info.textContent = uiText('열 수 없는 파일');
       m.info.classList.add('err');
       m.info.title = m.error;
     }
@@ -259,10 +260,10 @@ const NEXT_IMG = ['image-compress', 'image-resize', 'image-crop', 'image-convert
 export function resultView({ outputs, inputs = [], ctx, onBack, onReset, saving = false, note }) {
   const total = outputs.reduce((s, o) => s + o.blob.size, 0);
   const inTotal = inputs.reduce((s, f) => s + f.size, 0);
-  let summary = outputs.length > 1 ? `파일 ${outputs.length}개 · ${fmtBytes(total)}` : fmtBytes(total);
+  let summary = outputs.length > 1 ? uiText`파일 ${outputs.length}개 · ${fmtBytes(total)}` : fmtBytes(total);
   if (saving && inTotal > 0) {
     const pct = Math.round((1 - total / inTotal) * 100);
-    summary = `${fmtBytes(inTotal)} → ${fmtBytes(total)}` + (pct > 0 ? ` (${pct}% 줄었어요)` : pct < 0 ? ' (더 줄일 수 없었어요)' : '');
+    summary = `${fmtBytes(inTotal)} → ${fmtBytes(total)}` + (pct > 0 ? uiText` (${pct}% 줄었어요)` : pct < 0 ? uiText(' (더 줄일 수 없었어요)') : '');
   }
   const edits = outputs.map(o => baseName(o.name));
   const extLabels = outputs.map((o, i) => {
@@ -281,7 +282,7 @@ export function resultView({ outputs, inputs = [], ctx, onBack, onReset, saving 
     hints.forEach((hint, i) => {
       const label = extLabels[i];
       const expected = edits[i] + (label && !label.hidden ? label.textContent : '');
-      const message = names[i] === expected ? '' : '저장할 이름 · ' + names[i];
+      const message = names[i] === expected ? '' : uiText('저장할 이름 · ') + names[i];
       if (hint.textContent !== message) hint.textContent = message;
     });
   }
@@ -292,7 +293,7 @@ export function resultView({ outputs, inputs = [], ctx, onBack, onReset, saving 
     const meta = (ext === 'pdf' || /^(jpe?g|png|webp|gif)$/.test(ext)) && outputs.length <= 40 ? fileMeta(file) : null;
     const nameInput = h('input', {
       class: 'inp name-inp', type: 'text', value: edits[i], spellcheck: false,
-      'aria-label': outputs.length === 1 ? '파일 이름' : `${i + 1}번째 파일 이름`,
+      'aria-label': outputs.length === 1 ? uiText('파일 이름') : uiText`${i + 1}번째 파일 이름`,
       oninput: () => rename(i, nameInput.value),
     });
     return h('div', { class: 'result-item' },
@@ -302,7 +303,7 @@ export function resultView({ outputs, inputs = [], ctx, onBack, onReset, saving 
         hints[i],
         h('div', { class: 'fi-meta' }, meta ? meta.info : fmtBytes(o.blob.size), o.note ? h('span', { class: 'o-note' }, ' · ' + o.note) : null),
         typeof o.text === 'string' ? textPreview(o.text) : null),
-      h('button', { class: 'btn ' + (outputs.length === 1 ? 'btn-primary' : ''), onclick: () => download(o.blob, names[i]) }, icon('download'), outputs.length === 1 ? '내려받기' : '받기'));
+      h('button', { class: 'btn ' + (outputs.length === 1 ? 'btn-primary' : ''), onclick: () => download(o.blob, names[i]) }, icon('download'), outputs.length === 1 ? uiText('내려받기') : uiText('받기')));
   });
 
   const zipBtn = outputs.length > 1 ? h('button', {
@@ -311,11 +312,11 @@ export function resultView({ outputs, inputs = [], ctx, onBack, onReset, saving 
       zipBtn.disabled = true;
       try {
         const blob = await zipOutputs(namedOutputs());
-        download(blob, baseName(inputs[0]?.name || '결과') + '_결과.zip');
+        download(blob, baseName(inputs[0]?.name || uiText('결과')) + uiText('_결과.zip'));
       } catch (e) { toast(describeError(e), 'error'); }
       zipBtn.disabled = false;
     },
-  }, icon('download'), `모두 받기 (ZIP, ${outputs.length}개)`) : null;
+  }, icon('download'), uiText`모두 받기 (ZIP, ${outputs.length}개)`) : null;
 
   // 이 결과로 다른 도구 이어 하기
   let next = null;
@@ -324,19 +325,19 @@ export function resultView({ outputs, inputs = [], ctx, onBack, onReset, saving 
     const allImg = outputs.every(o => /^(jpe?g|png|webp)$/.test(extOf(o.name)));
     const ids = (allPdf ? NEXT_PDF : allImg ? NEXT_IMG : []).filter(id => id !== ctx.id && ctx.tool(id));
     if (ids.length) {
-      next = h('div', { class: 'next' }, h('span', { class: 'next-lab' }, '이 결과로 이어서'),
+      next = h('div', { class: 'next' }, h('span', { class: 'next-lab' }, uiText('이 결과로 이어서')),
         ids.map(id => h('button', { class: 'chip', onclick: () => ctx.go(id, namedOutputs().map(toFile)) }, ctx.tool(id).title)));
     }
   }
 
   return h('div', { class: 'result' },
-    h('div', { class: 'result-head' }, h('div', { class: 'ok-mark' }, icon('check')), h('div', null, h('h3', null, '완료했습니다'), h('p', null, summary))),
+    h('div', { class: 'result-head' }, h('div', { class: 'ok-mark' }, icon('check')), h('div', null, h('h3', null, uiText('완료했습니다')), h('p', null, summary))),
     note ? h('p', { class: 'note' }, note) : null,
     zipBtn ? h('div', { class: 'result-all' }, zipBtn) : null,
     h('div', { class: 'result-list' }, items),
     h('div', { class: 'result-foot' },
-      onBack ? h('button', { class: 'btn', onclick: onBack }, icon('arrowL'), '옵션 바꿔 다시 하기') : null,
-      onReset ? h('button', { class: 'btn', onclick: onReset }, icon('plus'), '새 파일로 시작') : null),
+      onBack ? h('button', { class: 'btn', onclick: onBack }, icon('arrowL'), uiText('옵션 바꿔 다시 하기')) : null,
+      onReset ? h('button', { class: 'btn', onclick: onReset }, icon('plus'), uiText('새 파일로 시작')) : null),
     next);
 }
 
@@ -354,7 +355,7 @@ function textPreview(text) {
   const ta = h('textarea', { class: 'inp text-preview', readOnly: true, rows: 8 });
   ta.value = text;
   return h('div', { class: 'text-out' }, ta,
-    h('button', { class: 'btn btn-sm', onclick: async () => { try { await navigator.clipboard.writeText(text); toast('복사했습니다.', 'ok'); } catch { ta.select(); document.execCommand('copy'); } } }, icon('copy'), '전체 복사'));
+    h('button', { class: 'btn btn-sm', onclick: async () => { try { await navigator.clipboard.writeText(text); toast(uiText('복사했습니다.'), 'ok'); } catch { ta.select(); document.execCommand('copy'); } } }, icon('copy'), uiText('전체 복사')));
 }
 
 // ── 기본 도구 화면 ─────────────────────────────────────────────────────
@@ -378,16 +379,16 @@ export function mountSimpleTool(root, def, ctx) {
   const fields = (typeof def.options === 'function' ? def.options(ctx) : def.options) || [];
   const form = optionsForm(fields, ctx.preset || {}, () => { updatePreview(); });
 
-  const big = dropzone({ accept, multiple: multi, title: def.dropTitle || (multi ? '파일을 여러 개 골라 주세요' : '파일을 골라 주세요'), hint: def.dropHint, onFiles: addFiles });
+  const big = dropzone({ accept, multiple: multi, title: def.dropTitle || (multi ? uiText('파일을 여러 개 골라 주세요') : uiText('파일을 골라 주세요')), hint: def.dropHint, onFiles: addFiles });
   const listEl = h('div', { class: 'filelist' });
   const more = multi
-    ? dropzone({ accept, multiple: true, title: '파일 더 넣기', onFiles: addFiles, compact: true })
-    : dropzone({ accept, multiple: false, title: '다른 파일로 바꾸기', onFiles: addFiles, compact: true });
-  const previewBox = def.preview ? h('div', { class: 'preview' }, h('div', { class: 'preview-cap' }, '미리 보기'), h('div', { class: 'preview-stage' })) : null;
-  const runBtn = h('button', { class: 'btn btn-primary btn-lg btn-block', onclick: run }, def.action || '실행하기');
+    ? dropzone({ accept, multiple: true, title: uiText('파일 더 넣기'), onFiles: addFiles, compact: true })
+    : dropzone({ accept, multiple: false, title: uiText('다른 파일로 바꾸기'), onFiles: addFiles, compact: true });
+  const previewBox = def.preview ? h('div', { class: 'preview' }, h('div', { class: 'preview-cap' }, uiText('미리 보기')), h('div', { class: 'preview-stage' })) : null;
+  const runBtn = h('button', { class: 'btn btn-primary btn-lg btn-block', onclick: run }, def.action || uiText('실행하기'));
   const side = h('aside', { class: 'work-side' },
     h('div', { class: 'panel' },
-      fields.length ? h('div', { class: 'panel-h' }, '옵션') : null,
+      fields.length ? h('div', { class: 'panel-h' }, uiText('옵션')) : null,
       form.el,
       def.note ? h('p', { class: 'note' }, def.note) : null,
       runBtn));
@@ -402,7 +403,7 @@ export function mountSimpleTool(root, def, ctx) {
     if (!e.dataTransfer || !e.dataTransfer.files.length || st.running) return;
     e.preventDefault();
     const fs = filterAccept([...e.dataTransfer.files], accept);
-    if (fs.length) addFiles(fs); else toast('이 도구에서 쓸 수 없는 파일 형식입니다.', 'warn');
+    if (fs.length) addFiles(fs); else toast(uiText('이 도구에서 쓸 수 없는 파일 형식입니다.'), 'warn');
   };
   const onPaste = e => {
     const fs = filterAccept([...(e.clipboardData?.files || [])], accept);
@@ -423,14 +424,14 @@ export function mountSimpleTool(root, def, ctx) {
       const m = fileMeta(file);
       const move = d => { const j = i + d; if (j < 0 || j >= st.files.length) return; [st.files[i], st.files[j]] = [st.files[j], st.files[i]]; renderList(); updatePreview(); };
       const row = h('div', { class: 'fileitem', draggable: sortable && st.files.length > 1, dataset: { i } },
-        sortable && st.files.length > 1 ? h('span', { class: 'fi-grip', title: '끌어서 순서 바꾸기' }, icon('drag')) : null,
+        sortable && st.files.length > 1 ? h('span', { class: 'fi-grip', title: uiText('끌어서 순서 바꾸기') }, icon('drag')) : null,
         sortable && st.files.length > 1 ? h('span', { class: 'fi-no' }, String(i + 1)) : null,
         m.thumb,
         h('div', { class: 'fi-main' }, h('div', { class: 'fi-name', title: file.name }, file.name), m.info),
         sortable && st.files.length > 1 ? h('div', { class: 'fi-move' },
-          h('button', { class: 'icon-btn sm', 'aria-label': '위로', disabled: i === 0, onclick: () => move(-1) }, icon('up')),
-          h('button', { class: 'icon-btn sm', 'aria-label': '아래로', disabled: i === st.files.length - 1, onclick: () => move(1) }, icon('down'))) : null,
-        h('button', { class: 'icon-btn sm', 'aria-label': '목록에서 빼기', onclick: () => { st.files.splice(i, 1); st.files.length ? (renderList(), updatePreview()) : showEmpty(); } }, icon('close')));
+          h('button', { class: 'icon-btn sm', 'aria-label': uiText('위로'), disabled: i === 0, onclick: () => move(-1) }, icon('up')),
+          h('button', { class: 'icon-btn sm', 'aria-label': uiText('아래로'), disabled: i === st.files.length - 1, onclick: () => move(1) }, icon('down'))) : null,
+        h('button', { class: 'icon-btn sm', 'aria-label': uiText('목록에서 빼기'), onclick: () => { st.files.splice(i, 1); st.files.length ? (renderList(), updatePreview()) : showEmpty(); } }, icon('close')));
       if (sortable) {
         row.addEventListener('dragstart', e => { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/x-idx', String(i)); row.classList.add('dragging'); });
         row.addEventListener('dragend', () => row.classList.remove('dragging'));
@@ -450,10 +451,10 @@ export function mountSimpleTool(root, def, ctx) {
     }));
     if (multi) {
       const pages = st.files.reduce((s, f) => s + (fileMeta(f).pages || 0), 0);
-      listEl.prepend(h('div', { class: 'filelist-head' }, `파일 ${st.files.length}개`,
-        st.files.length > 1 && sortable ? h('span', { class: 'muted' }, ' · 끌어서 순서를 바꿀 수 있어요') : null,
-        st.files.length > 1 ? h('button', { class: 'link', onclick: () => { st.files.sort((a, b) => a.name.localeCompare(b.name, 'ko', { numeric: true })); renderList(); updatePreview(); } }, '이름순 정렬') : null,
-        h('button', { class: 'link', onclick: showEmpty }, '모두 비우기')));
+      listEl.prepend(h('div', { class: 'filelist-head' }, uiText`파일 ${st.files.length}개`,
+        st.files.length > 1 && sortable ? h('span', { class: 'muted' }, uiText(' · 끌어서 순서를 바꿀 수 있어요')) : null,
+        st.files.length > 1 ? h('button', { class: 'link', onclick: () => { st.files.sort((a, b) => a.name.localeCompare(b.name, 'ko', { numeric: true })); renderList(); updatePreview(); } }, uiText('이름순 정렬')) : null,
+        h('button', { class: 'link', onclick: showEmpty }, uiText('모두 비우기'))));
       void pages;
     }
   }
@@ -466,7 +467,7 @@ export function mountSimpleTool(root, def, ctx) {
     try {
       const out = await def.preview({ files: st.files, opts: { ...form.values }, ctx });
       if (my !== st.seq) return;
-      fill(stageEl, out || h('div', { class: 'muted' }, '미리 볼 내용이 없습니다.'));
+      fill(stageEl, out || h('div', { class: 'muted' }, uiText('미리 볼 내용이 없습니다.')));
     } catch (e) {
       if (my !== st.seq) return;
       fill(stageEl, h('div', { class: 'muted' }, describeError(e)));
@@ -479,9 +480,9 @@ export function mountSimpleTool(root, def, ctx) {
   async function run() {
     if (st.running) return;
     const min = def.min ?? 1;
-    if (st.files.length < min) return toast(`파일을 ${min}개 이상 넣어 주세요.`, 'warn');
+    if (st.files.length < min) return toast(uiText`파일을 ${min}개 이상 넣어 주세요.`, 'warn');
     const bad = st.files.find(f => fileMeta(f).error);
-    if (bad) return toast(`“${bad.name}” 파일을 열 수 없습니다. 목록에서 빼고 다시 해 주세요.`, 'warn');
+    if (bad) return toast(uiText`“${bad.name}” 파일을 열 수 없습니다. 목록에서 빼고 다시 해 주세요.`, 'warn');
     st.running = true;
     const p = progressBox();
     fill(stage, h('div', { class: 'panel' }, p.el));
@@ -489,7 +490,7 @@ export function mountSimpleTool(root, def, ctx) {
     const inputs = [...st.files];
     try {
       const out = normOutputs(await def.run({ files: inputs, opts: { ...form.values }, progress: (f, m) => p.set(f, m), ctx }));
-      if (!out.length) throw new UserError('만들어진 결과가 없습니다.');
+      if (!out.length) throw new UserError(uiText('만들어진 결과가 없습니다.'));
       fill(stage, h('div', { class: 'panel' }, resultView({
         outputs: out, inputs, ctx, saving: def.saving,
         note: typeof def.resultNote === 'function' ? def.resultNote(out) : def.resultNote,

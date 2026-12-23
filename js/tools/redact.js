@@ -1,3 +1,4 @@
+import { uiText } from '../lang.js';
 // 개인정보 가리기 — 상자로 가린 쪽은 통째로 이미지로 바꿔서, 가려진 글자가 파일에 남지 않게 합니다.
 import { h, fill, icon, toast, confirmBox, clamp } from '../core/dom.js';
 import { ACCEPT, baseName, describeError, filterAccept, isPdfFile, tick } from '../core/files.js';
@@ -8,10 +9,10 @@ import { thumbStrip } from './_ed-pages.js';
 
 // 자주 가리는 정보의 모양. g: 가릴 부분의 묶음 번호(없으면 전체)
 const PATTERNS = [
-  { id: 'rrn', label: '주민등록번호', re: /(\d{6})(\s*[-–~]\s*)([\d*]{7})(?!\d)/g },
-  { id: 'phone', label: '전화번호', re: /01[016789][-\s.]?\d{3,4}[-\s.]?\d{4}(?!\d)|0\d{1,2}[-\s.)]\s?\d{3,4}[-\s.]\d{4}(?!\d)/g },
-  { id: 'email', label: '이메일', re: /[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+/g },
-  { id: 'account', label: '계좌번호', re: /\d{2,6}-\d{2,6}-\d{2,8}(?:-\d{1,4})?(?!\d)/g, skip: m => /^(19|20)\d\d-(0?[1-9]|1[0-2])-(0?[1-9]|[12]\d|3[01])$/.test(m) },
+  { id: 'rrn', label: uiText('주민등록번호'), re: /(\d{6})(\s*[-–~]\s*)([\d*]{7})(?!\d)/g },
+  { id: 'phone', label: uiText('전화번호'), re: /01[016789][-\s.]?\d{3,4}[-\s.]?\d{4}(?!\d)|0\d{1,2}[-\s.)]\s?\d{3,4}[-\s.]\d{4}(?!\d)/g },
+  { id: 'email', label: uiText('이메일'), re: /[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+/g },
+  { id: 'account', label: uiText('계좌번호'), re: /\d{2,6}-\d{2,6}-\d{2,8}(?:-\d{1,4})?(?!\d)/g, skip: m => /^(19|20)\d\d-(0?[1-9]|1[0-2])-(0?[1-9]|[12]\d|3[01])$/.test(m) },
 ];
 const esc = c => c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const wide = c => (c.charCodeAt(0) > 0x2e7f ? 2 : c === ' ' ? 0.6 : 1);   // 한글·한자는 두 칸으로 셈
@@ -129,12 +130,12 @@ async function mount(root, ctx) {
   ctx.onCleanup(close);
 
   function showStart() {
-    fill(host, dropzone({ accept: ACCEPT.pdf, title: 'PDF를 골라 주세요', hint: '이름·주민등록번호·연락처 등을 가릴 PDF를 여기로 끌어다 놓거나 눌러서 고르세요', onFiles: fs => load(fs[0]) }));
+    fill(host, dropzone({ accept: ACCEPT.pdf, title: uiText('PDF를 골라 주세요'), hint: uiText('이름·주민등록번호·연락처 등을 가릴 PDF를 여기로 끌어다 놓거나 눌러서 고르세요'), onFiles: fs => load(fs[0]) }));
   }
 
   async function load(file) {
     try {
-      const doc = await withProgress(host, () => openDoc(file), 'PDF를 여는 중…');
+      const doc = await withProgress(host, () => openDoc(file), uiText('PDF를 여는 중…'));
       close();
       Object.assign(st, { file, doc, pageNo: 1, boxes: Array.from({ length: doc.numPages }, () => []) });
       build();
@@ -147,22 +148,22 @@ async function mount(root, ctx) {
     u.pageLab = h('span', { class: 'count' });
     u.here = h('span', { class: 'chip ed-rd-chip' });
     u.all = h('span', { class: 'chip ed-rd-chip' });
-    u.prev = h('button', { class: 'icon-btn sm', type: 'button', 'aria-label': '앞쪽', title: '앞쪽', onclick: () => goPage(st.pageNo - 1) }, icon('arrowL'));
-    u.next = h('button', { class: 'icon-btn sm', type: 'button', 'aria-label': '뒤쪽', title: '뒤쪽', onclick: () => goPage(st.pageNo + 1) }, icon('arrowR'));
+    u.prev = h('button', { class: 'icon-btn sm', type: 'button', 'aria-label': uiText('앞쪽'), title: uiText('앞쪽'), onclick: () => goPage(st.pageNo - 1) }, icon('arrowL'));
+    u.next = h('button', { class: 'icon-btn sm', type: 'button', 'aria-label': uiText('뒤쪽'), title: uiText('뒤쪽'), onclick: () => goPage(st.pageNo + 1) }, icon('arrowR'));
     u.stageBox = h('div', { class: 'ed-rd-stage' });
     strip = thumbStrip(st.doc, { onPick: goPage });
     strip.el.classList.add('row-strip');
     const multi = st.doc.numPages > 1;
     const bar = h('div', { class: 'toolbar' }, u.prev, u.pageLab, u.next, h('span', { class: 'sep' }), u.here, u.all, h('span', { class: 'spacer' }),
-      multi ? h('button', { class: 'btn btn-sm', type: 'button', title: '이 쪽의 상자를 다른 모든 쪽의 같은 자리에도 넣습니다', onclick: copyToAll }, icon('files'), '이 쪽 상자를 모든 쪽에') : null,
-      h('button', { class: 'btn btn-sm', type: 'button', onclick: () => { st.boxes[st.pageNo - 1] = []; ed.set([]); counts(); } }, '이 쪽 지우기'),
-      h('button', { class: 'btn btn-sm btn-danger', type: 'button', onclick: clearAll }, icon('trash'), '모두 지우기'));
+      multi ? h('button', { class: 'btn btn-sm', type: 'button', title: uiText('이 쪽의 상자를 다른 모든 쪽의 같은 자리에도 넣습니다'), onclick: copyToAll }, icon('files'), uiText('이 쪽 상자를 모든 쪽에')) : null,
+      h('button', { class: 'btn btn-sm', type: 'button', onclick: () => { st.boxes[st.pageNo - 1] = []; ed.set([]); counts(); } }, uiText('이 쪽 지우기')),
+      h('button', { class: 'btn btn-sm btn-danger', type: 'button', onclick: clearAll }, icon('trash'), uiText('모두 지우기')));
 
     // 글자 찾아 가리기
-    const q = h('input', { class: 'inp', type: 'text', placeholder: '예: 홍길동', 'aria-label': '가릴 글자', onkeydown: e => { if (e.key === 'Enter') { e.preventDefault(); findText(); } } });
+    const q = h('input', { class: 'inp', type: 'text', placeholder: uiText('예: 홍길동'), 'aria-label': uiText('가릴 글자'), onkeydown: e => { if (e.key === 'Enter') { e.preventDefault(); findText(); } } });
     const findText = () => {
       const t = q.value.replace(/\s+/g, '');
-      if (!t) return toast('가릴 글자를 적어 주세요.', 'warn');
+      if (!t) return toast(uiText('가릴 글자를 적어 주세요.'), 'warn');
       search([{ re: new RegExp([...t].map(esc).join('\\s*'), 'gi') }], `“${q.value.trim()}”`);
     };
     const seg = (key, choices) => {
@@ -176,21 +177,21 @@ async function mount(root, ctx) {
       h('span', null, label, hint ? h('span', { class: 'hint', style: { display: 'block' } }, hint) : null));
     const side = h('aside', { class: 'work-side' }, h('div', { class: 'panel' },
       h('div', { class: 'form' },
-        h('div', { class: 'panel-h', style: { margin: 0 } }, '글자 찾아 가리기'),
-        h('div', { class: 'field' }, h('div', { class: 'row ed-rd-find' }, q, h('button', { class: 'btn', type: 'button', onclick: findText }, icon('search'), '찾기')),
-          h('p', { class: 'hint' }, '모든 쪽에서 찾아 상자를 올려 줍니다. 저장하기 전에 눈으로 한 번 확인하세요.')),
-        h('div', { class: 'field' }, h('div', { class: 'lab' }, '한 번에 찾기'),
+        h('div', { class: 'panel-h', style: { margin: 0 } }, uiText('글자 찾아 가리기')),
+        h('div', { class: 'field' }, h('div', { class: 'row ed-rd-find' }, q, h('button', { class: 'btn', type: 'button', onclick: findText }, icon('search'), uiText('찾기'))),
+          h('p', { class: 'hint' }, uiText('모든 쪽에서 찾아 상자를 올려 줍니다. 저장하기 전에 눈으로 한 번 확인하세요.'))),
+        h('div', { class: 'field' }, h('div', { class: 'lab' }, uiText('한 번에 찾기')),
           h('div', { class: 'row ed-rd-pats' }, PATTERNS.map(p => h('button', { class: 'chip', type: 'button', onclick: () => search([p.id === 'rrn' && st.rrnBack ? { re: p.re, group: 3 } : p], p.label) }, p.label)))),
-        check('rrnBack', '주민등록번호는 뒤 7자리만 가리기'),
-        h('div', { class: 'form-h' }, '저장 옵션'),
-        h('div', { class: 'field' }, h('div', { class: 'lab' }, '가리개 색'), seg('color', [['black', '검정'], ['white', '흰색']])),
-        h('div', { class: 'field' }, h('div', { class: 'lab' }, '가린 쪽의 해상도'), seg('dpi', [[150, '150'], [200, '200'], [300, '300 dpi']])),
-        check('all', '모든 쪽을 이미지로 바꾸기', '가리지 않은 쪽의 글자도 복사할 수 없게 됩니다.')),
-      h('p', { class: 'note warn' }, '가린 쪽은 통째로 이미지로 바뀌므로, 가려진 글자는 복사하거나 되살릴 수 없습니다.'),
-      h('button', { class: 'btn btn-primary btn-lg btn-block', type: 'button', onclick: save }, '가려서 저장하기'),
-      h('button', { class: 'btn btn-sm btn-ghost btn-block', type: 'button', style: { marginTop: '8px' }, onclick: changeFile }, icon('file'), '다른 파일')));
+        check('rrnBack', uiText('주민등록번호는 뒤 7자리만 가리기')),
+        h('div', { class: 'form-h' }, uiText('저장 옵션')),
+        h('div', { class: 'field' }, h('div', { class: 'lab' }, uiText('가리개 색')), seg('color', [['black', uiText('검정')], ['white', uiText('흰색')]])),
+        h('div', { class: 'field' }, h('div', { class: 'lab' }, uiText('가린 쪽의 해상도')), seg('dpi', [[150, '150'], [200, '200'], [300, '300 dpi']])),
+        check('all', uiText('모든 쪽을 이미지로 바꾸기'), uiText('가리지 않은 쪽의 글자도 복사할 수 없게 됩니다.'))),
+      h('p', { class: 'note warn' }, uiText('가린 쪽은 통째로 이미지로 바뀌므로, 가려진 글자는 복사하거나 되살릴 수 없습니다.')),
+      h('button', { class: 'btn btn-primary btn-lg btn-block', type: 'button', onclick: save }, uiText('가려서 저장하기')),
+      h('button', { class: 'btn btn-sm btn-ghost btn-block', type: 'button', style: { marginTop: '8px' }, onclick: changeFile }, icon('file'), uiText('다른 파일'))));
     u.work = h('div', { class: 'work' }, h('div', { class: 'work-main' }, bar, multi ? strip.el : null,
-      h('div', { class: 'panel ed-rd-panel' }, h('p', { class: 'hint' }, '가릴 곳을 끌어서 상자를 그리세요. 상자는 옮기거나 크기를 바꿀 수 있고, × 를 누르면 지워집니다.'), u.stageBox)), side);
+      h('div', { class: 'panel ed-rd-panel' }, h('p', { class: 'hint' }, uiText('가릴 곳을 끌어서 상자를 그리세요. 상자는 옮기거나 크기를 바꿀 수 있고, × 를 누르면 지워집니다.')), u.stageBox)), side);
     fill(host, u.work);
   }
 
@@ -198,8 +199,8 @@ async function mount(root, ctx) {
   function counts() {
     if (!ui) return;
     const here = st.boxes[st.pageNo - 1].length, pagesWith = st.boxes.filter(l => l.length).length;
-    ui.here.textContent = `이 쪽 ${here}곳`;
-    ui.all.textContent = `전체 ${total()}곳 · ${pagesWith}쪽`;
+    ui.here.textContent = uiText`이 쪽 ${here}곳`;
+    ui.all.textContent = uiText`전체 ${total()}곳 · ${pagesWith}쪽`;
     st.boxes.forEach((l, i) => strip.setBadge(i + 1, l.length || ''));
   }
 
@@ -226,14 +227,14 @@ async function mount(root, ctx) {
 
   function copyToAll() {
     const src = st.boxes[st.pageNo - 1];
-    if (!src.length) return toast('먼저 이 쪽에 상자를 그려 주세요.', 'warn');
+    if (!src.length) return toast(uiText('먼저 이 쪽에 상자를 그려 주세요.'), 'warn');
     st.boxes.forEach((l, i) => { if (i !== st.pageNo - 1) for (const b of src) if (!l.some(o => sameBox(o, b))) l.push({ ...b }); });
     counts();
-    toast('다른 모든 쪽의 같은 자리에도 상자를 넣었습니다.', 'ok');
+    toast(uiText('다른 모든 쪽의 같은 자리에도 상자를 넣었습니다.'), 'ok');
   }
   async function clearAll() {
     if (!total()) return;
-    if (!(await confirmBox('모두 지우기', '모든 쪽의 상자를 지울까요?', '모두 지우기', true))) return;
+    if (!(await confirmBox(uiText('모두 지우기'), uiText('모든 쪽의 상자를 지울까요?'), uiText('모두 지우기'), true))) return;
     st.boxes = st.boxes.map(() => []);
     if (ed) ed.set([]);
     counts();
@@ -245,7 +246,7 @@ async function mount(root, ctx) {
       await withProgress(host, async progress => {
         const N = st.doc.numPages;
         for (let n = 1; n <= N; n++) {
-          if (n % 5 === 1) { progress((n - 1) / N, `${n} / ${N}쪽에서 찾는 중`); await tick(); }
+          if (n % 5 === 1) { progress((n - 1) / N, uiText`${n} / ${N}쪽에서 찾는 중`); await tick(); }
           const r = await findOnPage(st.doc, n, regs);
           if (!r.hasText) blank++;
           const list = st.boxes[n - 1];
@@ -254,15 +255,15 @@ async function mount(root, ctx) {
           if (added) pagesHit++;
           found += r.count;
         }
-      }, '글자를 찾는 중…');
+      }, uiText('글자를 찾는 중…'));
       if (ed) ed.set(st.boxes[st.pageNo - 1]);
       counts();
-      const scan = blank ? ` 글자가 없는 쪽(스캔)이 ${blank}쪽 있습니다. 그런 쪽은 상자를 직접 그리거나 ‘글자 인식(OCR)’을 먼저 하세요.` : '';
+      const scan = blank ? uiText` 글자가 없는 쪽(스캔)이 ${blank}쪽 있습니다. 그런 쪽은 상자를 직접 그리거나 ‘글자 인식(OCR)’을 먼저 하세요.` : '';
       if (found) {
-        toast(`${label} ${found}곳을 찾았습니다.` + scan, 'ok', scan ? 6000 : 3200);
+        toast(uiText`${label} ${found}곳을 찾았습니다.` + scan, 'ok', scan ? 6000 : 3200);
         const first = st.boxes.findIndex(l => l.length);
         if (!st.boxes[st.pageNo - 1].length && first >= 0) goPage(first + 1);
-      } else toast(`${label}: 찾지 못했습니다.` + (scan || ' 스캔한 문서라면 상자를 직접 그려 주세요.'), 'warn', 6000);
+      } else toast(uiText`${label}: 찾지 못했습니다.` + (scan || uiText(' 스캔한 문서라면 상자를 직접 그려 주세요.')), 'warn', 6000);
     } catch (e) { console.error(e); toast(describeError(e), 'error'); }
   }
 
@@ -276,7 +277,7 @@ async function mount(root, ctx) {
     const fillColor = st.color === 'white' ? '#ffffff' : '#000000';
     let ci = 0;
     for (let i = 0; i < N; i++) {
-      progress(i / N, `${i + 1} / ${N}쪽 처리 중`);
+      progress(i / N, uiText`${i + 1} / ${N}쪽 처리 중`);
       if (!raster[i]) { out.addPage(copied[ci++]); continue; }
       const canvas = await renderPage(st.doc, i + 1, { dpi: st.dpi });
       const x = canvas.getContext('2d');
@@ -294,33 +295,33 @@ async function mount(root, ctx) {
     for (const k of ['Title', 'Author', 'Subject', 'Keywords', 'Creator']) {
       try { const v = src['get' + k](); if (v) out['set' + k](k === 'Keywords' ? [v] : v); } catch { /* 없으면 넘어감 */ }
     }
-    progress(1, '저장 중');
+    progress(1, uiText('저장 중'));
     await out.flush();
     sweep(out);
     return savePdf(out);
   }
 
   async function save() {
-    if (!total() && !st.all) return toast('가릴 곳에 상자를 먼저 그려 주세요.', 'warn');
+    if (!total() && !st.all) return toast(uiText('가릴 곳에 상자를 먼저 그려 주세요.'), 'warn');
     try {
       const n = total(), pagesWith = st.boxes.filter(l => l.length).length;
-      const bytes = await withProgress(host, exportPdf, '가리는 중…');
+      const bytes = await withProgress(host, exportPdf, uiText('가리는 중…'));
       const work = ui.work;
       showResult(host, {
-        outputs: { name: baseName(st.file.name) + '_가림.pdf', bytes },
+        outputs: { name: baseName(st.file.name) + uiText('_가림.pdf'), bytes },
         inputs: [st.file], ctx,
-        note: `${n}곳(${pagesWith}쪽)을 가렸습니다. 가린 쪽은 이미지로 바뀌어 가려진 글자가 파일에 남아 있지 않습니다. 내보내기 전에 한 번 열어 확인하세요.`,
+        note: uiText`${n}곳(${pagesWith}쪽)을 가렸습니다. 가린 쪽은 이미지로 바뀌어 가려진 글자가 파일에 남아 있지 않습니다. 내보내기 전에 한 번 열어 확인하세요.`,
         onBack: () => { fill(host, work); goPage(st.pageNo); },
         onReset: () => { close(); showStart(); },
       });
       const back = host.querySelector('.result-foot .btn');
-      if (back && back.lastChild && back.lastChild.nodeType === 3) back.lastChild.textContent = '상자 고쳐 다시 하기';
+      if (back && back.lastChild && back.lastChild.nodeType === 3) back.lastChild.textContent = uiText('상자 고쳐 다시 하기');
       window.scrollTo({ top: 0 });
     } catch (e) { console.error(e); toast(describeError(e), 'error'); }
   }
 
   async function changeFile() {
-    if (total() && !(await confirmBox('다른 파일 열기', '그려 둔 상자는 사라집니다. 다른 파일을 열까요?', '다른 파일 열기'))) return;
+    if (total() && !(await confirmBox(uiText('다른 파일 열기'), uiText('그려 둔 상자는 사라집니다. 다른 파일을 열까요?'), uiText('다른 파일 열기')))) return;
     close(); showStart();
   }
 
@@ -332,10 +333,10 @@ async function mount(root, ctx) {
 
 export default {
   help: [
-    'PDF를 넣고, 가릴 곳을 끌어서 상자를 그립니다.',
-    '이름이나 주민등록번호·전화번호는 ‘글자 찾아 가리기’로 모든 쪽에서 한 번에 찾을 수 있습니다.',
-    '‘가려서 저장하기’를 누르면 상자가 있는 쪽은 이미지로 바뀌어, 가려진 글자가 파일에서 완전히 사라집니다.',
-    '스캔한 문서는 글자를 찾을 수 없으니 상자를 직접 그려 주세요.',
+    uiText('PDF를 넣고, 가릴 곳을 끌어서 상자를 그립니다.'),
+    uiText('이름이나 주민등록번호·전화번호는 ‘글자 찾아 가리기’로 모든 쪽에서 한 번에 찾을 수 있습니다.'),
+    uiText('‘가려서 저장하기’를 누르면 상자가 있는 쪽은 이미지로 바뀌어, 가려진 글자가 파일에서 완전히 사라집니다.'),
+    uiText('스캔한 문서는 글자를 찾을 수 없으니 상자를 직접 그려 주세요.'),
   ],
   mount,
 };

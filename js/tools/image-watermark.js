@@ -1,3 +1,4 @@
+import { uiText } from '../lang.js';
 // 이미지 워터마크 — 학교 이름·로고를 사진 여러 장에 한꺼번에
 import { ACCEPT, baseName, tick, UserError } from '../core/files.js';
 import { fileToCanvas, scaleCanvas, newCanvas, encode, cloneCanvas } from '../core/image.js';
@@ -102,11 +103,11 @@ function loadLogo(file) {
 async function prepare(opts) {
   if (isText(opts)) {
     const text = String(opts.text || '').trim();
-    if (!text) throw new UserError('워터마크로 넣을 글자를 적어 주세요.');
+    if (!text) throw new UserError(uiText('워터마크로 넣을 글자를 적어 주세요.'));
     await fontReady(text);
     return { text };
   }
-  if (!opts.image) throw new UserError('워터마크로 쓸 로고 이미지를 골라 주세요.');
+  if (!opts.image) throw new UserError(uiText('워터마크로 쓸 로고 이미지를 골라 주세요.'));
   return { logo: await loadLogo(opts.image) };
 }
 
@@ -114,26 +115,26 @@ export default {
   accept: ACCEPT.image,
   multiple: true,
   sortable: false,
-  dropTitle: '워터마크를 넣을 이미지를 골라 주세요',
-  dropHint: '여러 장을 넣으면 모두 같은 자리에 같은 워터마크가 들어갑니다.',
-  action: '워터마크 넣기',
+  dropTitle: uiText('워터마크를 넣을 이미지를 골라 주세요'),
+  dropHint: uiText('여러 장을 넣으면 모두 같은 자리에 같은 워터마크가 들어갑니다.'),
+  action: uiText('워터마크 넣기'),
   help: [
-    '사진을 넣습니다(여러 장 가능).',
-    '글자(학교 이름·출처) 또는 로고 이미지를 고르고 위치·크기·진하기를 맞춥니다.',
-    '미리 보기로 확인한 뒤 결과를 받습니다.',
+    uiText('사진을 넣습니다(여러 장 가능).'),
+    uiText('글자(학교 이름·출처) 또는 로고 이미지를 고르고 위치·크기·진하기를 맞춥니다.'),
+    uiText('미리 보기로 확인한 뒤 결과를 받습니다.'),
   ],
   options: [
-    { id: 'kind', type: 'seg', label: '종류', default: 'text', choices: [['text', '글자'], ['image', '이미지(로고)']] },
-    { id: 'text', type: 'textarea', rows: 2, label: '글자', default: '○○학교', showIf: isText, hint: '줄을 바꾸면 여러 줄로 들어갑니다.' },
-    { id: 'image', type: 'file', label: '로고 이미지', accept: ACCEPT.image, showIf: o => !isText(o), hint: '배경이 투명한 PNG가 가장 깔끔합니다.' },
-    { id: 'layout', type: 'seg', label: '배치', default: 'pos', choices: [['pos', '위치 지정'], ['tile', '반복']] },
-    { id: 'pos', type: 'pos', label: '위치', default: 'br', showIf: o => o.layout === 'pos' },
-    { id: 'size', type: 'range', label: '크기 (이미지 너비 대비)', min: 5, max: 100, step: 1, default: 25, unit: '%' },
-    { id: 'opacity', type: 'range', label: '진하기', min: 5, max: 100, step: 5, default: 60, unit: '%' },
-    { id: 'color', type: 'color', label: '글자 색', default: '#ffffff', swatches: ['#ffffff', '#000000', '#d92d20', '#2268e8', '#8a94a6'], showIf: isText },
-    { id: 'outline', type: 'check', label: '테두리·그림자 넣기', hint: '밝은 사진이든 어두운 사진이든 글자가 잘 보이게 합니다.', default: true, showIf: isText },
-    { id: 'angle', type: 'range', label: '기울기', min: -90, max: 90, step: 5, default: 30, unit: '°', showIf: o => o.layout === 'tile' },
-    { id: 'margin', type: 'range', label: '가장자리 여백', min: 0, max: 20, step: 0.5, default: 3, unit: '%', showIf: o => o.layout === 'pos' },
+    { id: 'kind', type: 'seg', label: uiText('종류'), default: 'text', choices: [['text', uiText('글자')], ['image', uiText('이미지(로고)')]] },
+    { id: 'text', type: 'textarea', rows: 2, label: uiText('글자'), default: uiText('○○학교'), showIf: isText, hint: uiText('줄을 바꾸면 여러 줄로 들어갑니다.') },
+    { id: 'image', type: 'file', label: uiText('로고 이미지'), accept: ACCEPT.image, showIf: o => !isText(o), hint: uiText('배경이 투명한 PNG가 가장 깔끔합니다.') },
+    { id: 'layout', type: 'seg', label: uiText('배치'), default: 'pos', choices: [['pos', uiText('위치 지정')], ['tile', uiText('반복')]] },
+    { id: 'pos', type: 'pos', label: uiText('위치'), default: 'br', showIf: o => o.layout === 'pos' },
+    { id: 'size', type: 'range', label: uiText('크기 (이미지 너비 대비)'), min: 5, max: 100, step: 1, default: 25, unit: '%' },
+    { id: 'opacity', type: 'range', label: uiText('진하기'), min: 5, max: 100, step: 5, default: 60, unit: '%' },
+    { id: 'color', type: 'color', label: uiText('글자 색'), default: '#ffffff', swatches: ['#ffffff', '#000000', '#d92d20', '#2268e8', '#8a94a6'], showIf: isText },
+    { id: 'outline', type: 'check', label: uiText('테두리·그림자 넣기'), hint: uiText('밝은 사진이든 어두운 사진이든 글자가 잘 보이게 합니다.'), default: true, showIf: isText },
+    { id: 'angle', type: 'range', label: uiText('기울기'), min: -90, max: 90, step: 5, default: 30, unit: '°', showIf: o => o.layout === 'tile' },
+    { id: 'margin', type: 'range', label: uiText('가장자리 여백'), min: 0, max: 20, step: 0.5, default: 3, unit: '%', showIf: o => o.layout === 'pos' },
   ],
   async preview({ files, opts }) {
     const { text, logo } = await prepare(opts);
@@ -146,12 +147,12 @@ export default {
     const out = [];
     for (let i = 0; i < files.length; i++) {
       const f = files[i];
-      progress(i / files.length, `${i + 1} / ${files.length}장에 넣는 중`);
+      progress(i / files.length, uiText`${i + 1} / ${files.length}장에 넣는 중`);
       const canvas = await fileToCanvas(f);
       const fmt = keepFormat(f, canvas);
       draw(canvas, opts, text, logo);
       const blob = await encode(canvas, fmt, 0.92);
-      out.push({ name: `${baseName(f.name)}_워터마크.${fmt}`, blob, note: `${canvas.width}×${canvas.height}` });
+      out.push({ name: uiText`${baseName(f.name)}_워터마크.${fmt}`, blob, note: `${canvas.width}×${canvas.height}` });
       free(canvas);
       await tick();
     }

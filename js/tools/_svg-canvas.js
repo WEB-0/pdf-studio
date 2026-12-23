@@ -1,3 +1,4 @@
+import { uiText } from '../lang.js';
 // The imported XML stays detached. Hit-test a passive SVG copy in an isolated viewport
 // and render the actual document as an image, including artwork the picker cannot edit.
 import { h } from '../core/dom.js';
@@ -32,12 +33,12 @@ function geometryCopy(doc, original, copies) {
 export function svgCanvas({ choose, commit }) {
   let model, nodes = [], active = -1, copies = new Map(), indices = new Map(), gesture;
   let url, redraw = 0, dirty = false;
-  const img = h('img', { class: 'svg-preview', alt: '편집 중인 SVG', draggable: false, onload() {
+  const img = h('img', { class: 'svg-preview', alt: uiText('편집 중인 SVG'), draggable: false, onload() {
     layout();
     if (dirty) queueImage();
   } });
   const frame = h('iframe', { class: 'svg-hit-map', sandbox: 'allow-same-origin', tabIndex: -1,
-    title: '도형 위치 측정', 'aria-hidden': 'true', onload: rebuild });
+    title: uiText('도형 위치 측정'), 'aria-hidden': 'true', onload: rebuild });
   // The fixed shell denies scripts, navigable interaction and external resources.
   frame.srcdoc = '<!doctype html><html><head><meta http-equiv="Content-Security-Policy" content="default-src &apos;none&apos;; style-src &apos;unsafe-inline&apos;; base-uri &apos;none&apos;; form-action &apos;none&apos;"><style>html,body{margin:0;width:100%;height:100%;overflow:hidden}</style></head><body></body></html>';
   const outline = h('div', { class: 'svg-selection', hidden: true, 'aria-hidden': 'true' },

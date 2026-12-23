@@ -1,3 +1,4 @@
+import { uiText } from '../lang.js';
 // PDF 공통 기능: 열기(pdf.js) · 고치기(pdf-lib) · 암호 풀기(qpdf) · 쪽 범위 · 한글 글꼴 · 좌표
 import { lib, URLS, LibError } from './libs.js';
 import { readBytes, UserError, tick } from './files.js';
@@ -50,7 +51,7 @@ export async function qpdf(bytes, args = [], { password } = {}) {
   try { out = mod.FS.readFile('/out.pdf'); } catch { /* 출력 없음 */ }
   // 0: 정상, 3: 경고가 있었지만 결과는 만들어짐
   if (!out || !out.length || (code !== 0 && code !== 3)) {
-    const err = new Error(log.join('\n') || 'qpdf 실행 실패');
+    const err = new Error(log.join('\n') || uiText('qpdf 실행 실패'));
     err.name = 'QpdfError';
     err.code = code;
     throw err;
@@ -92,10 +93,10 @@ async function decrypt(bytes, name) {
       if (e instanceof LibError) return bytes;           // qpdf 를 못 받으면 원본 그대로(뒤에서 안내)
       if (!/password/i.test(e.message)) return bytes;    // 암호 문제가 아니면 원본 그대로
       pw = await askPassword(name, i > 0);
-      if (pw == null) throw new UserError('암호를 입력하지 않아 파일을 열 수 없습니다.');
+      if (pw == null) throw new UserError(uiText('암호를 입력하지 않아 파일을 열 수 없습니다.'));
     }
   }
-  throw new UserError('암호가 맞지 않아 파일을 열 수 없습니다.');
+  throw new UserError(uiText('암호가 맞지 않아 파일을 열 수 없습니다.'));
 }
 
 // ── pdf.js: 화면에 그리기·글자 읽기 ────────────────────────────────────
@@ -115,7 +116,7 @@ export async function openDoc(src) {
   };
   try { return await task.promise; }
   catch (e) {
-    if (/destroy/i.test(e.message || '')) throw new UserError('암호를 입력하지 않아 파일을 열 수 없습니다.');
+    if (/destroy/i.test(e.message || '')) throw new UserError(uiText('암호를 입력하지 않아 파일을 열 수 없습니다.'));
     throw e;
   }
 }
@@ -179,8 +180,8 @@ export async function loadPdf(src) {
   try {
     return await PDFDocument.load(bytes, { updateMetadata: false });
   } catch (e) {
-    if (/encrypted/i.test(e.message || '')) throw new UserError('암호가 걸린 PDF라서 열 수 없습니다. ‘PDF 암호 풀기’ 도구로 먼저 풀어 주세요.');
-    throw new UserError('PDF를 읽지 못했습니다. 파일이 손상되었다면 ‘PDF 복구’ 도구를 먼저 써 보세요.');
+    if (/encrypted/i.test(e.message || '')) throw new UserError(uiText('암호가 걸린 PDF라서 열 수 없습니다. ‘PDF 암호 풀기’ 도구로 먼저 풀어 주세요.'));
+    throw new UserError(uiText('PDF를 읽지 못했습니다. 파일이 손상되었다면 ‘PDF 복구’ 도구를 먼저 써 보세요.'));
   }
 }
 
@@ -212,7 +213,7 @@ export function normalizePageRange(value) {
  */
 export function parsePages(str, total, { strict = false } = {}) {
   const s = normalizePageRange(str);
-  if (strict && !s) throw new UserError('선택할 쪽 번호를 입력하세요.');
+  if (strict && !s) throw new UserError(uiText('선택할 쪽 번호를 입력하세요.'));
   const all = () => Array.from({ length: total }, (_, i) => i);
   if (!s || /^(전체|모두|all)$/i.test(s)) return all();
   const out = [];
@@ -220,22 +221,22 @@ export function parsePages(str, total, { strict = false } = {}) {
     if (/^(홀수|홀|odd)$/i.test(part)) { out.push(...all().filter(i => i % 2 === 0)); continue; }
     if (/^(짝수|짝|even)$/i.test(part)) { out.push(...all().filter(i => i % 2 === 1)); continue; }
     const m = /^(\d*)\s*(?:[-~–]\s*(\d*|끝|end))?$/i.exec(part);
-    if (!m || (strict && !m[1] && !m[2])) throw new UserError(`쪽 범위 “${part}” 를 이해하지 못했습니다. 예: 1-3, 5, 8-`);
+    if (!m || (strict && !m[1] && !m[2])) throw new UserError(uiText`쪽 범위 “${part}” 를 이해하지 못했습니다. 예: 1-3, 5, 8-`);
     let a = m[1] === '' ? 1 : +m[1];
     let b = m[2] === undefined ? a : (m[2] === '' || /끝|end/i.test(m[2])) ? total : +m[2];
-    if (a < 1 || b < 1) throw new UserError('쪽 번호는 1부터 시작합니다.');
-    if (strict ? Math.max(a, b) > total : Math.min(a, b) > total) throw new UserError(`이 문서는 ${total}쪽까지 있습니다. (“${part}”)`);
+    if (a < 1 || b < 1) throw new UserError(uiText('쪽 번호는 1부터 시작합니다.'));
+    if (strict ? Math.max(a, b) > total : Math.min(a, b) > total) throw new UserError(uiText`이 문서는 ${total}쪽까지 있습니다. (“${part}”)`);
     a = Math.min(a, total); b = Math.min(b, total);
     if (a <= b) for (let i = a; i <= b; i++) out.push(i - 1);
     else for (let i = a; i >= b; i--) out.push(i - 1);
   }
-  if (!out.length) throw new UserError('선택된 쪽이 없습니다.');
+  if (!out.length) throw new UserError(uiText('선택된 쪽이 없습니다.'));
   return out;
 }
 
 // 변환할 쪽을 비우면 전체를 선택하되, 입력한 번호는 모두 실제 쪽이어야 한다.
 export function exportPages(value, total) {
-  return parsePages(String(value ?? '').trim() || '전체', total, { strict: true });
+  return parsePages(String(value ?? '').trim() || uiText('전체'), total, { strict: true });
 }
 
 /** 번호 배열을 "1-3, 5" 같은 문자열로 */
@@ -366,7 +367,7 @@ export async function subsetFont(bytes, text) {
   const sub = ex.hb_subset_or_fail(face, input);
   ex.hb_subset_input_destroy(input);
   try {
-    if (!sub) throw new Error('글꼴을 추리지 못했습니다.');
+    if (!sub) throw new Error(uiText('글꼴을 추리지 못했습니다.'));
     const rb = ex.hb_face_reference_blob(sub);
     const off = ex.hb_blob_get_data(rb, 0), len = ex.hb_blob_get_length(rb);
     const out = new Uint8Array(ex.memory.buffer).slice(off, off + len);
@@ -392,7 +393,7 @@ export async function koreanFont(doc, text = '', weight = 'regular') {
       const [fontkit, bytes] = await Promise.all([lib.fontkit(), lib.fontBytes(weight)]);
       doc.registerFontkit(fontkit);
       let small = bytes;
-      try { small = await subsetFont(bytes, chars); } catch (e) { console.warn('글꼴 추리기 실패, 전체 글꼴을 넣습니다.', e); }
+      try { small = await subsetFont(bytes, chars); } catch (e) { console.warn(uiText('글꼴 추리기 실패, 전체 글꼴을 넣습니다.'), e); }
       return doc.embedFont(small, { subset: false });
     })());
   }
@@ -458,7 +459,7 @@ export function textCanvas(text, { family = 'sans-serif', size = 32, weight = 40
 
 // ── 그림 넣기 ──────────────────────────────────────────────────────────
 export const canvasBlob = (canvas, type = 'image/png', quality) =>
-  new Promise((res, rej) => canvas.toBlob(b => b ? res(b) : rej(new UserError('이미지를 만들지 못했습니다. 크기가 너무 클 수 있습니다.')), type, quality));
+  new Promise((res, rej) => canvas.toBlob(b => b ? res(b) : rej(new UserError(uiText('이미지를 만들지 못했습니다. 크기가 너무 클 수 있습니다.'))), type, quality));
 
 /** 캔버스를 PDF 그림으로 넣습니다. format: 'jpeg' | 'png' */
 export async function embedCanvas(doc, canvas, { format = 'jpeg', quality = 0.85 } = {}) {
@@ -477,7 +478,7 @@ export async function rasterizePdf(src, { dpi = 150, quality = 0.8, format = 'jp
     const out = await newPdf();
     const list = pages || Array.from({ length: doc.numPages }, (_, i) => i);
     for (let k = 0; k < list.length; k++) {
-      progress(k / list.length, `${k + 1} / ${list.length}쪽 처리 중`);
+      progress(k / list.length, uiText`${k + 1} / ${list.length}쪽 처리 중`);
       const canvas = await renderPage(doc, list[k] + 1, { dpi });
       if (pixels) await pixels(canvas.getContext('2d'), canvas);
       const img = await embedCanvas(out, canvas, { format, quality });
@@ -486,7 +487,7 @@ export async function rasterizePdf(src, { dpi = 150, quality = 0.8, format = 'jp
       canvas.width = canvas.height = 0;
       await tick();
     }
-    progress(1, '저장 중');
+    progress(1, uiText('저장 중'));
     return await savePdf(out);
   } finally { doc.destroy(); }
 }

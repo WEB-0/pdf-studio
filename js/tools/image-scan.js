@@ -1,3 +1,4 @@
+import { uiText } from '../lang.js';
 // 문서 사진 보정 — 휴대폰으로 찍은 문서를 네 귀퉁이에 맞춰 펴고, 스캔본처럼 깨끗하게
 import { h, icon, toast, debounce, clamp, modal } from '../core/dom.js';
 import { baseName, describeError, tick } from '../core/files.js';
@@ -19,7 +20,7 @@ export function homography(src, dst) {
   for (let c = 0; c < 8; c++) {                       // 가우스 소거
     let piv = c;
     for (let r = c + 1; r < 8; r++) if (Math.abs(A[r][c]) > Math.abs(A[piv][c])) piv = r;
-    if (Math.abs(A[piv][c]) < 1e-12) throw new Error('귀퉁이가 한 줄로 놓여 있습니다.');
+    if (Math.abs(A[piv][c]) < 1e-12) throw new Error(uiText('귀퉁이가 한 줄로 놓여 있습니다.'));
     [A[c], A[piv]] = [A[piv], A[c]];
     for (let r = 0; r < 8; r++) if (r !== c) {
       const f = A[r][c] / A[c][c];
@@ -197,8 +198,8 @@ async function open(files, api) {
   svg.setAttribute('viewBox', '0 0 100 100'); svg.setAttribute('preserveAspectRatio', 'none');
   svg.innerHTML = '<path class="q-dim" fill-rule="evenodd"/><polygon class="q-line"/><polygon class="q-line2"/>';
   const loupe = h('canvas', { class: 'ix-loupe', width: 240, height: 240, hidden: true });
-  const names = ['왼쪽 위', '오른쪽 위', '오른쪽 아래', '왼쪽 아래'];
-  const handles = names.map((nm, i) => h('button', { type: 'button', class: 'ix-qh', 'aria-label': nm + ' 귀퉁이', dataset: { i } }));
+  const names = [uiText('왼쪽 위'), uiText('오른쪽 위'), uiText('오른쪽 아래'), uiText('왼쪽 아래')];
+  const handles = names.map((nm, i) => h('button', { type: 'button', class: 'ix-qh', 'aria-label': nm + uiText(' 귀퉁이'), dataset: { i } }));
   const quadEl = h('div', { class: 'ix-quad' }, photo, svg, handles, loupe);
   const wrap = h('div', { class: 'ix-wrap' }, quadEl);
   const fit = autoFit(wrap, photo);
@@ -243,12 +244,12 @@ async function open(files, api) {
 
   // ── 오른쪽: 결과 + 옵션 ──
   const outC = newCanvas(1, 1);
-  const outBox = h('button', { type: 'button', class: 'ix-out', title: '눌러서 크게 보기', onclick: zoom }, outC);
+  const outBox = h('button', { type: 'button', class: 'ix-out', title: uiText('눌러서 크게 보기'), onclick: zoom }, outC);
   const form = optionsForm([
-    { id: 'aspect', type: 'seg', label: '종이 비율', default: 'auto', choices: [['auto', '자동'], ['a4p', 'A4 세로'], ['a4l', 'A4 가로']] },
-    { id: 'filter', type: 'seg', label: '보정', default: 'color', choices: [['orig', '원본'], ['color', '선명한 컬러'], ['gray', '회색'], ['bw', '흑백']] },
-    { id: 'strength', type: 'range', label: '보정 강도', min: 0, max: 100, step: 5, default: 50, showIf: o => o.filter !== 'orig' },
-    { id: 'angle', type: 'range', label: '기울기 미세 조정', min: -10, max: 10, step: 0.1, default: 0, fmt: v => (v > 0 ? '+' : '') + (+v).toFixed(1) + '°', hint: '사진마다 따로 기억합니다.' },
+    { id: 'aspect', type: 'seg', label: uiText('종이 비율'), default: 'auto', choices: [['auto', uiText('자동')], ['a4p', uiText('A4 세로')], ['a4l', uiText('A4 가로')]] },
+    { id: 'filter', type: 'seg', label: uiText('보정'), default: 'color', choices: [['orig', uiText('원본')], ['color', uiText('선명한 컬러')], ['gray', uiText('회색')], ['bw', uiText('흑백')]] },
+    { id: 'strength', type: 'range', label: uiText('보정 강도'), min: 0, max: 100, step: 5, default: 50, showIf: o => o.filter !== 'orig' },
+    { id: 'angle', type: 'range', label: uiText('기울기 미세 조정'), min: -10, max: 10, step: 0.1, default: 0, fmt: v => (v > 0 ? '+' : '') + (+v).toFixed(1) + '°', hint: uiText('사진마다 따로 기억합니다.') },
   ], {}, (v, id) => { if (id === 'angle') items[cur].angle = v.angle; update(); });
   const opts = it => ({ aspect: form.values.aspect, filter: form.values.filter, strength: form.values.strength, angle: it.angle });
 
@@ -260,8 +261,8 @@ async function open(files, api) {
       const c = await scanCanvas(it.prev, it.quad, { ...opts(it), maxSide: 640 });
       if (my !== seq) return;
       outC.width = c.width; outC.height = c.height; outC.getContext('2d').drawImage(c, 0, 0);
-      tip.textContent = it.auto ? '종이의 네 귀퉁이를 자동으로 찾았습니다. 어긋났으면 동그라미를 끌어 맞춰 주세요.' : '동그라미 네 개를 끌어 종이의 귀퉁이에 맞춰 주세요.';
-    } catch { if (my === seq) tip.textContent = '귀퉁이 위치가 올바르지 않습니다. 네 점이 사각형이 되게 놓아 주세요.'; }
+      tip.textContent = it.auto ? uiText('종이의 네 귀퉁이를 자동으로 찾았습니다. 어긋났으면 동그라미를 끌어 맞춰 주세요.') : uiText('동그라미 네 개를 끌어 종이의 귀퉁이에 맞춰 주세요.');
+    } catch { if (my === seq) tip.textContent = uiText('귀퉁이 위치가 올바르지 않습니다. 네 점이 사각형이 되게 놓아 주세요.'); }
     finally { if (my === seq) outBox.classList.remove('loading'); }
   }, 70);
 
@@ -269,7 +270,7 @@ async function open(files, api) {
     const it = items[cur];
     try {
       const c = await scanCanvas(it.prev, it.quad, { ...opts(it), maxSide: 1200 });
-      modal({ title: '보정 결과 크게 보기', wide: true, body: h('div', { class: 'ix-big' }, c), actions: [{ label: '닫기', value: true, primary: true }] });
+      modal({ title: uiText('보정 결과 크게 보기'), wide: true, body: h('div', { class: 'ix-big' }, c), actions: [{ label: uiText('닫기'), value: true, primary: true }] });
     } catch (e) { toast(describeError(e), 'error'); }
   }
 
@@ -286,7 +287,7 @@ async function open(files, api) {
     fit(); drawQuad();
     if (form.values.angle !== it.angle) form.set('angle', it.angle);
     strip.render();
-    pdfBtn.lastChild.textContent = items.length > 1 ? `PDF 한 개로 저장 (${items.length}쪽)` : 'PDF로 저장';
+    pdfBtn.lastChild.textContent = items.length > 1 ? uiText`PDF 한 개로 저장 (${items.length}쪽)` : uiText('PDF로 저장');
     update();
   }
   async function add(fs) {
@@ -301,7 +302,7 @@ async function open(files, api) {
       const outputs = await api.busy(async progress => {
         const outs = [], doc = kind === 'pdf' ? await newPdf() : null;
         for (let i = 0; i < items.length; i++) {
-          const it = items[i], msg = items.length > 1 ? `${i + 1} / ${items.length}장 보정하는 중` : '보정하는 중';
+          const it = items[i], msg = items.length > 1 ? uiText`${i + 1} / ${items.length}장 보정하는 중` : uiText('보정하는 중');
           progress(i / items.length, msg);
           await tick();
           const full = await fileToCanvas(it.file, { maxSide: 4000 });
@@ -314,30 +315,30 @@ async function open(files, api) {
             doc.addPage([pw, ph]).drawImage(emb, { x: (pw - w) / 2, y: (ph - hh) / 2, width: w, height: hh });
           } else {
             const fmt = base.filter === 'bw' ? 'png' : 'jpg';
-            outs.push({ name: `${baseName(it.file.name)}_스캔.${fmt}`, blob: await encode(c, fmt, 0.9), note: `${c.width}×${c.height}px` });
+            outs.push({ name: uiText`${baseName(it.file.name)}_스캔.${fmt}`, blob: await encode(c, fmt, 0.9), note: `${c.width}×${c.height}px` });
           }
           c.width = c.height = 0;
         }
-        if (doc) { progress(1, 'PDF로 묶는 중'); outs.push({ name: `${baseName(items[0].file.name)}_스캔.pdf`, bytes: await savePdf(doc), note: `${items.length}쪽` }); }
+        if (doc) { progress(1, uiText('PDF로 묶는 중')); outs.push({ name: uiText`${baseName(items[0].file.name)}_스캔.pdf`, bytes: await savePdf(doc), note: uiText`${items.length}쪽` }); }
         return outs;
-      }, '보정하고 있어요…');
+      }, uiText('보정하고 있어요…'));
       api.result(outputs, { inputs: items.map(i => i.file) });
     } catch (e) { console.error(e); toast(describeError(e), 'error', 6000); }
   }
 
   const setQuad = q => { items[cur].quad = q; items[cur].auto = false; drawQuad(); update(); };
-  const pdfBtn = h('button', { class: 'btn btn-primary btn-lg btn-block', onclick: () => run('pdf') }, icon('download'), 'PDF로 저장');
+  const pdfBtn = h('button', { class: 'btn btn-primary btn-lg btn-block', onclick: () => run('pdf') }, icon('download'), uiText('PDF로 저장'));
   const main = h('div', { class: 'work-main' },
     h('div', { class: 'panel ix-pane' },
       h('div', { class: 'ix-bar' }, tip, h('span', { class: 'spacer' }),
-        h('button', { class: 'btn btn-sm', onclick: () => { const q = findPaperQuad(items[cur].prev); if (q) { setQuad(q); items[cur].auto = true; } else toast('자동으로 찾지 못했습니다. 귀퉁이를 직접 맞춰 주세요.', 'warn'); } }, icon('scan'), '자동으로 찾기'),
-        h('button', { class: 'btn btn-sm', onclick: () => setQuad(INSET()) }, '사진 전체')),
+        h('button', { class: 'btn btn-sm', onclick: () => { const q = findPaperQuad(items[cur].prev); if (q) { setQuad(q); items[cur].auto = true; } else toast(uiText('자동으로 찾지 못했습니다. 귀퉁이를 직접 맞춰 주세요.'), 'warn'); } }, icon('scan'), uiText('자동으로 찾기')),
+        h('button', { class: 'btn btn-sm', onclick: () => setQuad(INSET()) }, uiText('사진 전체'))),
       wrap, strip.el));
   const side = h('aside', { class: 'work-side ix-side' },
     h('div', { class: 'panel' },
-      h('div', { class: 'panel-h' }, '보정 결과'), outBox, form.el, pdfBtn,
-      h('button', { class: 'btn btn-block', onclick: () => run('image') }, icon('image'), '이미지로 저장'),
-      h('button', { class: 'btn btn-block ix-again', onclick: api.reset }, '다른 이미지')));
+      h('div', { class: 'panel-h' }, uiText('보정 결과')), outBox, form.el, pdfBtn,
+      h('button', { class: 'btn btn-block', onclick: () => run('image') }, icon('image'), uiText('이미지로 저장')),
+      h('button', { class: 'btn btn-block ix-again', onclick: api.reset }, uiText('다른 이미지'))));
   const el = h('div', { class: 'work' }, main, side);
   show();
   return { el, add, shown: fit, destroy: () => fit.stop() };
@@ -345,11 +346,11 @@ async function open(files, api) {
 
 export default {
   help: [
-    '휴대폰으로 찍은 문서 사진을 넣습니다(여러 장이면 PDF 한 개로 묶을 수 있어요).',
-    '사진 위의 동그라미 네 개를 종이의 귀퉁이에 맞춥니다. 오른쪽에 편 결과가 바로 보입니다.',
-    '보정 방법(선명한 컬러·회색·흑백)을 고르고 PDF나 이미지로 저장합니다.',
+    uiText('휴대폰으로 찍은 문서 사진을 넣습니다(여러 장이면 PDF 한 개로 묶을 수 있어요).'),
+    uiText('사진 위의 동그라미 네 개를 종이의 귀퉁이에 맞춥니다. 오른쪽에 편 결과가 바로 보입니다.'),
+    uiText('보정 방법(선명한 컬러·회색·흑백)을 고르고 PDF나 이미지로 저장합니다.'),
   ],
   mount(root, ctx) {
-    imageShell(root, ctx, { multiple: true, open, title: '문서를 찍은 사진을 골라 주세요', hint: '비스듬히 찍혔거나 그림자가 진 사진도 스캔본처럼 펴 줍니다. 여러 장도 됩니다.' });
+    imageShell(root, ctx, { multiple: true, open, title: uiText('문서를 찍은 사진을 골라 주세요'), hint: uiText('비스듬히 찍혔거나 그림자가 진 사진도 스캔본처럼 펴 줍니다. 여러 장도 됩니다.') });
   },
 };

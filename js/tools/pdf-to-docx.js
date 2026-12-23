@@ -1,3 +1,4 @@
+import { uiText } from '../lang.js';
 // PDF를 Word로 — 글자를 뽑아 문단으로 옮기거나(글자 위주), 쪽을 그림으로 넣거나(모양 그대로)
 import { baseName, UserError, tick } from '../core/files.js';
 import { openDoc, renderPage, exportPages, canvasBlob } from '../core/pdf.js';
@@ -67,7 +68,7 @@ async function readModel(doc, idx, progress = () => {}) {
   const sizes = new Map();
   let cont = 0, contTrail = 0;
   for (let k = 0; k < idx.length; k++) {
-    if (k % 4 === 0) { progress(k / idx.length, `${k + 1} / ${idx.length}쪽 읽는 중`); await tick(); }
+    if (k % 4 === 0) { progress(k / idx.length, uiText`${k + 1} / ${idx.length}쪽 읽는 중`); await tick(); }
     const page = await doc.getPage(idx[k] + 1);
     const { items, width, height } = await pageItems(page);
     page.cleanup();
@@ -133,7 +134,7 @@ function textRun(D, text, opt) {
 
 async function buildText(D, doc, idx, progress) {
   const { pages, body } = await readModel(doc, idx, (f, m) => progress(f * 0.7, m));
-  if (!pages.some(p => p.paras.length)) throw new UserError('추출할 수 있는 글자가 없습니다. ‘모양 그대로’ 방식을 쓰거나, ‘글자 인식 (OCR)’ 도구를 먼저 써 주세요.');
+  if (!pages.some(p => p.paras.length)) throw new UserError(uiText('추출할 수 있는 글자가 없습니다. ‘모양 그대로’ 방식을 쓰거나, ‘글자 인식 (OCR)’ 도구를 먼저 써 주세요.'));
   const p0 = pages.find(p => p.paras.length);
   const clampM = v => Math.round(Math.min(90, Math.max(36, v)) * TW);
   const margin = { top: 1134, bottom: 1134, left: clampM(p0.left), right: clampM(p0.width - p0.right) };
@@ -145,7 +146,7 @@ async function buildText(D, doc, idx, progress) {
     let brk = i > 0;
     if (!pg.paras.length) {
       // 글자가 없는 쪽(스캔·그림)은 쪽 전체를 그림으로 넣습니다.
-      progress(0.7 + 0.25 * i / pages.length, `${pg.n}쪽은 그림으로 넣는 중`);
+      progress(0.7 + 0.25 * i / pages.length, uiText`${pg.n}쪽은 그림으로 넣는 중`);
       const k = Math.min(contentW / pg.width, (contentH - 4) / pg.height);
       kids.push(new D.Paragraph({
         pageBreakBefore: brk, alignment: D.AlignmentType.CENTER,
@@ -171,16 +172,16 @@ async function buildText(D, doc, idx, progress) {
     }
   }
   const docx = new D.Document({
-    styles: { default: { document: { run: { font: '맑은 고딕', size: Math.round(body * 2) } } } },
+    styles: { default: { document: { run: { font: uiText('맑은 고딕'), size: Math.round(body * 2) } } } },
     sections: [{ properties: { page: { size: pageSize(D, p0.width, p0.height), margin } }, children: kids }],
   });
-  return { docx, note: `문단 ${nPara}개` + (nImg ? ` · 그림으로 넣은 쪽 ${nImg}개` : '') };
+  return { docx, note: uiText`문단 ${nPara}개` + (nImg ? uiText` · 그림으로 넣은 쪽 ${nImg}개` : '') };
 }
 
 async function buildImage(D, doc, idx, dpi, progress) {
   const sections = [];
   for (let k = 0; k < idx.length; k++) {
-    progress(k / idx.length * 0.95, `${k + 1} / ${idx.length}쪽 그림으로 넣는 중`);
+    progress(k / idx.length * 0.95, uiText`${k + 1} / ${idx.length}쪽 그림으로 넣는 중`);
     const page = await doc.getPage(idx[k] + 1);
     const v = page.getViewport({ scale: 1 });
     // 그림이 다음 쪽으로 밀리지 않도록 쪽보다 아주 조금(2pt) 작게 넣습니다.
@@ -194,22 +195,22 @@ async function buildImage(D, doc, idx, dpi, progress) {
     });
     await tick();
   }
-  return { docx: new D.Document({ sections }), note: `${idx.length}쪽 · 그림` };
+  return { docx: new D.Document({ sections }), note: uiText`${idx.length}쪽 · 그림` };
 }
 
 export default {
-  action: 'Word로 바꾸기',
+  action: uiText('Word로 바꾸기'),
   help: [
-    'PDF를 넣고 변환 방식을 고릅니다.',
-    '내용을 고쳐 쓰려면 ‘글자 위주’, 모양을 그대로 두려면 ‘모양 그대로’를 고릅니다.',
-    '미리 보기로 확인한 뒤 ‘Word로 바꾸기’를 누릅니다.',
+    uiText('PDF를 넣고 변환 방식을 고릅니다.'),
+    uiText('내용을 고쳐 쓰려면 ‘글자 위주’, 모양을 그대로 두려면 ‘모양 그대로’를 고릅니다.'),
+    uiText('미리 보기로 확인한 뒤 ‘Word로 바꾸기’를 누릅니다.'),
   ],
   options: [
-    { id: 'mode', type: 'seg', label: '변환 방식', default: 'text', choices: [['text', '글자 위주 (고칠 수 있게)'], ['image', '모양 그대로 (쪽을 그림으로)']] },
-    { id: 'dpi', type: 'seg', label: '선명도', default: 150, choices: [[150, '보통'], [200, '선명하게']], showIf: o => o.mode === 'image' },
-    { id: 'pages', type: 'pages', label: '바꿀 쪽' },
-    { type: 'note', label: '글자 위주: 글자와 문단만 옮깁니다. 표·여러 단·그림 배치는 단순해지고 글꼴은 맑은 고딕으로 바뀝니다. 글자가 없는 쪽은 그림으로 들어갑니다.', showIf: o => o.mode === 'text' },
-    { type: 'note', label: '모양 그대로: 원본과 똑같이 보이지만, 쪽 전체가 그림이라 Word에서 글자를 고칠 수 없습니다.', showIf: o => o.mode === 'image' },
+    { id: 'mode', type: 'seg', label: uiText('변환 방식'), default: 'text', choices: [['text', uiText('글자 위주 (고칠 수 있게)')], ['image', uiText('모양 그대로 (쪽을 그림으로)')]] },
+    { id: 'dpi', type: 'seg', label: uiText('선명도'), default: 150, choices: [[150, uiText('보통')], [200, uiText('선명하게')]], showIf: o => o.mode === 'image' },
+    { id: 'pages', type: 'pages', label: uiText('바꿀 쪽') },
+    { type: 'note', label: uiText('글자 위주: 글자와 문단만 옮깁니다. 표·여러 단·그림 배치는 단순해지고 글꼴은 맑은 고딕으로 바뀝니다. 글자가 없는 쪽은 그림으로 들어갑니다.'), showIf: o => o.mode === 'text' },
+    { type: 'note', label: uiText('모양 그대로: 원본과 똑같이 보이지만, 쪽 전체가 그림이라 Word에서 글자를 고칠 수 없습니다.'), showIf: o => o.mode === 'image' },
   ],
   async preview({ files, opts }) {
     const doc = await openDoc(files[0]);
@@ -222,7 +223,7 @@ export default {
         paras.length ? paras.slice(0, 80).map(p => h('p', {
           style: { fontSize: Math.min(26, Math.max(10, p.size * 1.15)) + 'px', fontWeight: p.bold ? '700' : '400', textAlign: p.align, paddingLeft: Math.round(p.indent) + 'px', textIndent: Math.round(p.firstLine) + 'px' },
         }, p.text.replace(/\t/g, '    ')))
-          : h('p', { class: 'muted' }, `${first + 1}쪽에는 글자가 없어 쪽 전체가 그림으로 들어갑니다.`));
+          : h('p', { class: 'muted' }, uiText`${first + 1}쪽에는 글자가 없어 쪽 전체가 그림으로 들어갑니다.`));
     } finally { doc.destroy(); }
   },
   async run({ files, opts, progress }) {
@@ -230,12 +231,12 @@ export default {
     const doc = await openDoc(file);
     try {
       const idx = exportPages(opts.pages, doc.numPages);
-      progress(null, 'Word 도구를 불러오는 중');
+      progress(null, uiText('Word 도구를 불러오는 중'));
       const D = await lib.docx();
       const { docx, note } = opts.mode === 'image'
         ? await buildImage(D, doc, idx, opts.dpi, progress)
         : await buildText(D, doc, idx, progress);
-      progress(0.97, 'Word 파일로 묶는 중');
+      progress(0.97, uiText('Word 파일로 묶는 중'));
       return { name: baseName(file.name) + '.docx', blob: await D.Packer.toBlob(docx), note };
     } finally { doc.destroy(); }
   },

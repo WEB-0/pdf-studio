@@ -1,3 +1,4 @@
+import { uiText } from '../lang.js';
 // 이미지 공통 기능: 읽기(HEIC·SVG 포함) · 크기 바꾸기 · 저장 · 목표 용량 맞추기
 import { lib } from './libs.js';
 import { extOf, UserError, MIME } from './files.js';
@@ -19,7 +20,7 @@ function loadImg(url) {
   return new Promise((res, rej) => {
     const img = new Image();
     img.onload = () => res(img);
-    img.onerror = () => rej(new UserError('이미지를 열 수 없습니다. 지원하지 않는 형식이거나 손상된 파일입니다.'));
+    img.onerror = () => rej(new UserError(uiText('이미지를 열 수 없습니다. 지원하지 않는 형식이거나 손상된 파일입니다.')));
     img.src = url;
   });
 }
@@ -33,7 +34,7 @@ export async function fileToCanvas(file, { maxSide, svgScale = 2 } = {}) {
   if (isHeic(file)) {
     const H = await lib.heic();
     try { src = await H.heicTo({ blob: file, type: 'image/png' }); }
-    catch { throw new UserError('HEIC 사진을 변환하지 못했습니다. 파일이 손상되었을 수 있습니다.'); }
+    catch { throw new UserError(uiText('HEIC 사진을 변환하지 못했습니다. 파일이 손상되었을 수 있습니다.')); }
   }
   if (isSvg(file)) {
     const url = URL.createObjectURL(new Blob([await file.arrayBuffer()], { type: 'image/svg+xml' }));
@@ -119,7 +120,7 @@ export async function encode(canvas, fmt = 'png', quality = 0.9, bg = '#ffffff')
   const type = mimeOf(fmt);
   const c = type === 'image/jpeg' ? flatten(canvas, bg) : canvas;
   const blob = await canvasBlob(c, type, quality);
-  if (blob.type !== type) throw new UserError(`이 브라우저는 ${fmt.toUpperCase()} 저장을 지원하지 않습니다. 다른 형식을 골라 주세요.`);
+  if (blob.type !== type) throw new UserError(uiText`이 브라우저는 ${fmt.toUpperCase()} 저장을 지원하지 않습니다. 다른 형식을 골라 주세요.`);
   return blob;
 }
 

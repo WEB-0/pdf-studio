@@ -1,3 +1,4 @@
+import { uiText } from '../lang.js';
 // 문서를 PDF로 — Word·Excel·CSV·텍스트·마크다운·HTML 을 문서 모양으로 보여 주고 인쇄 기능으로 PDF를 만듭니다
 import { baseName, extOf, readBytes, UserError, describeError } from '../core/files.js';
 import { lib } from '../core/libs.js';
@@ -29,26 +30,26 @@ async function toHtml(file) {
     const mammoth = await lib.mammoth();
     let r;
     try { r = await mammoth.convertToHtml({ arrayBuffer: bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) }); }
-    catch { throw new UserError('Word 문서를 읽지 못했습니다. 암호가 걸려 있거나 손상된 파일일 수 있습니다.'); }
-    if (!r.value.trim()) throw new UserError('문서에서 내용을 찾지 못했습니다.');
-    return { html: await sanitize(r.value), note: 'Word 문서는 글·표·그림 위주로 옮깁니다. 머리말·쪽 번호·글상자·단 나눔 같은 꾸밈은 빠지므로, 모양이 중요하면 Word의 ‘PDF로 내보내기’를 쓰세요.' };
+    catch { throw new UserError(uiText('Word 문서를 읽지 못했습니다. 암호가 걸려 있거나 손상된 파일일 수 있습니다.')); }
+    if (!r.value.trim()) throw new UserError(uiText('문서에서 내용을 찾지 못했습니다.'));
+    return { html: await sanitize(r.value), note: uiText('Word 문서는 글·표·그림 위주로 옮깁니다. 머리말·쪽 번호·글상자·단 나눔 같은 꾸밈은 빠지므로, 모양이 중요하면 Word의 ‘PDF로 내보내기’를 쓰세요.') };
   }
   if (ext === 'xlsx' || ext === 'xls' || ext === 'csv') {
     const XLSX = await lib.xlsx();
     let wb;
     try { wb = ext === 'csv' ? XLSX.read(decodeText(bytes), { type: 'string', raw: true }) : XLSX.read(bytes, { type: 'array' }); }
-    catch { throw new UserError('표 파일을 읽지 못했습니다. 암호가 걸려 있거나 손상된 파일일 수 있습니다.'); }
+    catch { throw new UserError(uiText('표 파일을 읽지 못했습니다. 암호가 걸려 있거나 손상된 파일일 수 있습니다.')); }
     const parts = [];
     for (const name of wb.SheetNames) {
       const ws = wb.Sheets[name];
       if (!ws || !ws['!ref']) continue;
       const range = XLSX.utils.decode_range(ws['!ref']);
-      if (range.e.r - range.s.r > 3000) throw new UserError(`“${name}” 시트가 너무 깁니다(3,000행 초과). Excel의 ‘PDF로 내보내기’를 써 주세요.`);
+      if (range.e.r - range.s.r > 3000) throw new UserError(uiText`“${name}” 시트가 너무 깁니다(3,000행 초과). Excel의 ‘PDF로 내보내기’를 써 주세요.`);
       const table = XLSX.utils.sheet_to_html(ws, { header: '', footer: '' });
       parts.push((wb.SheetNames.length > 1 ? `<h2>${esc(name)}</h2>` : '') + table);
     }
-    if (!parts.length) throw new UserError('내용이 있는 시트가 없습니다.');
-    return { html: await sanitize(parts.join('\n')), note: '칸의 색·테두리·열 너비·차트는 옮겨지지 않고, 값만 표로 옮깁니다.' };
+    if (!parts.length) throw new UserError(uiText('내용이 있는 시트가 없습니다.'));
+    return { html: await sanitize(parts.join('\n')), note: uiText('칸의 색·테두리·열 너비·차트는 옮겨지지 않고, 값만 표로 옮깁니다.') };
   }
   const text = decodeText(bytes);
   if (ext === 'md' || ext === 'markdown') {
@@ -56,7 +57,7 @@ async function toHtml(file) {
     return { html: await sanitize(marked.parse(text, { gfm: true, breaks: true })) };
   }
   if (ext === 'html' || ext === 'htm') {
-    return { html: await sanitize(text), note: '안전을 위해 스크립트·스타일시트·바깥 주소의 그림은 빼고 보여 줍니다.' };
+    return { html: await sanitize(text), note: uiText('안전을 위해 스크립트·스타일시트·바깥 주소의 그림은 빼고 보여 줍니다.') };
   }
   return { html: `<div class="txt">${esc(text)}</div>` };
 }
@@ -100,43 +101,43 @@ function optCss(o, paneWidth = 0) {
 }
 
 const OPTIONS = [
-  { id: 'paper', type: 'seg', label: '용지', default: 'A4', choices: [['A4', 'A4'], ['B5', 'B5'], ['A3', 'A3']] },
-  { id: 'orient', type: 'seg', label: '방향', default: 'portrait', choices: [['portrait', '세로'], ['landscape', '가로']] },
-  { id: 'margin', type: 'range', label: '여백', min: 5, max: 35, step: 1, default: 20, unit: 'mm' },
-  { id: 'size', type: 'range', label: '글자 크기', min: 7, max: 18, step: 0.5, default: 11, unit: 'pt' },
-  { id: 'font', type: 'seg', label: '글꼴', default: 'sans', choices: [['sans', '고딕'], ['serif', '명조']] },
-  { id: 'border', type: 'check', label: '표 테두리', default: true },
+  { id: 'paper', type: 'seg', label: uiText('용지'), default: 'A4', choices: [['A4', 'A4'], ['B5', 'B5'], ['A3', 'A3']] },
+  { id: 'orient', type: 'seg', label: uiText('방향'), default: 'portrait', choices: [['portrait', uiText('세로')], ['landscape', uiText('가로')]] },
+  { id: 'margin', type: 'range', label: uiText('여백'), min: 5, max: 35, step: 1, default: 20, unit: 'mm' },
+  { id: 'size', type: 'range', label: uiText('글자 크기'), min: 7, max: 18, step: 0.5, default: 11, unit: 'pt' },
+  { id: 'font', type: 'seg', label: uiText('글꼴'), default: 'sans', choices: [['sans', uiText('고딕')], ['serif', uiText('명조')]] },
+  { id: 'border', type: 'check', label: uiText('표 테두리'), default: true },
 ];
 
 export default {
   help: [
-    'Word(docx)·Excel(xlsx)·CSV·텍스트·마크다운·HTML 파일을 넣습니다.',
-    '미리 보기를 보면서 용지·여백·글자 크기를 맞춥니다.',
-    '‘PDF로 저장’을 누르고, 인쇄 창의 ‘대상(프린터)’을 “PDF로 저장”으로 고릅니다.',
+    uiText('Word(docx)·Excel(xlsx)·CSV·텍스트·마크다운·HTML 파일을 넣습니다.'),
+    uiText('미리 보기를 보면서 용지·여백·글자 크기를 맞춥니다.'),
+    uiText('‘PDF로 저장’을 누르고, 인쇄 창의 ‘대상(프린터)’을 “PDF로 저장”으로 고릅니다.'),
   ],
   /** 화면 없이 HTML 만 만들어 봅니다(점검용). */
   toHtml,
 
   async mount(root, ctx) {
     const drop = dropzone({
-      accept: ACCEPT, title: '문서 파일을 골라 주세요',
-      hint: 'Word(docx) · Excel(xlsx, xls) · CSV · 텍스트(txt) · 마크다운(md) · HTML',
+      accept: ACCEPT, title: uiText('문서 파일을 골라 주세요'),
+      hint: uiText('Word(docx) · Excel(xlsx, xls) · CSV · 텍스트(txt) · 마크다운(md) · HTML'),
       onFiles: fs => load(fs[0]),
     });
     const showDrop = () => fill(root, drop);
 
     async function load(file) {
       const ext = extOf(file.name);
-      if (HWP.includes(ext)) { toast('한글 파일은 ‘한글(HWP)을 PDF로’ 도구에서 엽니다.', 'info'); return ctx.go('hwp-to-pdf', [file]); }
+      if (HWP.includes(ext)) { toast(uiText('한글 파일은 ‘한글(HWP)을 PDF로’ 도구에서 엽니다.'), 'info'); return ctx.go('hwp-to-pdf', [file]); }
       if (ELSE.includes(ext)) {
         return toast(ext === 'doc'
-          ? '옛 Word(.doc) 파일은 열 수 없습니다. Word에서 .docx 로 다시 저장하거나 ‘PDF로 내보내기’를 써 주세요.'
-          : 'PowerPoint 파일은 브라우저에서 바꿀 수 없습니다. PowerPoint의 ‘파일 → 내보내기 → PDF’를 써 주세요.', 'warn', 8000);
+          ? uiText('옛 Word(.doc) 파일은 열 수 없습니다. Word에서 .docx 로 다시 저장하거나 ‘PDF로 내보내기’를 써 주세요.')
+          : uiText('PowerPoint 파일은 브라우저에서 바꿀 수 없습니다. PowerPoint의 ‘파일 → 내보내기 → PDF’를 써 주세요.'), 'warn', 8000);
       }
-      if (!OK.includes(ext)) return toast('이 도구에서 쓸 수 없는 파일 형식입니다.', 'warn');
+      if (!OK.includes(ext)) return toast(uiText('이 도구에서 쓸 수 없는 파일 형식입니다.'), 'warn');
       fill(root, drop);
       let conv;
-      try { conv = await withProgress(root, () => toHtml(file), '문서를 읽는 중'); }
+      try { conv = await withProgress(root, () => toHtml(file), uiText('문서를 읽는 중')); }
       catch (e) { console.error(e); return toast(describeError(e), 'error', 7000); }
       await showDoc(file, conv);
     }
@@ -151,19 +152,19 @@ export default {
       const form = optionsForm(OPTIONS, {}, apply);
       const holder = h('div', { class: 'cv-doc-holder' });
       const side = h('aside', { class: 'work-side' }, h('div', { class: 'panel' },
-        h('div', { class: 'panel-h' }, '문서 모양'),
+        h('div', { class: 'panel-h' }, uiText('문서 모양')),
         form.el,
-        h('button', { class: 'btn btn-primary btn-lg btn-block', onclick: () => { if (frame) printFrame(frame, base); } }, icon('print'), 'PDF로 저장'),
-        h('p', { class: 'note' }, '인쇄 창이 열리면 ‘대상(프린터)’을 “PDF로 저장”으로 고른 뒤 저장하세요. 글자를 선택·검색할 수 있는 PDF가 만들어집니다.'),
+        h('button', { class: 'btn btn-primary btn-lg btn-block', onclick: () => { if (frame) printFrame(frame, base); } }, icon('print'), uiText('PDF로 저장')),
+        h('p', { class: 'note' }, uiText('인쇄 창이 열리면 ‘대상(프린터)’을 “PDF로 저장”으로 고른 뒤 저장하세요. 글자를 선택·검색할 수 있는 PDF가 만들어집니다.')),
         conv.note ? h('p', { class: 'note warn' }, conv.note) : null,
-        h('p', { class: 'hint' }, '쪽이 나뉘는 자리는 인쇄 창의 미리 보기에서 확인할 수 있습니다. 머리글·바닥글(날짜, 주소)이 찍히면 인쇄 창의 ‘설정 더보기’에서 끄세요.')));
+        h('p', { class: 'hint' }, uiText('쪽이 나뉘는 자리는 인쇄 창의 미리 보기에서 확인할 수 있습니다. 머리글·바닥글(날짜, 주소)이 찍히면 인쇄 창의 ‘설정 더보기’에서 끄세요.'))));
       const main = h('div', { class: 'work-main' }, h('div', { class: 'panel' },
         h('div', { class: 'cv-filebar' }, icon('doc'), h('span', { class: 'cv-filebar-name', title: file.name }, file.name),
-          h('span', { class: 'grow' }), h('button', { class: 'btn btn-sm', onclick: showDrop }, '다른 파일')),
+          h('span', { class: 'grow' }), h('button', { class: 'btn btn-sm', onclick: showDrop }, uiText('다른 파일'))),
         holder));
       fill(root, h('div', { class: 'work' }, main, side));
       frame = await makeFrame(frameHtml({ title: base, css: BASE_CSS, optCss: optCss(form.values, holder.clientWidth), body: conv.html }), { parent: holder, cls: 'cv-doc-frame' });
-      frame.title = '문서 미리 보기';
+      frame.title = uiText('문서 미리 보기');
       window.addEventListener('resize', apply);
       ctx.onCleanup(() => window.removeEventListener('resize', apply));
     }

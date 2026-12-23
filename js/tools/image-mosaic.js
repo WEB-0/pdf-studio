@@ -1,3 +1,4 @@
+import { uiText } from '../lang.js';
 // 모자이크·가리기 — 얼굴·이름표·번호판을 끌어서 표시하면 그 자리만 가립니다
 import { h, icon, toast, clamp } from '../core/dom.js';
 import { baseName, describeError, tick } from '../core/files.js';
@@ -89,11 +90,11 @@ async function open(files, api) {
   const count = h('span', { class: 'ix-tip' });
 
   const form = optionsForm([
-    { id: 'effect', type: 'seg', label: '효과', default: 'mosaic', choices: [['mosaic', '모자이크'], ['blur', '흐림'], ['fill', '색으로 덮기']] },
-    { id: 'strength', type: 'range', label: '강도', min: 1, max: 10, step: 1, default: 5, showIf: o => o.effect !== 'fill', hint: '상자 크기에 맞춰 세기가 정해집니다. 얼굴·글자를 알아볼 수 없을 만큼 올려 주세요.' },
-    { id: 'color', type: 'color', label: '덮는 색', default: '#000000', swatches: ['#000000', '#ffffff'], showIf: o => o.effect === 'fill' },
-    { id: 'shape', type: 'seg', label: '모양', default: 'rect', choices: [['rect', '사각형'], ['ellipse', '타원 (얼굴)']] },
-    { type: 'note', label: '주민등록번호처럼 중요한 정보는 ‘색으로 덮기’가 가장 안전합니다.' },
+    { id: 'effect', type: 'seg', label: uiText('효과'), default: 'mosaic', choices: [['mosaic', uiText('모자이크')], ['blur', uiText('흐림')], ['fill', uiText('색으로 덮기')]] },
+    { id: 'strength', type: 'range', label: uiText('강도'), min: 1, max: 10, step: 1, default: 5, showIf: o => o.effect !== 'fill', hint: uiText('상자 크기에 맞춰 세기가 정해집니다. 얼굴·글자를 알아볼 수 없을 만큼 올려 주세요.') },
+    { id: 'color', type: 'color', label: uiText('덮는 색'), default: '#000000', swatches: ['#000000', '#ffffff'], showIf: o => o.effect === 'fill' },
+    { id: 'shape', type: 'seg', label: uiText('모양'), default: 'rect', choices: [['rect', uiText('사각형')], ['ellipse', uiText('타원 (얼굴)')]] },
+    { type: 'note', label: uiText('주민등록번호처럼 중요한 정보는 ‘색으로 덮기’가 가장 안전합니다.') },
   ], {}, () => render());
 
   function render() {
@@ -103,7 +104,7 @@ async function open(files, api) {
     ctx.drawImage(it.prev, 0, 0);
     applyMosaic(view, it.boxes, form.values);
     const total = items.reduce((s, i) => s + i.boxes.length, 0);
-    count.textContent = it.boxes.length ? `가린 곳 ${it.boxes.length}곳` + (items.length > 1 ? ` · 전체 ${total}곳` : '') : '가릴 곳을 끌어서 표시하세요. 여러 곳을 표시할 수 있어요.';
+    count.textContent = it.boxes.length ? uiText`가린 곳 ${it.boxes.length}곳` + (items.length > 1 ? uiText` · 전체 ${total}곳` : '') : uiText('가릴 곳을 끌어서 표시하세요. 여러 곳을 표시할 수 있어요.');
   }
 
   const ed = boxEditor(stageEl, {
@@ -126,7 +127,7 @@ async function open(files, api) {
     ed.set(it.boxes);
     render();
     strip.render();
-    runBtn.lastChild.textContent = items.length > 1 ? '모두 저장' : '저장';
+    runBtn.lastChild.textContent = items.length > 1 ? uiText('모두 저장') : uiText('저장');
   }
   async function add(fs) {
     try { for (const f of fs) items.push(await load(f)); }
@@ -142,7 +143,7 @@ async function open(files, api) {
       try {
         const it = items[cur];
         const faces = await new window.FaceDetector({ fastMode: false, maxDetectedFaces: 50 }).detect(it.prev);
-        if (!faces.length) toast('얼굴을 찾지 못했습니다. 직접 끌어서 표시해 주세요.', 'warn');
+        if (!faces.length) toast(uiText('얼굴을 찾지 못했습니다. 직접 끌어서 표시해 주세요.'), 'warn');
         else {
           const W = it.prev.width, H = it.prev.height;
           for (const f of faces) {
@@ -152,53 +153,53 @@ async function open(files, api) {
           }
           if (form.values.shape !== 'ellipse') form.set('shape', 'ellipse');
           ed.set(it.boxes); render(); strip.render();
-          toast(`얼굴 ${faces.length}곳을 찾았습니다. 빠진 곳은 직접 표시해 주세요.`, 'ok');
+          toast(uiText`얼굴 ${faces.length}곳을 찾았습니다. 빠진 곳은 직접 표시해 주세요.`, 'ok');
         }
-      } catch { toast('이 브라우저에서는 얼굴 자동 찾기를 쓸 수 없습니다.', 'warn'); }
+      } catch { toast(uiText('이 브라우저에서는 얼굴 자동 찾기를 쓸 수 없습니다.'), 'warn'); }
       faceBtn.disabled = false;
     },
-  }, icon('search'), '얼굴 자동 찾기') : null;
+  }, icon('search'), uiText('얼굴 자동 찾기')) : null;
 
   async function run() {
     const todo = items.filter(i => i.boxes.length);
-    if (!todo.length) return toast('가릴 곳을 먼저 끌어서 표시해 주세요.', 'warn');
+    if (!todo.length) return toast(uiText('가릴 곳을 먼저 끌어서 표시해 주세요.'), 'warn');
     const o = { ...form.values };
     try {
       const outputs = await api.busy(async progress => {
         const outs = [];
         for (let i = 0; i < todo.length; i++) {
           const it = todo[i];
-          progress(i / todo.length, todo.length > 1 ? `${i + 1} / ${todo.length}장 가리는 중` : '가리는 중');
+          progress(i / todo.length, todo.length > 1 ? uiText`${i + 1} / ${todo.length}장 가리는 중` : uiText('가리는 중'));
           await tick();
           const full = await fileToCanvas(it.file);
           applyMosaic(full, it.boxes, o);
           const fmt = pickFmt('orig', it.file, hasAlpha(full));
-          outs.push({ name: `${baseName(it.file.name)}_가림.${fmt}`, blob: await encode(full, fmt, 0.92), note: `${it.boxes.length}곳 가림` });
+          outs.push({ name: uiText`${baseName(it.file.name)}_가림.${fmt}`, blob: await encode(full, fmt, 0.92), note: uiText`${it.boxes.length}곳 가림` });
           full.width = full.height = 0;
         }
         return outs;
-      }, '가리고 있어요…');
+      }, uiText('가리고 있어요…'));
       const skipped = items.length - todo.length;
       api.result(outputs, {
         inputs: todo.map(i => i.file),
-        note: '가린 부분은 되살릴 수 없습니다. 원본 사진은 따로 보관하세요.' + (skipped ? ` 가릴 곳을 표시하지 않은 ${skipped}장은 빼고 저장했습니다.` : ''),
+        note: uiText('가린 부분은 되살릴 수 없습니다. 원본 사진은 따로 보관하세요.') + (skipped ? uiText` 가릴 곳을 표시하지 않은 ${skipped}장은 빼고 저장했습니다.` : ''),
       });
     } catch (e) { console.error(e); toast(describeError(e), 'error', 6000); }
   }
 
-  const runBtn = h('button', { class: 'btn btn-primary btn-lg btn-block', onclick: run }, icon('download'), '저장');
+  const runBtn = h('button', { class: 'btn btn-primary btn-lg btn-block', onclick: run }, icon('download'), uiText('저장'));
   const main = h('div', { class: 'work-main' },
     h('div', { class: 'panel ix-pane' },
       h('div', { class: 'ix-bar' }, count, h('span', { class: 'spacer' }), faceBtn,
-        h('button', { class: 'btn btn-sm', onclick: () => ed.clear() }, icon('trash'), '전체 지우기')),
+        h('button', { class: 'btn btn-sm', onclick: () => ed.clear() }, icon('trash'), uiText('전체 지우기'))),
       wrap, strip.el));
   const side = h('aside', { class: 'work-side ix-side' },
     h('div', { class: 'panel' },
-      h('div', { class: 'panel-h' }, '가리는 방법'),
+      h('div', { class: 'panel-h' }, uiText('가리는 방법')),
       form.el,
-      h('p', { class: 'note warn' }, '저장한 뒤에는 가린 부분을 되살릴 수 없습니다. 원본은 따로 보관하세요.'),
+      h('p', { class: 'note warn' }, uiText('저장한 뒤에는 가린 부분을 되살릴 수 없습니다. 원본은 따로 보관하세요.')),
       runBtn,
-      h('button', { class: 'btn btn-block ix-again', onclick: api.reset }, '다른 이미지')));
+      h('button', { class: 'btn btn-block ix-again', onclick: api.reset }, uiText('다른 이미지'))));
   const el = h('div', { class: 'work' }, main, side);
 
   show();
@@ -207,15 +208,15 @@ async function open(files, api) {
 
 export default {
   help: [
-    '사진을 넣습니다(여러 장 가능).',
-    '가릴 곳(얼굴·이름표·번호판)을 끌어서 상자로 표시합니다. 상자는 옮기거나 크기를 바꿀 수 있어요.',
-    '모자이크·흐림·색 덮기 가운데 고르고 ‘저장’을 누릅니다.',
+    uiText('사진을 넣습니다(여러 장 가능).'),
+    uiText('가릴 곳(얼굴·이름표·번호판)을 끌어서 상자로 표시합니다. 상자는 옮기거나 크기를 바꿀 수 있어요.'),
+    uiText('모자이크·흐림·색 덮기 가운데 고르고 ‘저장’을 누릅니다.'),
   ],
   mount(root, ctx) {
     imageShell(root, ctx, {
       multiple: true, open,
-      title: '가릴 사진을 골라 주세요',
-      hint: '여러 장을 한꺼번에 넣을 수 있어요. 사진은 이 컴퓨터 밖으로 나가지 않습니다.',
+      title: uiText('가릴 사진을 골라 주세요'),
+      hint: uiText('여러 장을 한꺼번에 넣을 수 있어요. 사진은 이 컴퓨터 밖으로 나가지 않습니다.'),
     });
   },
 };

@@ -19,6 +19,7 @@
 <link rel="stylesheet" href="css/t-image2.css?v=2">
 <link rel="stylesheet" href="css/t-view.css?v=2">
 <link rel="stylesheet" href="css/ink.css">
+<link rel="stylesheet" href="css/language.css">
 </head>
 <body>
 <a class="skip-link" href="#app">본문으로 이동</a>
@@ -32,6 +33,10 @@
       <a href="#/tools">전체 도구</a>
       <a href="#/favorites">즐겨찾기</a>
     </nav>
+    <div class="languages">
+      <a href="about/" id="about" lang="en">About</a>
+      <button type="button" id="language" lang="en">English</button>
+    </div>
   </div>
 </header>
 
@@ -40,11 +45,11 @@
 <footer class="foot">
   <div class="foot-in">
     <span class="foot-brand"><img src="favicon.svg" width="20" height="20" alt=""> 내 마음대로 PDF</span>
-    <small class="foot-credit">여의도중학교 · 김가현 제작 <a href="mailto:claude@snu.ac.kr">claude@snu.ac.kr</a></small>
+    <small class="foot-credit"><span id="credit">여의도중학교 · 김가현 제작</span> <a href="mailto:claude@snu.ac.kr">claude@snu.ac.kr</a></small>
   </div>
 </footer>
 
-<noscript><p style="padding:40px;text-align:center">이 사이트는 자바스크립트를 켜야 쓸 수 있습니다.</p></noscript>
+<noscript><p style="padding:40px;text-align:center">이 사이트는 자바스크립트를 켜야 쓸 수 있습니다. Enable JavaScript to use PDF Studio.</p></noscript>
 <script type="module" src="js/app.js"></script>
 </body>
 </html>

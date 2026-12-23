@@ -1,3 +1,4 @@
+import { uiText } from '../lang.js';
 // PDF 쪽 정리 — 순서 바꾸기·회전·삭제·복제·끼워 넣기
 // ‘쪽 추출’·‘쪽 삭제’·‘쪽 회전’ 도구도 이 화면을 씁니다(preset.mode 로 구분).
 import { ACCEPT, baseName, padNum, isPdfFile, filterAccept, describeError, UserError, tick } from '../core/files.js';
@@ -7,10 +8,10 @@ import { fileToCanvas, hasAlpha, newCanvas } from '../core/image.js';
 import { queue, dropzone, progressBox, withProgress, showResult } from '../core/ui.js';
 
 const MODES = {
-  organize: { suffix: '정리', drop: '정리할 PDF를 골라 주세요', hint: '쪽을 끌어서 순서를 바꾸고, 돌리고, 지우고, 다른 파일을 끼워 넣을 수 있습니다.' },
-  extract: { suffix: '추출', drop: '쪽을 뽑아낼 PDF를 골라 주세요', hint: '남길 쪽을 눌러서 고르세요. 고른 쪽만 새 PDF로 저장합니다.' },
-  delete: { suffix: '삭제', drop: '쪽을 지울 PDF를 골라 주세요', hint: '지울 쪽을 눌러서 고르세요. 고른 쪽을 뺀 나머지를 저장합니다.' },
-  rotate: { suffix: '회전', drop: '쪽을 돌릴 PDF를 골라 주세요', hint: '돌릴 쪽을 고른 뒤 회전 단추를 누르세요. 아래 단추로 전체를 한꺼번에 돌릴 수도 있습니다.' },
+  organize: { suffix: uiText('정리'), drop: uiText('정리할 PDF를 골라 주세요'), hint: uiText('쪽을 끌어서 순서를 바꾸고, 돌리고, 지우고, 다른 파일을 끼워 넣을 수 있습니다.') },
+  extract: { suffix: uiText('추출'), drop: uiText('쪽을 뽑아낼 PDF를 골라 주세요'), hint: uiText('남길 쪽을 눌러서 고르세요. 고른 쪽만 새 PDF로 저장합니다.') },
+  delete: { suffix: uiText('삭제'), drop: uiText('쪽을 지울 PDF를 골라 주세요'), hint: uiText('지울 쪽을 눌러서 고르세요. 고른 쪽을 뺀 나머지를 저장합니다.') },
+  rotate: { suffix: uiText('회전'), drop: uiText('쪽을 돌릴 PDF를 골라 주세요'), hint: uiText('돌릴 쪽을 고른 뒤 회전 단추를 누르세요. 아래 단추로 전체를 한꺼번에 돌릴 수도 있습니다.') },
 };
 const ACCEPTS = ACCEPT.pdf + ',' + ACCEPT.image;
 const SRC_COLORS = ['#2268e8', '#cf3d5e', '#0b8a8a', '#b26a00', '#6b4fd8', '#1e8e5a', '#c43f96', '#4a5d7a'];
@@ -33,9 +34,9 @@ function turned(c, rot) {
 
 export default {
   help: [
-    'PDF를 넣으면 모든 쪽이 작은 그림으로 펼쳐집니다. 여러 파일이나 이미지도 함께 넣을 수 있어요.',
-    '쪽을 눌러 고르고(Shift+누르기: 범위), 끌어서 순서를 바꾸거나 위쪽 단추로 돌리고 지웁니다. 잘못했으면 ‘되돌리기’.',
-    '아래 저장 단추를 눌러 새 PDF로 내려받습니다. 원본 파일은 바뀌지 않습니다.',
+    uiText('PDF를 넣으면 모든 쪽이 작은 그림으로 펼쳐집니다. 여러 파일이나 이미지도 함께 넣을 수 있어요.'),
+    uiText('쪽을 눌러 고르고(Shift+누르기: 범위), 끌어서 순서를 바꾸거나 위쪽 단추로 돌리고 지웁니다. 잘못했으면 ‘되돌리기’.'),
+    uiText('아래 저장 단추를 눌러 새 PDF로 내려받습니다. 원본 파일은 바뀌지 않습니다.'),
   ],
 
   async mount(root, ctx) {
@@ -53,7 +54,7 @@ export default {
     // ── 화면 뼈대 ──────────────────────────────────────────────────────
     const big = dropzone({
       accept: ACCEPTS, multiple: true, title: M.drop,
-      hint: '여러 파일을 한꺼번에 넣어도 됩니다. 이미지(JPG·PNG)도 한 쪽으로 넣을 수 있어요.',
+      hint: uiText('여러 파일을 한꺼번에 넣어도 됩니다. 이미지(JPG·PNG)도 한 쪽으로 넣을 수 있어요.'),
       onFiles: fs => addFiles(fs),
     });
     const tb = (label, ic, fn, title, cls = 'btn btn-sm') => h('button', { type: 'button', class: cls, title: title || label, 'aria-label': title || label, onclick: fn }, ic ? icon(ic) : null, cls.startsWith('icon-btn') ? null : label);
@@ -64,61 +65,61 @@ export default {
       type: 'file', accept: ACCEPTS, multiple: true, hidden: true,
       onchange: () => { const fs = [...insertInput.files]; insertInput.value = ''; if (fs.length) addFiles(fs, insertPos()); },
     });
-    const undoBtn = tb('되돌리기', 'undo', () => undo(), '되돌리기 (Ctrl+Z)', 'icon-btn');
-    const redoBtn = tb('다시 하기', 'redo', () => redo(), '다시 하기 (Ctrl+Shift+Z)', 'icon-btn');
+    const undoBtn = tb(uiText('되돌리기'), 'undo', () => undo(), uiText('되돌리기 (Ctrl+Z)'), 'icon-btn');
+    const redoBtn = tb(uiText('다시 하기'), 'redo', () => redo(), uiText('다시 하기 (Ctrl+Shift+Z)'), 'icon-btn');
     const countEl = h('span', { class: 'count' });
-    const sizeBtns = [['작게', false], ['크게', true]].map(([label, on]) =>
+    const sizeBtns = [[uiText('작게'), false], [uiText('크게'), true]].map(([label, on]) =>
       h('button', { type: 'button', class: 'seg-b' + (on ? '' : ' on'), onclick: () => { grid.style.setProperty('--tw', on ? '210px' : '132px'); sizeBtns.forEach((b, i) => b.classList.toggle('on', !!i === on)); } }, label));
     const full = mode === 'organize' || mode === 'extract';
-    const rangeBtn = tb('범위 선택', null, chooseRange, '범위 선택');
+    const rangeBtn = tb(uiText('범위 선택'), null, chooseRange, uiText('범위 선택'));
     let rangeDialog = null;
     const toolbar = h('div', { class: 'toolbar sticky og-toolbar' },
-      tb('전체 선택', null, () => setSel(st.items.map(it => it.id)), '전체 선택 (Ctrl+A)'),
-      sel(tb('선택 해제', null, () => setSel([]), '선택 해제 (Esc)')),
+      tb(uiText('전체 선택'), null, () => setSel(st.items.map(it => it.id)), uiText('전체 선택 (Ctrl+A)')),
+      sel(tb(uiText('선택 해제'), null, () => setSel([]), uiText('선택 해제 (Esc)'))),
       rangeBtn,
-      tb('홀수', null, () => setSel(st.items.filter((_, i) => i % 2 === 0).map(it => it.id)), '홀수 번째 쪽 고르기'),
-      tb('짝수', null, () => setSel(st.items.filter((_, i) => i % 2 === 1).map(it => it.id)), '짝수 번째 쪽 고르기'),
+      tb(uiText('홀수'), null, () => setSel(st.items.filter((_, i) => i % 2 === 0).map(it => it.id)), uiText('홀수 번째 쪽 고르기')),
+      tb(uiText('짝수'), null, () => setSel(st.items.filter((_, i) => i % 2 === 1).map(it => it.id)), uiText('짝수 번째 쪽 고르기')),
       h('span', { class: 'sep' }),
-      sel(tb('', 'rotate', () => rotate(st.sel, -90), '고른 쪽 왼쪽으로 돌리기', 'icon-btn og-ccw')),
-      sel(tb('', 'rotate', () => rotate(st.sel, 90), '고른 쪽 오른쪽으로 돌리기', 'icon-btn')),
-      sel(tb('', 'trash', () => remove(new Set(st.sel)), '고른 쪽 지우기 (Delete)', 'icon-btn og-danger')),
+      sel(tb('', 'rotate', () => rotate(st.sel, -90), uiText('고른 쪽 왼쪽으로 돌리기'), 'icon-btn og-ccw')),
+      sel(tb('', 'rotate', () => rotate(st.sel, 90), uiText('고른 쪽 오른쪽으로 돌리기'), 'icon-btn')),
+      sel(tb('', 'trash', () => remove(new Set(st.sel)), uiText('고른 쪽 지우기 (Delete)'), 'icon-btn og-danger')),
       full ? [
         h('span', { class: 'sep' }),
-        sel(tb('', 'arrowL', () => nudge(-1), '고른 쪽을 앞으로 한 칸', 'icon-btn')),
-        sel(tb('', 'arrowR', () => nudge(1), '고른 쪽을 뒤로 한 칸', 'icon-btn')),
+        sel(tb('', 'arrowL', () => nudge(-1), uiText('고른 쪽을 앞으로 한 칸'), 'icon-btn')),
+        sel(tb('', 'arrowR', () => nudge(1), uiText('고른 쪽을 뒤로 한 칸'), 'icon-btn')),
         h('span', { class: 'sep' }),
-        mode === 'organize' ? tb('빈 쪽', 'plus', () => addBlank(), '빈 쪽 넣기 (고른 쪽 뒤 · 없으면 맨 끝)') : null,
-        tb('파일 끼워 넣기', 'files', () => insertInput.click(), 'PDF·이미지 끼워 넣기 (고른 쪽 뒤 · 없으면 맨 끝)'),
-        mode === 'organize' ? tb('순서 뒤집기', 'sort', () => reverse(), '전체 순서 뒤집기') : null,
+        mode === 'organize' ? tb(uiText('빈 쪽'), 'plus', () => addBlank(), uiText('빈 쪽 넣기 (고른 쪽 뒤 · 없으면 맨 끝)')) : null,
+        tb(uiText('파일 끼워 넣기'), 'files', () => insertInput.click(), uiText('PDF·이미지 끼워 넣기 (고른 쪽 뒤 · 없으면 맨 끝)')),
+        mode === 'organize' ? tb(uiText('순서 뒤집기'), 'sort', () => reverse(), uiText('전체 순서 뒤집기')) : null,
       ] : null,
       h('span', { class: 'sep' }), undoBtn, redoBtn,
       h('span', { class: 'spacer' }),
-      h('div', { class: 'seg og-size', role: 'group', 'aria-label': '쪽 그림 크기' }, sizeBtns),
+      h('div', { class: 'seg og-size', role: 'group', 'aria-label': uiText('쪽 그림 크기') }, sizeBtns),
       countEl, insertInput);
 
     const legend = h('div', { class: 'og-legend', hidden: true });
-    const grid = h('div', { class: 'thumbs og-grid og-mode-' + mode, role: 'listbox', 'aria-multiselectable': 'true', 'aria-label': '쪽 목록' });
+    const grid = h('div', { class: 'thumbs og-grid og-mode-' + mode, role: 'listbox', 'aria-multiselectable': 'true', 'aria-label': uiText('쪽 목록') });
     const mark = h('div', { class: 'og-ins', hidden: true });
-    const emptyNote = h('div', { class: 'empty', hidden: true }, h('h3', null, '쪽이 하나도 없습니다'), h('p', null, '‘되돌리기’를 누르거나 파일을 다시 넣어 주세요.'));
+    const emptyNote = h('div', { class: 'empty', hidden: true }, h('h3', null, uiText('쪽이 하나도 없습니다')), h('p', null, uiText('‘되돌리기’를 누르거나 파일을 다시 넣어 주세요.')));
     const wrap = h('div', { class: 'og-wrap' }, grid, mark, emptyNote);
 
     // 아래 막대: 방식별 단추
     const primary = h('button', { type: 'button', class: 'btn btn-primary btn-lg' });
-    const second = mode === 'organize' ? h('button', { type: 'button', class: 'btn', onclick: () => save('picked') }, '선택한 쪽만 저장') : null;
+    const second = mode === 'organize' ? h('button', { type: 'button', class: 'btn', onclick: () => save('picked') }, uiText('선택한 쪽만 저장')) : null;
     if (second) needSel.push(second);
     primary.onclick = () => save(mode === 'extract' ? 'picked' : mode === 'delete' ? 'rest' : 'all');
     let footLeft = null;
     if (mode === 'rotate') {
       footLeft = h('div', { class: 'row' },
-        tb('모두 왼쪽으로', 'rotate', () => rotate(null, -90), '모든 쪽을 왼쪽으로 90° 돌리기', 'btn btn-sm og-ccw'),
-        tb('모두 오른쪽으로', 'rotate', () => rotate(null, 90), '모든 쪽을 오른쪽으로 90° 돌리기'),
-        tb('모두 180°', 'sort', () => rotate(null, 180), '모든 쪽을 거꾸로 뒤집기'));
+        tb(uiText('모두 왼쪽으로'), 'rotate', () => rotate(null, -90), uiText('모든 쪽을 왼쪽으로 90° 돌리기'), 'btn btn-sm og-ccw'),
+        tb(uiText('모두 오른쪽으로'), 'rotate', () => rotate(null, 90), uiText('모든 쪽을 오른쪽으로 90° 돌리기')),
+        tb(uiText('모두 180°'), 'sort', () => rotate(null, 180), uiText('모든 쪽을 거꾸로 뒤집기')));
     } else if (mode === 'extract') {
       const box = h('input', { type: 'checkbox', onchange: () => { st.each = box.checked; updateBars(); } });
-      footLeft = h('label', { class: 'field field-check og-each' }, box, h('span', { class: 'switch' }), h('span', { class: 'check-lab' }, '쪽마다 따로 저장'));
+      footLeft = h('label', { class: 'field field-check og-each' }, box, h('span', { class: 'switch' }), h('span', { class: 'check-lab' }, uiText('쪽마다 따로 저장')));
     }
     const foot = h('div', { class: 'og-foot' }, footLeft, h('span', { class: 'grow' }),
-      h('button', { type: 'button', class: 'btn btn-ghost btn-sm', onclick: () => reset() }, '처음부터 다시'), second, primary);
+      h('button', { type: 'button', class: 'btn btn-ghost btn-sm', onclick: () => reset() }, uiText('처음부터 다시')), second, primary);
 
     const work = h('div', { class: 'og-work' }, h('p', { class: 'og-hint' }, icon('info'), M.hint), toolbar, legend, wrap, foot);
     const stage = h('div', { class: 'og-root' }, big);
@@ -187,10 +188,10 @@ export default {
       const cell = h('div', { class: 'thumb og-cell', tabIndex: 0, draggable: true, role: 'option', dataset: { id: it.id } },
         box, h('div', { class: 'og-meta' }, no, org),
         h('span', { class: 'thumb-check' }, icon(mode === 'delete' ? 'close' : 'check')),
-        act('zoom', '크게 보기', 'zoomIn', 'og-zoom'),
+        act('zoom', uiText('크게 보기'), 'zoomIn', 'og-zoom'),
         h('div', { class: 'og-acts' },
-          act('left', '왼쪽으로 돌리기', 'rotate', 'og-ccw'), act('right', '오른쪽으로 돌리기', 'rotate'),
-          act('dup', '복제', 'copy'), act('del', '지우기', 'trash', 'og-danger')));
+          act('left', uiText('왼쪽으로 돌리기'), 'rotate', 'og-ccw'), act('right', uiText('오른쪽으로 돌리기'), 'rotate'),
+          act('dup', uiText('복제'), 'copy'), act('del', uiText('지우기'), 'trash', 'og-danger')));
       Object.assign(cell, { _box: box, _no: no, _org: org, _rot: it.rot, _deg: it.rot, _pic: null, _near: false, _wait: false, _item: it });
       if (it.blank) setPic(cell, blankUrl(it.blank));
       return cell;
@@ -207,10 +208,10 @@ export default {
         cell._item = it;
         if (grid.children[i] !== cell) grid.insertBefore(cell, grid.children[i] || null);
         cell._no.textContent = String(i + 1);
-        const org = it.blank ? '빈 쪽' : multi ? `${letter(it.src)}·${it.page + 1}` : it.page !== i ? `원본 ${it.page + 1}` : '';
+        const org = it.blank ? uiText('빈 쪽') : multi ? `${letter(it.src)}·${it.page + 1}` : it.page !== i ? uiText`원본 ${it.page + 1}` : '';
         if (cell._org.textContent !== org) cell._org.textContent = org;
         cell._org.style.color = multi && !it.blank ? SRC_COLORS[it.src % SRC_COLORS.length] : '';
-        cell._org.title = it.blank ? '' : `${srcOf(it).file.name} · ${it.page + 1}쪽`;
+        cell._org.title = it.blank ? '' : uiText`${srcOf(it).file.name} · ${it.page + 1}쪽`;
         if (cell._rot !== it.rot) {
           cell._deg += ((it.rot - cell._rot + 540) % 360) - 180;   // 가까운 방향으로 돌아가게
           cell._rot = it.rot;
@@ -223,7 +224,7 @@ export default {
         fill(legend, st.sources.map((s, i) => {
           const n = st.items.filter(it => it.src === i && !it.blank).length;
           return h('span', { class: 'og-src' + (n ? '' : ' off'), title: s.file.name },
-            h('b', { style: { background: SRC_COLORS[i % SRC_COLORS.length] } }, letter(i)), h('span', { class: 'og-src-name' }, s.file.name), h('i', null, `${n}쪽`));
+            h('b', { style: { background: SRC_COLORS[i % SRC_COLORS.length] } }, letter(i)), h('span', { class: 'og-src-name' }, s.file.name), h('i', null, uiText`${n}쪽`));
         }));
       }
       emptyNote.hidden = st.items.length > 0;
@@ -237,14 +238,14 @@ export default {
 
     function updateBars() {
       const n = st.sel.size, total = st.items.length;
-      countEl.textContent = `선택 ${n} / 전체 ${total}쪽`;
+      countEl.textContent = uiText`선택 ${n} / 전체 ${total}쪽`;
       needSel.forEach(b => { b.disabled = !n; });
       rangeBtn.disabled = !total;
       undoBtn.disabled = !st.undo.length;
       redoBtn.disabled = !st.redo.length;
-      if (mode === 'extract') { primary.textContent = n ? `선택한 ${n}쪽${st.each ? '을 따로따로' : '만'} 저장` : '선택한 쪽만 저장'; primary.disabled = !n; }
-      else if (mode === 'delete') { primary.textContent = n ? `선택한 ${n}쪽 지우고 저장` : '선택한 쪽 지우고 저장'; primary.disabled = !n && !st.undo.length; }
-      else { primary.textContent = '저장하기'; primary.disabled = !total; }
+      if (mode === 'extract') { primary.textContent = n ? uiText`선택한 ${n}쪽${st.each ? uiText('을 따로따로') : uiText('만')} 저장` : uiText('선택한 쪽만 저장'); primary.disabled = !n; }
+      else if (mode === 'delete') { primary.textContent = n ? uiText`선택한 ${n}쪽 지우고 저장` : uiText('선택한 쪽 지우고 저장'); primary.disabled = !n && !st.undo.length; }
+      else { primary.textContent = uiText('저장하기'); primary.disabled = !total; }
     }
 
     function setSel(ids) { st.sel = new Set(ids); st.anchor = null; paintSel(); }
@@ -253,15 +254,15 @@ export default {
       if (st.busy || rangeDialog) return;
       const total = st.items.length;
       const input = h('textarea', { class: 'inp', rows: 2, spellcheck: false,
-        'aria-label': '쪽 범위', 'aria-describedby': 'og-range-info og-range-preview',
-        placeholder: '예: 1-3, 5, 8-' });
+        'aria-label': uiText('쪽 범위'), 'aria-describedby': 'og-range-info og-range-preview',
+        placeholder: uiText('예: 1-3, 5, 8-') });
       const preview = h('p', { class: 'hint', id: 'og-range-preview', role: 'status' });
       const info = h('p', { id: 'og-range-info' },
-        `현재 목록의 1~${total}쪽에서 고릅니다. 적용하면 기존 선택을 바꾸고 목록 순서는 유지합니다.`);
+        uiText`현재 목록의 1~${total}쪽에서 고릅니다. 적용하면 기존 선택을 바꾸고 목록 순서는 유지합니다.`);
       const dialog = rangeDialog = modal({
-        title: '쪽 범위 선택',
+        title: uiText('쪽 범위 선택'),
         body: h('div', { class: 'field' }, info, input, preview),
-        actions: [{ label: '취소', value: false }, { label: '선택 적용', value: true, primary: true }],
+        actions: [{ label: uiText('취소'), value: false }, { label: uiText('선택 적용'), value: true, primary: true }],
       });
       const apply = dialog.box.querySelector('.btn-primary');
       let ids;
@@ -269,11 +270,11 @@ export default {
         ids = [];
         try {
           // 붙여 넣은 끝 번호가 잘리지 않도록 maxlength 대신 전체 입력을 검사합니다.
-          if (input.value.length > 512) throw new UserError('쪽 범위를 512자 이내로 입력하세요.');
+          if (input.value.length > 512) throw new UserError(uiText('쪽 범위를 512자 이내로 입력하세요.'));
           const indices = [...new Set(parsePages(input.value, total, { strict: true }))].sort((a, b) => a - b);
           ids = indices.map(i => st.items[i].id);
           const pages = formatPages(indices);
-          preview.textContent = pages.length > 80 ? `총 ${ids.length}쪽 선택` : `선택할 쪽 ${pages} · 총 ${ids.length}쪽`;
+          preview.textContent = pages.length > 80 ? uiText`총 ${ids.length}쪽 선택` : uiText`선택할 쪽 ${pages} · 총 ${ids.length}쪽`;
         } catch (err) {
           preview.textContent = describeError(err);
         }
@@ -353,7 +354,7 @@ export default {
 
     async function addFiles(files, at = null) {
       files = filterAccept(files, ACCEPTS);
-      if (!files.length) return toast('PDF나 이미지 파일을 넣어 주세요.', 'warn');
+      if (!files.length) return toast(uiText('PDF나 이미지 파일을 넣어 주세요.'), 'warn');
       if (st.busy) return;
       st.busy = true;
       work.classList.add('og-busy');
@@ -368,7 +369,7 @@ export default {
       };
       try {
         if (st.items.length) await load();
-        else await withProgress(root, load, '파일을 여는 중…');
+        else await withProgress(root, load, uiText('파일을 여는 중…'));
       } finally { st.busy = false; work.classList.remove('og-busy'); }
       if (st.dead || !added.length) return;
       const first = !st.items.length && !st.undo.length;
@@ -376,7 +377,7 @@ export default {
       st.items.splice(at == null ? st.items.length : Math.min(at, st.items.length), 0, ...added);
       if (!work.isConnected) fill(stage, work);
       render();
-      if (!first) toast(`${added.length}쪽을 넣었습니다.`, 'ok');
+      if (!first) toast(uiText`${added.length}쪽을 넣었습니다.`, 'ok');
     }
 
     function reset() {
@@ -441,7 +442,7 @@ export default {
       e.dataTransfer.effectAllowed = 'move';
       e.dataTransfer.setData('text/plain', '');
       if (ids.size > 1) {
-        dragImg = h('div', { class: 'og-dragimg' }, `${ids.size}쪽 옮기기`);
+        dragImg = h('div', { class: 'og-dragimg' }, uiText`${ids.size}쪽 옮기기`);
         document.body.append(dragImg);
         e.dataTransfer.setDragImage(dragImg, 16, 16);
       }
@@ -524,17 +525,17 @@ export default {
       if (i < 0) return;
       const view = h('div', { class: 'og-zoom-stage' });
       const cap = h('span', { class: 'og-zoom-cap' });
-      const prev = h('button', { type: 'button', class: 'icon-btn', 'aria-label': '앞 쪽', onclick: () => { i--; show(); } }, icon('arrowL'));
-      const next = h('button', { type: 'button', class: 'icon-btn', 'aria-label': '다음 쪽', onclick: () => { i++; show(); } }, icon('arrowR'));
+      const prev = h('button', { type: 'button', class: 'icon-btn', 'aria-label': uiText('앞 쪽'), onclick: () => { i--; show(); } }, icon('arrowL'));
+      const next = h('button', { type: 'button', class: 'icon-btn', 'aria-label': uiText('다음 쪽'), onclick: () => { i++; show(); } }, icon('arrowR'));
       async function show() {
         const it = st.items[i], my = ++seq;
-        cap.textContent = `${i + 1} / ${st.items.length}쪽` + (it.blank ? ' · 빈 쪽' : st.sources.length > 1 ? ` · ${srcOf(it).file.name}` : '');
+        cap.textContent = uiText`${i + 1} / ${st.items.length}쪽` + (it.blank ? uiText(' · 빈 쪽') : st.sources.length > 1 ? ` · ${srcOf(it).file.name}` : '');
         prev.disabled = i === 0; next.disabled = i === st.items.length - 1;
         fill(view, h('div', { class: 'spinner' }));
         try { const c = await bigCanvas(it); if (my === seq) fill(view, c); }
         catch (e) { if (my === seq) fill(view, h('p', { class: 'muted' }, describeError(e))); }
       }
-      modal({ title: '크게 보기', wide: true, actions: [], body: h('div', { class: 'og-zoom' }, h('div', { class: 'og-zoom-nav' }, prev, cap, next), view) });
+      modal({ title: uiText('크게 보기'), wide: true, actions: [], body: h('div', { class: 'og-zoom' }, h('div', { class: 'og-zoom-nav' }, prev, cap, next), view) });
       show();
     }
 
@@ -543,7 +544,7 @@ export default {
 
     /** 쪽 목록으로 새 PDF 를 만듭니다. */
     async function build(list, progress = () => {}, { outline = true } = {}) {
-      if (!list.length) throw new UserError('저장할 쪽이 없습니다.');
+      if (!list.length) throw new UserError(uiText('저장할 쪽이 없습니다.'));
       // 한 파일의 모든 쪽이 제자리에 있으면(돌리기만 했으면) 원본을 그대로 고칩니다 — 책갈피·입력 칸이 그대로 남습니다.
       const s0 = st.sources[list[0].src];
       if (s0 && !s0.image && list.length === s0.n && list.every((it, i) => !it.blank && it.src === list[0].src && it.page === i)) {
@@ -551,7 +552,7 @@ export default {
         const pages = doc.getPages();
         if (pages.length === list.length) {
           list.forEach((it, i) => { if (it.rot) pages[i].setRotation(degOf(pages[i], it.rot)); });
-          progress(0.9, '저장 중');
+          progress(0.9, uiText('저장 중'));
           return savePdf(doc);
         }
       }
@@ -571,7 +572,7 @@ export default {
       const copies = new Map();
       let n = 0;
       for (const [src, batches] of bySrc) {
-        progress(n / list.length * 0.7, `“${st.sources[src].file.name}” 읽는 중`);
+        progress(n / list.length * 0.7, uiText`“${st.sources[src].file.name}” 읽는 중`);
         const doc = await loadPdf(st.sources[src].file);
         for (const b of batches) {
           const pages = await out.copyPages(doc, b.items.map(it => it.page));
@@ -624,9 +625,9 @@ export default {
             tree.push(...walk(s.outline));
           }
           if (tree.length) setOutline(out, tree);
-        } catch (e) { console.warn('책갈피를 옮기지 못했습니다.', e); }
+        } catch (e) { console.warn(uiText('책갈피를 옮기지 못했습니다.'), e); }
       }
-      progress(0.92, '저장 중');
+      progress(0.92, uiText('저장 중'));
       return savePdf(out);
     }
 
@@ -634,16 +635,16 @@ export default {
       if (st.busy) return;
       const picked = st.items.filter(it => st.sel.has(it.id));
       const list = kind === 'picked' ? picked : kind === 'rest' ? st.items.filter(it => !st.sel.has(it.id)) : st.items;
-      if (kind === 'picked' && !list.length) return toast('먼저 저장할 쪽을 골라 주세요.', 'warn');
-      if (kind === 'rest' && !list.length) return toast('모든 쪽을 지울 수는 없습니다. 적어도 한 쪽은 남겨 주세요.', 'warn');
-      if (!list.length) return toast('저장할 쪽이 없습니다.', 'warn');
+      if (kind === 'picked' && !list.length) return toast(uiText('먼저 저장할 쪽을 골라 주세요.'), 'warn');
+      if (kind === 'rest' && !list.length) return toast(uiText('모든 쪽을 지울 수는 없습니다. 적어도 한 쪽은 남겨 주세요.'), 'warn');
+      if (!list.length) return toast(uiText('저장할 쪽이 없습니다.'), 'warn');
       const firstSrc = (list.find(it => !it.blank) || st.items.find(it => !it.blank) || { src: 0 }).src;
-      const base = baseName(st.sources[firstSrc] ? st.sources[firstSrc].file.name : '문서');
+      const base = baseName(st.sources[firstSrc] ? st.sources[firstSrc].file.name : uiText('문서'));
       const suffix = kind === 'picked' ? MODES.extract.suffix : M.suffix;
       const scrollY = window.scrollY;
       const back = () => { fill(root, stage); window.scrollTo(0, scrollY); };
       st.busy = true;
-      const p = progressBox('PDF를 만드는 중…');
+      const p = progressBox(uiText('PDF를 만드는 중…'));
       fill(root, h('div', { class: 'panel' }, p.el));
       p.set(null);
       const progress = (f, m) => p.set(f, m);
@@ -652,12 +653,12 @@ export default {
         if (kind === 'picked' && st.each && mode === 'extract' && list.length > 1) {
           outputs = [];
           for (let i = 0; i < list.length; i++) {
-            progress(i / list.length, `${i + 1} / ${list.length}쪽 저장 중`);
+            progress(i / list.length, uiText`${i + 1} / ${list.length}쪽 저장 중`);
             const no = indexOf(list[i].id) + 1;
-            outputs.push({ name: `${base}_${padNum(no, st.items.length)}쪽.pdf`, bytes: await build([list[i]], undefined, { outline: false }) });
+            outputs.push({ name: uiText`${base}_${padNum(no, st.items.length)}쪽.pdf`, bytes: await build([list[i]], undefined, { outline: false }) });
             await tick();
           }
-        } else outputs = { name: `${base}_${suffix}.pdf`, bytes: await build(list, progress), note: `${list.length}쪽` };
+        } else outputs = { name: `${base}_${suffix}.pdf`, bytes: await build(list, progress), note: uiText`${list.length}쪽` };
         showResult(root, { outputs, inputs: st.sources.map(s => s.file), ctx, onBack: back, onReset: reset });
         window.scrollTo(0, 0);
         if (ctx.done) ctx.done();

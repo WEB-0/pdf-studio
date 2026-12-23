@@ -1,3 +1,4 @@
+import { uiText } from './lang.js';
 // 원화의 한지 질감과 나무 도장을 같은 좌표계에서 움직입니다.
 import { h, icon } from './core/dom.js';
 
@@ -49,8 +50,8 @@ export function inkScene() {
   scene.append(image);
   scene.insertAdjacentHTML('beforeend', artwork);
   const replay = h('button', {
-    class: 'motion-replay', type: 'button', title: '종이와 도장 애니메이션 다시 보기',
-    'aria-label': '종이와 도장 애니메이션 다시 보기',
+    class: 'motion-replay', type: 'button', title: uiText('종이와 도장 애니메이션 다시 보기'),
+    'aria-label': uiText('종이와 도장 애니메이션 다시 보기'),
     onclick() {
       for (const animation of scene.getAnimations({ subtree: true })) {
         animation.currentTime = 0;

@@ -1,3 +1,4 @@
+import { uiText } from '../lang.js';
 // 파일 읽기·이름·내려받기·ZIP 같은 공통 기능
 import { lib, LibError } from './libs.js';
 
@@ -8,18 +9,18 @@ export class UserError extends Error {
 
 /** 어떤 오류든 사용자용 문장으로 바꿉니다. */
 export function describeError(e) {
-  if (!e) return '알 수 없는 문제가 생겼습니다.';
+  if (!e) return uiText('알 수 없는 문제가 생겼습니다.');
   if (e instanceof UserError || e instanceof LibError) return e.message;
   const m = String(e.message || e);
-  if (e.name === 'PasswordException') return '암호가 걸린 PDF입니다. 암호를 입력해야 열 수 있습니다.';
+  if (e.name === 'PasswordException') return uiText('암호가 걸린 PDF입니다. 암호를 입력해야 열 수 있습니다.');
   if (e.name === 'InvalidPDFException' || /Invalid PDF|No PDF header|Failed to parse PDF/i.test(m)) {
-    return 'PDF 파일이 손상되었거나 PDF 형식이 아닙니다. ‘PDF 복구’ 도구를 먼저 써 보세요.';
+    return uiText('PDF 파일이 손상되었거나 PDF 형식이 아닙니다. ‘PDF 복구’ 도구를 먼저 써 보세요.');
   }
-  if (/encrypted/i.test(m)) return '암호가 걸린 PDF입니다. ‘PDF 암호 풀기’ 도구로 먼저 풀어 주세요.';
+  if (/encrypted/i.test(m)) return uiText('암호가 걸린 PDF입니다. ‘PDF 암호 풀기’ 도구로 먼저 풀어 주세요.');
   if (/out of memory|allocation|Maximum call stack|Array buffer allocation/i.test(m)) {
-    return '파일이 너무 커서 브라우저 메모리가 부족합니다. 쪽 수를 나누거나 해상도를 낮춰 보세요.';
+    return uiText('파일이 너무 커서 브라우저 메모리가 부족합니다. 쪽 수를 나누거나 해상도를 낮춰 보세요.');
   }
-  return '처리하는 중에 문제가 생겼습니다. (' + m.slice(0, 160) + ')';
+  return uiText('처리하는 중에 문제가 생겼습니다. (') + m.slice(0, 160) + ')';
 }
 
 export const ACCEPT = {
@@ -39,9 +40,9 @@ export const MIME = {
 };
 
 export const extOf = name => (/\.([^.\/\\]+)$/.exec(name || '') || [, ''])[1].toLowerCase();
-export const baseName = name => String(name || '파일').replace(/\.[^.\/\\]+$/, '');
+export const baseName = name => String(name || uiText('파일')).replace(/\.[^.\/\\]+$/, '');
 /** 파일 이름에 쓸 수 없는 글자를 지웁니다. */
-export const safeName = name => String(name).replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_').trim() || '파일';
+export const safeName = name => String(name).replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_').trim() || uiText('파일');
 
 export function fmtBytes(n) {
   if (n == null || isNaN(n)) return '';
@@ -76,7 +77,7 @@ const nameKey = name => name.normalize('NFC').toLowerCase();
 /** 결과 화면에서 입력한 이름을 반영해 개별 저장, ZIP, 다음 도구에서 같이 씁니다. */
 export function outputNames(outputs, edits = []) {
   const names = outputs.map((o, i) => {
-    const original = safeName(o.name || '결과');
+    const original = safeName(o.name || uiText('결과'));
     const stem = edits[i]?.trim();
     if (!stem) return original;
     const initial = baseName(original);

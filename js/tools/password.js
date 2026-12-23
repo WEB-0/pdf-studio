@@ -1,3 +1,4 @@
+import { uiText } from '../lang.js';
 // 암호 만들기 — 무작위 암호와 외우기 쉬운 단어 암호. 모두 이 브라우저 안에서만 만들어집니다.
 import { h, fill, icon, toast } from '../core/dom.js';
 import { optionsForm } from '../core/ui.js';
@@ -44,7 +45,7 @@ function makeWords(o) {
   return { text: ws.join('-') + (num ? '-' + num : ''), bits: o.count * Math.log2(WORDS.length) + (num ? Math.log2(90) : 0) };
 }
 
-const grade = bits => (bits < 40 ? ['약함', 1] : bits < 60 ? ['보통', 2] : bits < 80 ? ['강함', 3] : ['매우 강함', 4]);
+const grade = bits => (bits < 40 ? [uiText('약함'), 1] : bits < 60 ? [uiText('보통'), 2] : bits < 80 ? [uiText('강함'), 3] : [uiText('매우 강함'), 4]);
 
 /** 암호 한 칸: 큰 글씨 + 강도 + 복사·다시 만들기 */
 function card(title, make, fields) {
@@ -56,7 +57,7 @@ function card(title, make, fields) {
   function renew() {
     const r = make(form.values);
     cur = r.text;
-    out.textContent = cur || '글자 종류를 하나 이상 켜 주세요';
+    out.textContent = cur || uiText('글자 종류를 하나 이상 켜 주세요');
     out.classList.toggle('empty', !cur);
     const [name, lv] = cur ? grade(r.bits) : ['', 0];
     meter.dataset.lv = lv;
@@ -64,43 +65,43 @@ function card(title, make, fields) {
   }
   const copy = async () => {
     if (!cur) return;
-    try { await navigator.clipboard.writeText(cur); toast('암호를 복사했습니다.', 'ok', 1600); }
-    catch { const s = getSelection(); s.selectAllChildren(out); document.execCommand('copy'); toast('암호를 복사했습니다.', 'ok', 1600); }
+    try { await navigator.clipboard.writeText(cur); toast(uiText('암호를 복사했습니다.'), 'ok', 1600); }
+    catch { const s = getSelection(); s.selectAllChildren(out); document.execCommand('copy'); toast(uiText('암호를 복사했습니다.'), 'ok', 1600); }
   };
   renew();
   return h('div', { class: 'panel op-pw' },
     h('div', { class: 'panel-h' }, title),
     out,
     h('div', { class: 'row op-pw-bar' }, meter, label, h('span', { class: 'grow' }),
-      h('button', { class: 'btn', onclick: renew }, icon('rotate'), '다시 만들기'),
-      h('button', { class: 'btn btn-primary', onclick: copy }, icon('copy'), '복사')),
+      h('button', { class: 'btn', onclick: renew }, icon('rotate'), uiText('다시 만들기')),
+      h('button', { class: 'btn btn-primary', onclick: copy }, icon('copy'), uiText('복사'))),
     form.el);
 }
 
 export default {
   help: [
-    '길이와 글자 종류를 고르면 암호가 바로 만들어집니다.',
-    '‘복사’를 눌러 필요한 곳에 붙여 넣습니다. 마음에 들지 않으면 ‘다시 만들기’를 누르세요.',
-    '암호는 파일과 다른 경로(전화·문자)로 알려 주는 것이 안전합니다.',
+    uiText('길이와 글자 종류를 고르면 암호가 바로 만들어집니다.'),
+    uiText('‘복사’를 눌러 필요한 곳에 붙여 넣습니다. 마음에 들지 않으면 ‘다시 만들기’를 누르세요.'),
+    uiText('암호는 파일과 다른 경로(전화·문자)로 알려 주는 것이 안전합니다.'),
   ],
   mount(root, ctx) {
     const next = ctx.tool && ctx.tool('protect');
     fill(root, h('div', { class: 'op-pw-grid' },
-      card('무작위 암호', makeRandom, [
-        { id: 'len', type: 'range', label: '길이', min: 8, max: 32, step: 1, default: 14, unit: '자' },
-        { id: 'upper', type: 'check', label: '대문자 (A–Z)', default: true },
-        { id: 'lower', type: 'check', label: '소문자 (a–z)', default: true },
-        { id: 'digit', type: 'check', label: '숫자 (0–9)', default: true },
-        { id: 'symbol', type: 'check', label: '기호 (!@#$…)', default: true },
-        { id: 'clear', type: 'check', label: '헷갈리는 글자 빼기', hint: '0·O·o·1·l·I 처럼 손으로 옮겨 적을 때 틀리기 쉬운 글자를 뺍니다.', default: true },
+      card(uiText('무작위 암호'), makeRandom, [
+        { id: 'len', type: 'range', label: uiText('길이'), min: 8, max: 32, step: 1, default: 14, unit: uiText('자') },
+        { id: 'upper', type: 'check', label: uiText('대문자 (A–Z)'), default: true },
+        { id: 'lower', type: 'check', label: uiText('소문자 (a–z)'), default: true },
+        { id: 'digit', type: 'check', label: uiText('숫자 (0–9)'), default: true },
+        { id: 'symbol', type: 'check', label: uiText('기호 (!@#$…)'), default: true },
+        { id: 'clear', type: 'check', label: uiText('헷갈리는 글자 빼기'), hint: uiText('0·O·o·1·l·I 처럼 손으로 옮겨 적을 때 틀리기 쉬운 글자를 뺍니다.'), default: true },
       ]),
-      card('외우기 쉬운 암호', makeWords, [
-        { id: 'count', type: 'seg', label: '단어 수', default: 4, choices: [[3, '3개'], [4, '4개'], [5, '5개']] },
-        { id: 'num', type: 'check', label: '끝에 숫자 붙이기', default: true },
-        { id: 'cap', type: 'check', label: '첫 글자를 대문자로', default: false },
-        { type: 'note', label: '쉬운 영어 단어를 무작위로 이은 암호입니다. 말로 불러 주거나 칠판에 적어 줄 때 편합니다. 중요한 계정에는 위의 무작위 암호를 쓰세요.' },
+      card(uiText('외우기 쉬운 암호'), makeWords, [
+        { id: 'count', type: 'seg', label: uiText('단어 수'), default: 4, choices: [[3, uiText('3개')], [4, uiText('4개')], [5, uiText('5개')]] },
+        { id: 'num', type: 'check', label: uiText('끝에 숫자 붙이기'), default: true },
+        { id: 'cap', type: 'check', label: uiText('첫 글자를 대문자로'), default: false },
+        { type: 'note', label: uiText('쉬운 영어 단어를 무작위로 이은 암호입니다. 말로 불러 주거나 칠판에 적어 줄 때 편합니다. 중요한 계정에는 위의 무작위 암호를 쓰세요.') },
       ])),
-    h('p', { class: 'note op-pw-foot' }, '암호는 이 브라우저 안에서만 만들어지며 어디에도 저장되거나 전송되지 않습니다. 창을 닫으면 사라지니 필요한 곳에 바로 옮겨 적으세요. ',
-      next ? h('button', { class: 'link', onclick: () => ctx.go('protect') }, 'PDF에 암호 걸러 가기') : null));
+    h('p', { class: 'note op-pw-foot' }, uiText('암호는 이 브라우저 안에서만 만들어지며 어디에도 저장되거나 전송되지 않습니다. 창을 닫으면 사라지니 필요한 곳에 바로 옮겨 적으세요. '),
+      next ? h('button', { class: 'link', onclick: () => ctx.go('protect') }, uiText('PDF에 암호 걸러 가기')) : null));
   },
 };

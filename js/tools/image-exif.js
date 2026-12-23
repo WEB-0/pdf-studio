@@ -1,3 +1,4 @@
+import { uiText } from '../lang.js';
 // 사진 위치정보 지우기 — 사진을 다시 저장해 촬영 장소·기기·시각 정보(EXIF)를 모두 없앱니다
 import { ACCEPT, baseName, extOf, tick } from '../core/files.js';
 import { fileToCanvas, encode } from '../core/image.js';
@@ -108,17 +109,17 @@ export async function readPhotoInfo(blob) {
 
 /** 살펴본 결과를 한 줄 설명으로 */
 function describe(info) {
-  if (!info) return '사진 정보를 모두 지움';
+  if (!info) return uiText('사진 정보를 모두 지움');
   const parts = [];
   if (info.gps) {
     const g = info.gps;
-    parts.push(g === true ? '위치정보 있었음 → 지움'
-      : `위치정보 있었음(${g.lat >= 0 ? '북위' : '남위'} ${Math.abs(g.lat).toFixed(4)}°, ${g.lon >= 0 ? '동경' : '서경'} ${Math.abs(g.lon).toFixed(4)}°) → 지움`);
-  } else parts.push('위치정보 없음');
+    parts.push(g === true ? uiText('위치정보 있었음 → 지움')
+      : uiText`위치정보 있었음(${g.lat >= 0 ? uiText('북위') : uiText('남위')} ${Math.abs(g.lat).toFixed(4)}°, ${g.lon >= 0 ? uiText('동경') : uiText('서경')} ${Math.abs(g.lon).toFixed(4)}°) → 지움`);
+  } else parts.push(uiText('위치정보 없음'));
   const device = [info.make, info.model && info.model.startsWith(info.make || '\0') ? info.model.slice(info.make.length).trim() : info.model].filter(Boolean).join(' ');
-  if (device) parts.push(`촬영 기기: ${device} → 지움`);
-  if (info.date) parts.push(`촬영 시각: ${info.date.replace(/^(\d{4}):(\d{2}):(\d{2})/, '$1-$2-$3')} → 지움`);
-  if (!info.gps && !device && !info.date) parts.push(info.exif || info.xmp ? '그 밖의 사진 정보 지움' : '지울 사진 정보가 없었지만 새로 저장함');
+  if (device) parts.push(uiText`촬영 기기: ${device} → 지움`);
+  if (info.date) parts.push(uiText`촬영 시각: ${info.date.replace(/^(\d{4}):(\d{2}):(\d{2})/, '$1-$2-$3')} → 지움`);
+  if (!info.gps && !device && !info.date) parts.push(info.exif || info.xmp ? uiText('그 밖의 사진 정보 지움') : uiText('지울 사진 정보가 없었지만 새로 저장함'));
   return parts.join(' · ');
 }
 
@@ -126,31 +127,31 @@ export default {
   accept: ACCEPT.image,
   multiple: true,
   sortable: false,
-  dropTitle: '위치정보를 지울 사진을 골라 주세요',
-  dropHint: '누리집·SNS에 올리기 전에, 사진에 숨어 있는 촬영 장소·기기 정보를 지웁니다.',
-  action: '사진 정보 지우기',
+  dropTitle: uiText('위치정보를 지울 사진을 골라 주세요'),
+  dropHint: uiText('누리집·SNS에 올리기 전에, 사진에 숨어 있는 촬영 장소·기기 정보를 지웁니다.'),
+  action: uiText('사진 정보 지우기'),
   help: [
-    '사진을 넣습니다(여러 장 가능).',
-    '‘사진 정보 지우기’를 누르면 촬영 장소(GPS)·기기·시각 정보가 모두 지워진 새 사진이 만들어집니다.',
-    '결과 목록에서 어떤 정보가 들어 있었는지 확인하고 내려받습니다.',
+    uiText('사진을 넣습니다(여러 장 가능).'),
+    uiText('‘사진 정보 지우기’를 누르면 촬영 장소(GPS)·기기·시각 정보가 모두 지워진 새 사진이 만들어집니다.'),
+    uiText('결과 목록에서 어떤 정보가 들어 있었는지 확인하고 내려받습니다.'),
   ],
-  note: '스마트폰으로 찍은 사진에는 촬영 위치(GPS), 기기 이름, 찍은 시각이 함께 저장됩니다. 학생 사진을 올리기 전에 지워 두면 안전합니다.',
+  note: uiText('스마트폰으로 찍은 사진에는 촬영 위치(GPS), 기기 이름, 찍은 시각이 함께 저장됩니다. 학생 사진을 올리기 전에 지워 두면 안전합니다.'),
   resultNote: outs => {
     const n = outs.filter(o => o.hadGps).length;
-    return (n ? `${outs.length}장 가운데 ${n}장에 위치정보가 들어 있었습니다. ` : '위치정보가 들어 있던 사진은 없었습니다. ') + '사진을 새로 저장하면서 숨은 정보를 모두 지웠습니다(화질은 거의 그대로입니다).';
+    return (n ? uiText`${outs.length}장 가운데 ${n}장에 위치정보가 들어 있었습니다. ` : uiText('위치정보가 들어 있던 사진은 없었습니다. ')) + uiText('사진을 새로 저장하면서 숨은 정보를 모두 지웠습니다(화질은 거의 그대로입니다).');
   },
   options: [],
   async run({ files, progress }) {
     const out = [];
     for (let i = 0; i < files.length; i++) {
       const f = files[i];
-      progress(i / files.length, `${i + 1} / ${files.length}장 지우는 중`);
+      progress(i / files.length, uiText`${i + 1} / ${files.length}장 지우는 중`);
       let info = null;
       try { info = await readPhotoInfo(f); } catch { /* 읽지 못해도 지우기는 계속 */ }
       const canvas = await fileToCanvas(f);              // 회전 정보는 여기서 그림에 반영됩니다.
       const fmt = /^hei[cf]$/.test(extOf(f.name)) ? 'jpg' : keepFormat(f, canvas);
       const blob = await encode(canvas, fmt, 0.95);
-      out.push({ name: `${baseName(f.name)}_정보삭제.${fmt}`, blob, note: describe(info), hadGps: !!(info && info.gps) });
+      out.push({ name: uiText`${baseName(f.name)}_정보삭제.${fmt}`, blob, note: describe(info), hadGps: !!(info && info.gps) });
       free(canvas);
       await tick();
     }

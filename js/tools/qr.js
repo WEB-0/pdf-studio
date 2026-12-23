@@ -1,3 +1,4 @@
+import { uiText } from '../lang.js';
 // QR 코드 만들기 — 링크·글자·와이파이, 여러 개 한꺼번에
 import { h, fill, icon, toast, debounce, clamp } from '../core/dom.js';
 import { ACCEPT, describeError, download, safeName, padNum, UserError, tick } from '../core/files.js';
@@ -62,7 +63,7 @@ async function mount(root, ctx) {
   function matrix(text, level) {
     const qr = qrcode(0, level);
     try { qr.addData(text, 'Byte'); qr.make(); }
-    catch { throw new UserError('내용이 너무 길어 QR 코드 하나에 담을 수 없습니다. 내용을 줄이거나 오류 복원 수준을 낮춰 주세요.'); }
+    catch { throw new UserError(uiText('내용이 너무 길어 QR 코드 하나에 담을 수 없습니다. 내용을 줄이거나 오류 복원 수준을 낮춰 주세요.')); }
     const n = qr.getModuleCount();
     return { n, version: (n - 17) / 4, dark: (r, c) => qr.isDark(r, c) };
   }
@@ -156,23 +157,23 @@ async function mount(root, ctx) {
   // ── 화면 ──
   const isKind = k => o => o.kind === k;
   const form = optionsForm([
-    { id: 'kind', type: 'seg', label: '무엇을 담을까요', choices: [['text', '링크·글자'], ['wifi', '와이파이'], ['batch', '여러 개 한꺼번에']], default: 'text' },
-    { id: 'text', type: 'textarea', rows: 3, label: '링크 또는 글자', placeholder: 'https://', showIf: isKind('text'), hint: '설문·자료 링크를 붙여 넣으세요. 짧을수록 QR이 단순해져 잘 읽힙니다.' },
-    { id: 'ssid', type: 'text', label: '네트워크 이름(SSID)', showIf: isKind('wifi') },
-    { id: 'pass', type: 'text', label: '암호', showIf: o => o.kind === 'wifi' && o.sec !== 'nopass' },
-    { id: 'sec', type: 'select', label: '보안', choices: [['WPA', 'WPA/WPA2/WPA3 (대부분)'], ['WEP', 'WEP'], ['nopass', '암호 없음']], default: 'WPA', showIf: isKind('wifi') },
-    { id: 'hidden', type: 'check', label: '숨겨진 네트워크', default: false, showIf: isKind('wifi') },
-    { id: 'batch', type: 'textarea', rows: 7, label: '한 줄에 하나씩', placeholder: '1반 설문, https://example.com/1\n2반 설문, https://example.com/2', showIf: isKind('batch'), hint: '“이름, 링크” 로 적으면 이름이 QR 아래에 들어갑니다. 링크만 적어도 됩니다.' },
-    { id: 'caption', type: 'text', label: '아래 안내 문구', placeholder: '예: 설문 참여하기', showIf: o => o.kind !== 'batch' },
-    { type: 'heading', label: '모양' },
-    { id: 'size', type: 'number', label: '크기', default: 768, min: 256, max: 2048, step: 32, unit: 'px' },
-    { id: 'margin', type: 'range', label: '여백', min: 0, max: 8, step: 1, default: 4, unit: '칸', hint: '4칸 이상이면 가장 잘 읽힙니다.' },
-    { id: 'dots', type: 'seg', label: '점 모양', choices: [['square', '네모'], ['round', '둥근 점']], default: 'square' },
-    { id: 'fg', type: 'color', label: '색', default: '#000000', swatches: ['#000000', '#202a3b', '#1856cc', '#1e6e48', '#8a1f33'] },
-    { id: 'bg', type: 'color', label: '배경색', default: '#ffffff', swatches: ['#ffffff', '#fff7e6', '#edf4ff', '#eaf7f0'], showIf: o => !o.clear },
-    { id: 'clear', type: 'check', label: '투명 배경', default: false, hint: 'PNG·SVG에서 배경을 비웁니다.' },
-    { id: 'level', type: 'select', label: '오류 복원 수준', default: 'M', choices: [['L', '낮음 (7%) — 가장 단순'], ['M', '보통 (15%)'], ['Q', '높음 (25%)'], ['H', '가장 높음 (30%) — 구겨져도 읽힘']], hint: '로고를 넣으면 자동으로 ‘가장 높음’으로 맞춥니다.' },
-    { id: 'logo', type: 'file', label: '가운데 로고 (선택)', accept: ACCEPT.image },
+    { id: 'kind', type: 'seg', label: uiText('무엇을 담을까요'), choices: [['text', uiText('링크·글자')], ['wifi', uiText('와이파이')], ['batch', uiText('여러 개 한꺼번에')]], default: 'text' },
+    { id: 'text', type: 'textarea', rows: 3, label: uiText('링크 또는 글자'), placeholder: 'https://', showIf: isKind('text'), hint: uiText('설문·자료 링크를 붙여 넣으세요. 짧을수록 QR이 단순해져 잘 읽힙니다.') },
+    { id: 'ssid', type: 'text', label: uiText('네트워크 이름(SSID)'), showIf: isKind('wifi') },
+    { id: 'pass', type: 'text', label: uiText('암호'), showIf: o => o.kind === 'wifi' && o.sec !== 'nopass' },
+    { id: 'sec', type: 'select', label: uiText('보안'), choices: [['WPA', uiText('WPA/WPA2/WPA3 (대부분)')], ['WEP', 'WEP'], ['nopass', uiText('암호 없음')]], default: 'WPA', showIf: isKind('wifi') },
+    { id: 'hidden', type: 'check', label: uiText('숨겨진 네트워크'), default: false, showIf: isKind('wifi') },
+    { id: 'batch', type: 'textarea', rows: 7, label: uiText('한 줄에 하나씩'), placeholder: uiText('1반 설문, https://example.com/1\n2반 설문, https://example.com/2'), showIf: isKind('batch'), hint: uiText('“이름, 링크” 로 적으면 이름이 QR 아래에 들어갑니다. 링크만 적어도 됩니다.') },
+    { id: 'caption', type: 'text', label: uiText('아래 안내 문구'), placeholder: uiText('예: 설문 참여하기'), showIf: o => o.kind !== 'batch' },
+    { type: 'heading', label: uiText('모양') },
+    { id: 'size', type: 'number', label: uiText('크기'), default: 768, min: 256, max: 2048, step: 32, unit: 'px' },
+    { id: 'margin', type: 'range', label: uiText('여백'), min: 0, max: 8, step: 1, default: 4, unit: uiText('칸'), hint: uiText('4칸 이상이면 가장 잘 읽힙니다.') },
+    { id: 'dots', type: 'seg', label: uiText('점 모양'), choices: [['square', uiText('네모')], ['round', uiText('둥근 점')]], default: 'square' },
+    { id: 'fg', type: 'color', label: uiText('색'), default: '#000000', swatches: ['#000000', '#202a3b', '#1856cc', '#1e6e48', '#8a1f33'] },
+    { id: 'bg', type: 'color', label: uiText('배경색'), default: '#ffffff', swatches: ['#ffffff', '#fff7e6', '#edf4ff', '#eaf7f0'], showIf: o => !o.clear },
+    { id: 'clear', type: 'check', label: uiText('투명 배경'), default: false, hint: uiText('PNG·SVG에서 배경을 비웁니다.') },
+    { id: 'level', type: 'select', label: uiText('오류 복원 수준'), default: 'M', choices: [['L', uiText('낮음 (7%) — 가장 단순')], ['M', uiText('보통 (15%)')], ['Q', uiText('높음 (25%)')], ['H', uiText('가장 높음 (30%) — 구겨져도 읽힘')]], hint: uiText('로고를 넣으면 자동으로 ‘가장 높음’으로 맞춥니다.') },
+    { id: 'logo', type: 'file', label: uiText('가운데 로고 (선택)'), accept: ACCEPT.image },
   ], ctx.preset || {}, () => update());
 
   const qrStage = h('div', { class: 'vw-qr-stage checker' });
@@ -180,13 +181,13 @@ async function mount(root, ctx) {
   const warn = h('p', { class: 'note warn', hidden: true, style: { marginTop: '10px' } });
   const B = (label, ic, fn, cls = '') => h('button', { type: 'button', class: 'btn ' + cls, onclick: fn }, icon(ic), label);
   const oneBtns = h('div', { class: 'vw-qr-btns' },
-    B('PNG 저장', 'download', savePng, 'btn-primary'), B('SVG 저장', 'download', saveSvg),
-    B('복사', 'copy', copyPng), B('인쇄용 PDF (A4)', 'print', savePdfSheet));
-  const batchBtn = B('QR 만들기', 'download', makeBatch, 'btn-primary btn-lg wide');
+    B(uiText('PNG 저장'), 'download', savePng, 'btn-primary'), B(uiText('SVG 저장'), 'download', saveSvg),
+    B(uiText('복사'), 'copy', copyPng), B(uiText('인쇄용 PDF (A4)'), 'print', savePdfSheet));
+  const batchBtn = B(uiText('QR 만들기'), 'download', makeBatch, 'btn-primary btn-lg wide');
   const batchBtns = h('div', { class: 'vw-qr-btns', hidden: true }, batchBtn);
   const view = h('div', { class: 'work' },
     h('div', { class: 'work-main' }, h('div', { class: 'panel' }, form.el)),
-    h('aside', { class: 'work-side' }, h('div', { class: 'panel' }, h('div', { class: 'panel-h' }, '미리 보기'), qrStage, info, warn, oneBtns, batchBtns)));
+    h('aside', { class: 'work-side' }, h('div', { class: 'panel' }, h('div', { class: 'panel-h' }, uiText('미리 보기')), qrStage, info, warn, oneBtns, batchBtns)));
   const stage = h('div', { class: 'vw-stage' }, view);
   root.append(stage);
 
@@ -217,8 +218,8 @@ async function mount(root, ctx) {
     oneBtns.hidden = batch; batchBtns.hidden = !batch;
     try {
       const o = readOpts(), items = itemsOf();
-      fill(batchBtn, icon('download'), items.length ? `QR ${items.length}개 만들기` : 'QR 만들기');
-      if (!items.length) throw new UserError(batch ? '한 줄에 하나씩 적으면 QR 코드가 만들어집니다.' : form.values.kind === 'wifi' ? '네트워크 이름을 적으면 QR 코드가 나타납니다.' : '링크나 글자를 적으면 QR 코드가 나타납니다.');
+      fill(batchBtn, icon('download'), items.length ? uiText`QR ${items.length}개 만들기` : uiText('QR 만들기'));
+      if (!items.length) throw new UserError(batch ? uiText('한 줄에 하나씩 적으면 QR 코드가 만들어집니다.') : form.values.kind === 'wifi' ? uiText('네트워크 이름을 적으면 QR 코드가 나타납니다.') : uiText('링크나 글자를 적으면 QR 코드가 나타납니다.'));
       const logo = await logoOf();
       await fontReady(items[0].caption);
       if (my !== seq || dead) return;
@@ -226,12 +227,12 @@ async function mount(root, ctx) {
       const canvas = paint(p, o, logo);
       cur = { o, p, logo, canvas, items };
       fill(qrStage, canvas);
-      info.textContent = `${p.m.n}×${p.m.n}칸 · ${canvas.width}×${canvas.height}px` + (batch ? ` · 모두 ${items.length}개 중 첫 번째` : '');
+      info.textContent = uiText`${p.m.n}×${p.m.n}칸 · ${canvas.width}×${canvas.height}px` + (batch ? uiText` · 모두 ${items.length}개 중 첫 번째` : '');
       const lf = lum(o.fg), lb = o.clear ? 1 : lum(o.bg), ratio = (Math.max(lf, lb) + 0.05) / (Math.min(lf, lb) + 0.05);
-      const msg = lf > lb ? '밝은 색 QR은 일부 앱에서 읽히지 않습니다. 어두운 색을 골라 주세요.'
-        : ratio < 3.5 ? '색과 배경색이 비슷해서 잘 읽히지 않을 수 있습니다.'
-        : p.cell < 3 ? '내용이 길어 칸이 아주 작습니다. 크기를 키우거나 내용을 줄여 주세요.'
-        : o.margin < 2 ? '여백이 좁으면 잘 읽히지 않을 수 있습니다.' : '';
+      const msg = lf > lb ? uiText('밝은 색 QR은 일부 앱에서 읽히지 않습니다. 어두운 색을 골라 주세요.')
+        : ratio < 3.5 ? uiText('색과 배경색이 비슷해서 잘 읽히지 않을 수 있습니다.')
+        : p.cell < 3 ? uiText('내용이 길어 칸이 아주 작습니다. 크기를 키우거나 내용을 줄여 주세요.')
+        : o.margin < 2 ? uiText('여백이 좁으면 잘 읽히지 않을 수 있습니다.') : '';
       warn.hidden = !msg; warn.textContent = msg;
     } catch (e) {
       if (my !== seq || dead) return;
@@ -242,8 +243,8 @@ async function mount(root, ctx) {
     [...oneBtns.children, batchBtn].forEach(b => { b.disabled = !cur; });
   }, 120);
 
-  const fileBase = it => 'QR_' + safeName((it.name || it.data.replace(/^[a-z]+:\/*/i, '').replace(/^WIFI:.*?S:([^;]*).*/, '와이파이_$1')).slice(0, 40)).replace(/[\s.]+$/, '');
-  const need = () => { if (!cur) toast('먼저 내용을 적어 주세요.', 'warn'); return cur; };
+  const fileBase = it => 'QR_' + safeName((it.name || it.data.replace(/^[a-z]+:\/*/i, '').replace(/^WIFI:.*?S:([^;]*).*/, uiText('와이파이_$1'))).slice(0, 40)).replace(/[\s.]+$/, '');
+  const need = () => { if (!cur) toast(uiText('먼저 내용을 적어 주세요.'), 'warn'); return cur; };
 
   async function savePng() {
     if (!need()) return;
@@ -257,8 +258,8 @@ async function mount(root, ctx) {
     if (!need()) return;
     try {
       await navigator.clipboard.write([new ClipboardItem({ 'image/png': canvasBlob(cur.canvas) })]);
-      toast('QR 코드를 복사했습니다. 문서에 붙여 넣으세요.', 'ok');
-    } catch { toast('이 브라우저에서는 복사할 수 없습니다. ‘PNG 저장’을 써 주세요.', 'warn'); }
+      toast(uiText('QR 코드를 복사했습니다. 문서에 붙여 넣으세요.'), 'ok');
+    } catch { toast(uiText('이 브라우저에서는 복사할 수 없습니다. ‘PNG 저장’을 써 주세요.'), 'warn'); }
   }
 
   /** PDF에 넣을 QR 그림(안내 문구 없이, 인쇄에 넉넉한 해상도로) */
@@ -273,7 +274,7 @@ async function mount(root, ctx) {
         const doc = await newPdf();
         const [pw, ph] = PAPER.A4;
         const page = doc.addPage([pw, ph]);
-        const detail = v.kind === 'wifi' ? `와이파이: ${(v.ssid || '').trim()}` : it.data;
+        const detail = v.kind === 'wifi' ? uiText`와이파이: ${(v.ssid || '').trim()}` : it.data;
         const bold = it.caption ? await koreanFont(doc, it.caption, 'bold') : null;
         const reg = await koreanFont(doc, detail);
         const side = mm(120), top = ph - mm(55);
@@ -287,15 +288,15 @@ async function mount(root, ctx) {
         const dl = wrap(detail, pw - mm(50), s => reg.widthOfTextAtSize(s, 10.5), 2);
         drawTextAt(page, dl.join('\n'), { x: pw / 2, y, font: reg, size: 10.5, anchor: 'ct', hex: '#6b778a' });
         return savePdf(doc);
-      }, '인쇄용 PDF를 만드는 중');
-      download(new Blob([bytes], { type: 'application/pdf' }), fileBase(it) + '_인쇄용.pdf');
+      }, uiText('인쇄용 PDF를 만드는 중'));
+      download(new Blob([bytes], { type: 'application/pdf' }), fileBase(it) + uiText('_인쇄용.pdf'));
     } catch (e) { console.error(e); toast(describeError(e), 'error', 6000); }
   }
 
   async function makeBatch() {
     if (!need()) return;
     const { o, logo, items } = cur;
-    if (items.length > 300) return toast('한 번에 300개까지 만들 수 있습니다.', 'warn');
+    if (items.length > 300) return toast(uiText('한 번에 300개까지 만들 수 있습니다.'), 'warn');
     try {
       const outs = await withProgress(stage, async progress => {
         const res = [], doc = await newPdf();
@@ -305,11 +306,11 @@ async function mount(root, ctx) {
         const [pw, ph] = PAPER.A4, mg = mm(12), cols = 3, rws = 4, cw = (pw - 2 * mg) / cols, chh = (ph - 2 * mg) / rws, side = mm(46);
         let page;
         for (let i = 0; i < items.length; i++) {
-          progress(i / items.length, `${i + 1} / ${items.length}개 만드는 중`);
+          progress(i / items.length, uiText`${i + 1} / ${items.length}개 만드는 중`);
           const it = items[i];
           let p;
           try { p = plan(it.data, it.caption, o); }
-          catch { throw new UserError(`${i + 1}번째 줄은 내용이 너무 길어 QR로 만들 수 없습니다.`); }
+          catch { throw new UserError(uiText`${i + 1}번째 줄은 내용이 너무 길어 QR로 만들 수 없습니다.`); }
           res.push({ name: `${padNum(i + 1, items.length)}_${fileBase(it).slice(3) || 'QR'}.png`, blob: await canvasBlob(paint(p, o, logo)) });
           if (i % (cols * rws) === 0) page = doc.addPage([pw, ph]);
           const k = i % (cols * rws), x = mg + (k % cols) * cw, y = ph - mg - (Math.floor(k / cols) + 1) * chh;
@@ -318,10 +319,10 @@ async function mount(root, ctx) {
           drawTextAt(page, fitText(font, names[i], 10, cw - mm(8)), { x: x + cw / 2, y: y + chh - mm(9) - side, font, size: 10, anchor: 'ct', hex: '#202a3b' });
           await tick();
         }
-        progress(1, '저장 중');
-        return [{ name: 'QR_모음_인쇄용.pdf', bytes: await savePdf(doc), note: 'A4 한 장에 12개씩' }, ...res];
-      }, 'QR 코드를 만드는 중');
-      showResult(stage, { outputs: outs, inputs: [{ name: 'QR코드', size: 0 }], ctx, onBack: () => fill(stage, view), note: '맨 위 PDF는 오려 쓰기 좋게 A4에 모아 놓은 것입니다.' });
+        progress(1, uiText('저장 중'));
+        return [{ name: uiText('QR_모음_인쇄용.pdf'), bytes: await savePdf(doc), note: uiText('A4 한 장에 12개씩') }, ...res];
+      }, uiText('QR 코드를 만드는 중'));
+      showResult(stage, { outputs: outs, inputs: [{ name: uiText('QR코드'), size: 0 }], ctx, onBack: () => fill(stage, view), note: uiText('맨 위 PDF는 오려 쓰기 좋게 A4에 모아 놓은 것입니다.') });
     } catch (e) { console.error(e); toast(describeError(e), 'error', 6000); }
   }
 
@@ -330,9 +331,9 @@ async function mount(root, ctx) {
 
 export default {
   help: [
-    '링크(또는 글자)를 붙여 넣으면 바로 QR 코드가 나타납니다. 와이파이 접속용 QR도 만들 수 있습니다.',
-    '아래 안내 문구, 색, 가운데 로고를 넣어 꾸밉니다.',
-    'PNG·SVG로 저장하거나, ‘인쇄용 PDF’로 A4에 크게 뽑습니다. 반별 링크는 ‘여러 개 한꺼번에’로 한 번에 만듭니다.',
+    uiText('링크(또는 글자)를 붙여 넣으면 바로 QR 코드가 나타납니다. 와이파이 접속용 QR도 만들 수 있습니다.'),
+    uiText('아래 안내 문구, 색, 가운데 로고를 넣어 꾸밉니다.'),
+    uiText('PNG·SVG로 저장하거나, ‘인쇄용 PDF’로 A4에 크게 뽑습니다. 반별 링크는 ‘여러 개 한꺼번에’로 한 번에 만듭니다.'),
   ],
   mount,
 };

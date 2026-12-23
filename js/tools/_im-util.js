@@ -1,3 +1,4 @@
+import { uiText } from '../lang.js';
 // 이미지 일괄 도구들이 함께 쓰는 작은 기능
 import { h } from '../core/dom.js';
 import { extOf, UserError } from '../core/files.js';
@@ -8,10 +9,10 @@ export const MAX_PIXELS = 6e7;
 export const MAX_SIDE = 30000;
 
 /** 결과가 너무 크면 알기 쉬운 말로 멈춥니다. */
-export function checkSize(w, h2, what = '결과 이미지') {
-  if (!(w >= 1 && h2 >= 1)) throw new UserError('크기를 1px 이상으로 정해 주세요.');
+export function checkSize(w, h2, what = uiText('결과 이미지')) {
+  if (!(w >= 1 && h2 >= 1)) throw new UserError(uiText('크기를 1px 이상으로 정해 주세요.'));
   if (w * h2 > MAX_PIXELS || w > MAX_SIDE || h2 > MAX_SIDE) {
-    throw new UserError(`${what}가 너무 큽니다(${Math.round(w).toLocaleString()}×${Math.round(h2).toLocaleString()}px). 크기를 줄여서 다시 해 주세요.`);
+    throw new UserError(uiText`${what}가 너무 큽니다(${Math.round(w).toLocaleString()}×${Math.round(h2).toLocaleString()}px). 크기를 줄여서 다시 해 주세요.`);
   }
 }
 
@@ -28,7 +29,7 @@ export function keepFormat(file, canvas) {
 }
 export const outFormat = (file, want, canvas) => (!want || want === 'keep' ? keepFormat(file, canvas) : want);
 
-export const FORMAT_CHOICES = [['keep', '원래 형식 그대로'], ['jpg', 'JPG'], ['png', 'PNG'], ['webp', 'WEBP']];
+export const FORMAT_CHOICES = [['keep', uiText('원래 형식 그대로')], ['jpg', 'JPG'], ['png', 'PNG'], ['webp', 'WEBP']];
 
 /** 미리 보기용 틀. 투명한 부분이 보이도록 바둑무늬를 깝니다. cls: 'im-tall' | 'im-wide' (길쭉한 그림은 스크롤) */
 export function previewFrame(canvas, checker = true, cls = '') {

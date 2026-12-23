@@ -1,3 +1,4 @@
+import { english, uiText } from './lang.js';
 // 홈과 도구 목록은 같은 검색·분류 상태를 사용합니다.
 import { CATEGORIES, TOOLS, SCENARIOS, getTool } from './registry.js';
 import { h, fill, icon } from './core/dom.js';
@@ -12,17 +13,17 @@ const normalize = value => value.toLowerCase().replace(/\s+/g, '');
 const toolUrl = tool => tool.href || '#/' + tool.id;
 const keywords = new Map(TOOLS.map(tool => {
   const scenario = SCENARIOS.find(item => item.id === tool.id);
-  return [tool.id, normalize([tool.title, tool.desc, tool.kw, categoryOf(tool.cat).title, scenario?.text].join(' '))];
+  return [tool.id, normalize([tool.id.replaceAll('-', ' '), tool.title, tool.desc, tool.kw, categoryOf(tool.cat).title, scenario?.text].join(' '))];
 }));
 
 function hero() {
   return h('section', { class: 'studio-hero' },
     h('div', { class: 'hero-copy' },
-      h('h1', null, '교실을 위한', h('br'), h('span', null, 'PDF·이미지'), ' 작업실'),
-      h('p', null, '학습지를 한 권으로 묶고, 사진 속 이름표를 가리세요.', h('br'), '수업 준비에 필요한 ' + TOOLS.length + '가지 도구를 한곳에 모았습니다.'),
+      h('h1', null, uiText('교실을 위한'), h('br'), h('span', null, uiText('PDF·이미지')), uiText(' 작업실')),
+      h('p', null, uiText('학습지를 한 권으로 묶고, 사진 속 이름표를 가리세요.'), h('br'), uiText('수업 준비에 필요한 ') + TOOLS.length + uiText('가지 도구를 한곳에 모았습니다.')),
       h('div', { class: 'hero-actions' },
-        h('a', { class: 'hero-cta', href: '#/tools' }, '도구 둘러보기', icon('arrowR')),
-        h('span', { class: 'local-note' }, icon('shield'), '내 기기에서 파일 처리'))),
+        h('a', { class: 'hero-cta', href: '#/tools' }, uiText('도구 둘러보기'), icon('arrowR')),
+        h('span', { class: 'local-note' }, icon('shield'), uiText('내 기기에서 파일 처리')))),
     inkScene());
 }
 
@@ -40,11 +41,11 @@ function shortcuts() {
     onclick() { expanded = !expanded; more.hidden = !expanded; updateLabel(); } });
   function updateLabel() {
     toggle.setAttribute('aria-expanded', String(expanded));
-    fill(toggle, expanded ? '접기' : '모두 보기', icon(expanded ? 'up' : 'down'));
+    fill(toggle, expanded ? uiText('접기') : uiText('모두 보기'), icon(expanded ? 'up' : 'down'));
   }
   updateLabel();
   return h('section', { class: 'shortcuts' },
-    h('div', { class: 'section-heading' }, h('h2', null, '학교에서 자주 하는 일'), scenarios.length > 4 ? toggle : null),
+    h('div', { class: 'section-heading' }, h('h2', null, uiText('학교에서 자주 하는 일')), scenarios.length > 4 ? toggle : null),
     h('div', { class: 'shortcut-grid' }, tiles), more);
 }
 
@@ -59,14 +60,14 @@ export function renderHome(app, mode, { isFav, toggleFav }) {
   const state = favorites ? saved : library;
   const list = h('div', { class: 'tool-grid' });
   const summary = h('p', { class: 'catalog-count', role: 'status' });
-  const filters = h('div', { class: 'filter-list', role: 'group', 'aria-label': '도구 분류' });
-  const options = [{ id: '', title: '전체' }, ...CATEGORIES];
-  const selector = h('select', { class: 'mobile-filter inp', 'aria-label': '도구 분류',
+  const filters = h('div', { class: 'filter-list', role: 'group', 'aria-label': uiText('도구 분류') });
+  const options = [{ id: '', title: uiText('전체') }, ...CATEGORIES];
+  const selector = h('select', { class: 'mobile-filter inp', 'aria-label': uiText('도구 분류'),
     onchange() { chooseCategory(selector.value); } },
     options.map(({ id, title }) => h('option', { value: id }, title)));
   const search = h('input', {
-    class: 'search-inp', type: 'search', placeholder: favorites ? '즐겨찾기에서 검색' : '도구 검색  ·  합치기, 도장, HEIC',
-    'aria-label': '도구 검색', value: state.query, autocomplete: 'off',
+    class: 'search-inp', type: 'search', placeholder: favorites ? uiText('즐겨찾기에서 검색') : uiText('도구 검색  ·  합치기, 도장, HEIC'),
+    'aria-label': uiText('도구 검색'), value: state.query, autocomplete: 'off',
     oninput() { state.query = search.value; paint(); },
     onkeydown(event) {
       if (event.key === 'Enter' && !event.isComposing) list.querySelector('.tool-link')?.click();
@@ -82,8 +83,8 @@ export function renderHome(app, mode, { isFav, toggleFav }) {
 
   function tile(tool) {
     const mark = h('button', {
-      type: 'button', class: 'save-tool', 'aria-label': tool.title + ' 즐겨찾기',
-      title: '즐겨찾기', 'aria-pressed': String(isFav(tool.id)),
+      type: 'button', class: 'save-tool', 'aria-label': tool.title + uiText(' 즐겨찾기'),
+      title: uiText('즐겨찾기'), 'aria-pressed': String(isFav(tool.id)),
       onclick() {
         toggleFav(tool.id);
         if (favorites) {
@@ -106,17 +107,17 @@ export function renderHome(app, mode, { isFav, toggleFav }) {
   function paint() {
     const query = normalize(state.query);
     const hit = TOOLS.filter(tool => (!favorites || isFav(tool.id)) && (!state.category || tool.cat === state.category) && keywords.get(tool.id).includes(query));
-    const label = state.category ? categoryOf(state.category).title : favorites ? '즐겨찾기' : '전체';
-    summary.textContent = (query ? '검색 결과' : label) + ' · ' + hit.length + '개';
+    const label = state.category ? categoryOf(state.category).title : favorites ? uiText('즐겨찾기') : uiText('전체');
+    summary.textContent = (query ? uiText('검색 결과') : label) + ' · ' + hit.length + (english && hit.length === 1 ? ' tool' : uiText('개'));
     let empty;
     if (!hit.length) {
       const noSaved = favorites && !TOOLS.some(tool => isFav(tool.id));
       empty = h('div', { class: 'catalog-empty' }, icon(noSaved ? 'star' : 'search'),
-        h('strong', null, noSaved ? '아직 즐겨찾기가 비어 있어요' : '조건에 맞는 도구가 없어요'),
-        noSaved ? h('a', { class: 'text-button', href: '#/tools' }, '전체 도구에서 별을 눌러 추가하기', icon('arrowR'))
+        h('strong', null, noSaved ? uiText('아직 즐겨찾기가 비어 있어요') : uiText('조건에 맞는 도구가 없어요')),
+        noSaved ? h('a', { class: 'text-button', href: '#/tools' }, uiText('전체 도구에서 별을 눌러 추가하기'), icon('arrowR'))
           : h('button', { class: 'text-button', type: 'button', onclick() {
             state.query = search.value = ''; chooseCategory(''); search.focus();
-          } }, '검색과 분류 초기화', icon('arrowR')));
+          } }, uiText('검색과 분류 초기화'), icon('arrowR')));
     }
     fill(list, hit.map(tile), empty);
   }
@@ -125,7 +126,7 @@ export function renderHome(app, mode, { isFav, toggleFav }) {
     filters.append(h('button', { class: 'filter', type: 'button', dataset: { id }, onclick: () => chooseCategory(id) }, title));
   }
   chooseCategory(state.category);
-  const title = favorites ? '즐겨찾기' : '전체 도구';
+  const title = favorites ? uiText('즐겨찾기') : uiText('전체 도구');
   const heading = h(landing ? 'h2' : 'h1', null, title);
   const directory = h('section', { class: 'catalog', 'aria-label': title },
     h('div', { class: 'section-heading catalog-heading' }, heading,

@@ -1,3 +1,4 @@
+import { uiText } from '../lang.js';
 // 그림 위에 사각형을 끌어서 그리고, 옮기고, 크기를 바꾸는 부품(자르기·가리기·모자이크 등에서 공통으로 씀)
 import { h, clamp } from './dom.js';
 
@@ -27,7 +28,7 @@ export function boxEditor(stage, { multiple = true, aspect = null, onChange = ()
         style: { left: b.x * 100 + '%', top: b.y * 100 + '%', width: b.w * 100 + '%', height: b.h * 100 + '%' },
       });
       if (i === active) for (const k of ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w']) el.append(h('span', { class: 'box-h ' + k, dataset: { k } }));
-      if (multiple) el.append(h('button', { class: 'box-x', type: 'button', 'aria-label': '이 상자 지우기', dataset: { del: '1' } }, '×'));
+      if (multiple) el.append(h('button', { class: 'box-x', type: 'button', 'aria-label': uiText('이 상자 지우기'), dataset: { del: '1' } }, '×'));
       return el;
     }));
   }
