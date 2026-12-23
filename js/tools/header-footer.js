@@ -1,8 +1,8 @@
 // 머리글·바닥글 — 학교명·날짜·문서 이름·쪽 번호를 쪽마다
 import { baseName, UserError } from '../core/files.js';
-import { loadPdf, savePdf, inView, koreanFont, drawTextAt, color, mm } from '../core/pdf.js';
+import { loadPdf, newPdf, savePdf, inView, koreanFont, drawTextAt, color, mm } from '../core/pdf.js';
 import { mountSimpleTool } from '../core/ui.js';
-import { selPages, previewOut, num } from './_ly-common.js';
+import { selPages, renderOut, num } from './_ly-common.js';
 
 const SLOTS = [['tl', '왼쪽 위'], ['tc', '가운데 위'], ['tr', '오른쪽 위'], ['bl', '왼쪽 아래'], ['bc', '가운데 아래'], ['br', '오른쪽 아래']];
 const PRESETS = {
@@ -31,7 +31,10 @@ const def = {
     { id: 'skipFirst', type: 'check', label: '첫 쪽 제외', hint: '표지에는 넣지 않습니다.', default: false },
     { id: 'pages', type: 'pages', label: '넣을 쪽' },
   ],
-  preview: previewOut(() => def, { head: 2, pick: (o, n) => [o.skipFirst && n >= 2 ? 2 : 1] }),
+  async preview({ files, opts }) {
+    const result = await def.run({ files, opts: { ...opts, _preview: true }, progress() {} });
+    return renderOut(new Blob([result.bytes], { type: 'application/pdf' }));
+  },
   // ‘빠른 채우기’를 고르면 여섯 칸을 채워 줍니다.
   mount(root, ctx) {
     const m = mountSimpleTool(root, def, ctx);
@@ -47,12 +50,19 @@ const def = {
   async run({ files, opts, progress }) {
     const slots = SLOTS.map(([id]) => [id, String(opts[id] || '').trim()]).filter(s => s[1]);
     if (!slots.length) throw new UserError('넣을 글자가 없습니다. 여섯 칸 중 하나 이상을 채워 주세요.');
-    const doc = await loadPdf(files[0]);
-    const pages = doc.getPages();
-    let idx = selPages(opts, pages.length, files[0]);
+    const source = await loadPdf(files[0]);
+    const total = source.getPageCount();
+    let idx = selPages({ ...opts, _preview: false }, total, files[0]);
     if (opts.skipFirst) idx = idx.filter(i => i !== 0);
     if (!idx.length) throw new UserError('넣을 쪽이 없습니다.');
-    const total = opts._preview ? (files[0]._totalPages || pages.length) : pages.length;
+    // 원본에서 표지와 범위를 먼저 적용하고 미리 보기에는 첫 대상만 복사합니다.
+    const doc = opts._preview ? await newPdf() : source;
+    if (opts._preview) {
+      idx = idx.slice(0, 1);
+      const [first] = await doc.copyPages(source, idx);
+      doc.addPage(first);
+    }
+    const pages = doc.getPages();
     const d = new Date();
     const date = `${d.getFullYear()}. ${d.getMonth() + 1}. ${d.getDate()}.`;
     const file = baseName(files[0].name);
@@ -63,7 +73,7 @@ const def = {
     const hasTop = slots.some(s => s[0][0] === 't'), hasBottom = slots.some(s => s[0][0] === 'b');
     const asc = font.heightAtSize(size, { descender: false });
     for (let k = 0; k < idx.length; k++) {
-      const page = pages[idx[k]];
+      const page = pages[opts._preview ? 0 : idx[k]];
       await inView(page, v => {
         for (const [id, t] of slots) {
           const top = id[0] === 't', side = id[1];
