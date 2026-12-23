@@ -15,7 +15,7 @@ const PRESETS = {
 const has = (...list) => o => list.includes(o.basis);
 
 /** 원래 크기(w, h)와 옵션으로 결과 크기와 그리는 방법을 정합니다. */
-function plan(w, h, o) {
+export function plan(w, h, o) {
   const up = o.noUpscale && o.basis !== 'exact' ? 1 : Infinity;   // 키우지 않기
   const need = (v, name) => { if (!(v > 0)) throw new UserError(`${name}에 0보다 큰 숫자를 적어 주세요.`); return v; };
   let k;
@@ -28,7 +28,8 @@ function plan(w, h, o) {
       if (o.fit === 'stretch') return { W, H, dx: 0, dy: 0, dw: W, dh: H };
       const s = o.fit === 'cover' ? Math.max(W / w, H / h) : Math.min(W / w, H / h);
       const dw = w * s, dh = h * s;
-      return { W, H, dx: (W - dw) / 2, dy: (H - dh) / 2, dw, dh, pad: o.fit === 'pad' };
+      const [x, y] = { top: [0.5, 0], bottom: [0.5, 1], left: [0, 0.5], right: [1, 0.5] }[o.anchor] || [0.5, 0.5];
+      return { W, H, dx: (W - dw) * x, dy: (H - dh) * y, dw, dh, pad: o.fit === 'pad' };
     }
     default: k = need(o.long, '긴 변') / Math.max(w, h);
   }
@@ -57,6 +58,7 @@ const def = {
     { id: 'height', type: 'number', label: '높이', default: 600, min: 1, max: 20000, unit: 'px', showIf: has('height', 'exact') },
     { id: 'percent', type: 'number', label: '비율', default: 50, min: 1, max: 400, unit: '%', showIf: has('percent') },
     { id: 'fit', type: 'seg', label: '비율이 다를 때', default: 'pad', choices: [['stretch', '늘이기'], ['pad', '여백 채우기'], ['cover', '꽉 채워 자르기']], showIf: has('exact'), hint: '여백 채우기: 그림 전체를 넣고 남는 곳을 색으로 채웁니다. 꽉 채워 자르기: 넘치는 가장자리를 잘라 냅니다.' },
+    { id: 'anchor', type: 'select', label: '그림 맞춤 위치', default: 'center', choices: [['center', '가운데'], ['top', '위'], ['bottom', '아래'], ['left', '왼쪽'], ['right', '오른쪽']], showIf: o => o.basis === 'exact' && o.fit !== 'stretch' },
     { id: 'clear', type: 'check', label: '여백을 투명하게', hint: 'PNG·WEBP로 저장할 때만 투명해집니다.', default: false, showIf: o => o.basis === 'exact' && o.fit === 'pad' },
     { id: 'bg', type: 'color', label: '여백 색', default: '#ffffff', swatches: ['#ffffff', '#000000', '#f3f6fa', '#8a94a6'], showIf: o => o.basis === 'exact' && o.fit === 'pad' },
     { id: 'noUpscale', type: 'check', label: '작은 이미지는 키우지 않기', hint: '이미 기준보다 작은 이미지는 그대로 둡니다.', default: true, showIf: o => o.basis !== 'exact' },
