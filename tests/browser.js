@@ -364,6 +364,9 @@ async function interleaveScans(PDFDocument) {
   }
   check(await order(back, false) === '1,2,3,4,5,6', '스캔한 두 묶음을 한 쪽씩 번갈아 합치고 일반 합치기 설정은 무시');
   check(await order(reversed, true) === '1,2,3,4,5', '뒷면을 역순으로 읽고 마지막 단면 유지');
+  const turned = await merge.run({ files: [front, reversed], opts: { ...form.values, reverseBack: true, rotateBack: true }, progress() {} });
+  const turns = (await PDFDocument.load(turned.bytes)).getPages().map(p => p.getRotation().angle);
+  check(turns.join() === '0,180,0,180,0', '역순 스캔의 뒷면만 회전하고 마지막 단면 보존');
   const short = await scan('누락.pdf', [2]);
   for (const files of [[front, short], [short, front], [front, back, short], [front, new File([], '잘못.png')]]) {
     let error;
