@@ -1,7 +1,7 @@
 // 문서 정보 보기·수정 / 작성자 정보 지우기
 import { ACCEPT, baseName, fmtBytes, readBytes, isPdfFile, describeError, UserError } from '../core/files.js';
 import { h, fill, icon, toast } from '../core/dom.js';
-import { loadPdf, savePdf, pdfBytes, viewInfo, toMm } from '../core/pdf.js';
+import { loadPdf, savePdf, pdfBytes, viewInfo, toMm, formatPages } from '../core/pdf.js';
 import { dropzone, withProgress, showResult } from '../core/ui.js';
 
 const EDIT = [['Title', '제목'], ['Author', '작성자'], ['Subject', '주제'], ['Keywords', '키워드']];
@@ -40,12 +40,13 @@ export async function readInfo(file) {
   const L = window.PDFLib;
   const N = s => L.PDFName.of(s);
   const groups = new Map();
-  for (const p of doc.getPages()) {
+  for (const [index, p] of doc.getPages().entries()) {
     const v = viewInfo(p);
     const key = paperName(toMm(v.W), toMm(v.H));
-    groups.set(key, (groups.get(key) || 0) + 1);
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(index);
   }
-  const sizes = [...groups].sort((a, b) => b[1] - a[1]);
+  const sizes = [...groups].map(([name, indices]) => [name, indices.length, formatPages(indices)]).sort((a, b) => b[1] - a[1]);
   const outlines = doc.catalog.lookup(N('Outlines'));
   let marks = 0;
   try { marks = Math.abs(outlines instanceof L.PDFDict ? outlines.lookup(N('Count')).asNumber() : 0); } catch { marks = outlines ? -1 : 0; }
@@ -138,7 +139,8 @@ export default {
 
     function render(file, d) {
       const sizeText = d.sizes.length === 1 ? d.sizes[0][0]
-        : h('div', null, d.sizes.slice(0, 6).map(([s, n]) => h('div', null, `${s} (${n}쪽)`)), d.sizes.length > 6 ? h('div', { class: 'muted' }, `그 밖에 ${d.sizes.length - 6}가지`) : null);
+        : h('div', null, d.sizes.map(([s, n, range]) =>
+          h('details', null, h('summary', null, `${s} (${n}쪽)`), h('div', { class: 'muted' }, `원본 쪽 번호 · ${range}`))));
       const basic = h('table', { class: 'ly-info' }, h('tbody', null,
         row('파일 이름', file.name),
         row('파일 크기', fmtBytes(file.size)),
