@@ -15,7 +15,7 @@ import organize from '../js/tools/organize.js';
 import split from '../js/tools/split.js';
 import { normOutputs, zipOutputs } from '../js/core/files.js';
 import { lib } from '../js/core/libs.js';
-import { openDoc, readOutline, renderPage } from '../js/core/pdf.js';
+import { openDoc, readOutline, renderPage, pageText } from '../js/core/pdf.js';
 import { optionsForm, showResult } from '../js/core/ui.js';
 
 const root = document.querySelector('#fixture');
@@ -285,6 +285,15 @@ async function selectedPreview(PDFDocument) {
   check(await sameAsSaved(nup, layout, 1), '모아 찍기에서 16쪽 뒤의 범위와 역순·중복이 저장한 첫 장과 일치');
   const number = optionsForm(pageNumbers.options, { pages: '19, 17-18, 17', format: '{n} / {N}' }).values;
   check(await sameAsSaved(pageNumbers, number, 17), '쪽 번호 미리 보기에 실제 첫 대상 쪽과 중복을 뺀 전체 수 반영');
+  const padded = { ...number, digits: 3, start: 8 };
+  const numbered = await pageNumbers.run({ files, opts: padded, progress() {} });
+  const numberedDoc = await openDoc(numbered.bytes);
+  try {
+    check((await pageText(numberedDoc, 17)).includes('008 / 010') &&
+      (await pageText(numberedDoc, 19)).includes('010 / 010') &&
+      (await pageText(numberedDoc, 16)) === '16', '선택한 쪽에만 시작 번호와 마지막 번호의 빈 자리를 0으로 채움');
+  } finally { await numberedDoc.destroy(); }
+  check(await sameAsSaved(pageNumbers, padded, 17), '앞자리를 채운 쪽 번호와 미리 보기 일치');
   number.pages = '2-';
   check(await sameAsSaved(pageNumbers, number, 2), '범위를 바꾸면 표지를 제외한 새 미리 보기 표시');
 }

@@ -15,6 +15,7 @@ const def = {
     { id: 'format', type: 'select', label: '형식', default: '{n}', choices: [['{n}', '1'], ['- {n} -', '- 1 -'], ['{n} / {N}', '1 / 10'], ['{n}쪽', '1쪽'], ['{N}쪽 중 {n}쪽', '10쪽 중 1쪽'], ['custom', '직접 입력']] },
     { id: 'custom', type: 'text', label: '직접 입력', default: '{n} / {N}', showIf: o => o.format === 'custom', hint: '{n} 은 쪽 번호, {N} 은 전체 쪽 수로 바뀝니다.' },
     { id: 'start', type: 'number', label: '시작 번호', default: 1, min: 0, max: 9999 },
+    { id: 'digits', type: 'select', label: '최소 자릿수', default: 1, choices: [[1, '기본 (1)'], [2, '두 자리 (01)'], [3, '세 자리 (001)'], [4, '네 자리 (0001)']] },
     { id: 'pages', type: 'pages', label: '번호를 넣을 쪽', hint: '비워 두면 모든 쪽. 표지를 빼려면 “2-” 처럼 적으세요.' },
     { id: 'size', type: 'number', label: '글자 크기', default: 11, min: 6, max: 48, unit: 'pt' },
     { id: 'margin', type: 'number', label: '가장자리에서 떨어진 거리', default: 10, min: 3, max: 50, unit: 'mm' },
@@ -29,7 +30,8 @@ const def = {
     const count = opts._preview ? (files[0]._totalPages || pages.length) : idx.length;
     const tpl = opts.format === 'custom' ? (opts.custom || '{n}') : opts.format;
     const last = opts.start + count - 1;
-    const label = n => tpl.replaceAll('{n}', n).replaceAll('{N}', last);
+    const padded = n => String(n).padStart(opts.digits ?? 1, '0');
+    const label = n => tpl.replaceAll('{n}', padded(n)).replaceAll('{N}', padded(last));
     // 숫자·영문만 쓰면 PDF 기본 글꼴로 충분합니다(글꼴을 내려받지 않아도 됨).
     const font = /^[\x20-\x7e]*$/.test(label(1))
       ? await doc.embedFont(window.PDFLib.StandardFonts.Helvetica)
