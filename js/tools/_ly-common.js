@@ -1,7 +1,7 @@
 // 배치 도구(모아 찍기·소책자·포스터·반으로 자르기·크기 바꾸기 등)가 함께 쓰는 도우미
 import { h } from '../core/dom.js';
 import { normOutputs } from '../core/files.js';
-import { parsePages, PAPER, viewInfo, openDoc, renderPage, headPages } from '../core/pdf.js';
+import { exportPages, PAPER, viewInfo, openDoc, renderPage, headPages } from '../core/pdf.js';
 
 /** 용지 크기 [너비, 높이](pt). land 가 참이면 가로로 눕힙니다. */
 export function paperSize(key, land = false) {
@@ -16,7 +16,7 @@ export function paperSize(key, land = false) {
  */
 export function selPages(opts, count, file, { keepOrder = false } = {}) {
   const total = opts._preview ? Math.max(count, (file && file._totalPages) || 0) : count;
-  let idx = parsePages(opts.pages, total);
+  let idx = exportPages(opts.pages, total);
   if (!keepOrder) idx = [...new Set(idx)].sort((a, b) => a - b);
   if (opts._preview) {
     const got = idx.filter(i => i < count);

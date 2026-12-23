@@ -1,7 +1,7 @@
 // 포스터 나눠 찍기 — 한 쪽을 여러 장의 용지에 크게 나눠 인쇄
 import { baseName, UserError, tick } from '../core/files.js';
 import { h } from '../core/dom.js';
-import { loadPdf, newPdf, savePdf, drawPageIn, openDoc, renderPage, parsePages, PAPER_CHOICES, mm, toMm } from '../core/pdf.js';
+import { loadPdf, newPdf, savePdf, drawPageIn, openDoc, renderPage, exportPages, PAPER_CHOICES, mm, toMm } from '../core/pdf.js';
 import { paperSize, selPages, embedAll, prune, num } from './_ly-common.js';
 
 const custom = o => o.grid === 'custom';
@@ -68,7 +68,7 @@ const def = {
   async preview({ files, opts }) {
     const doc = await openDoc(files[0]);
     try {
-      const idx = parsePages(opts.pages, doc.numPages);
+      const idx = exportPages(opts.pages, doc.numPages);
       const dpr = Math.min(2, window.devicePixelRatio || 1);
       const img = await renderPage(doc, idx[0] + 1, { width: 520 * dpr });
       const g = layout({ W: img._pt.width, H: img._pt.height }, opts);

@@ -1,6 +1,6 @@
 // 쪽 번호 넣기
 import { baseName } from '../core/files.js';
-import { loadPdf, savePdf, parsePages, inView, koreanFont, drawTextAt, mm } from '../core/pdf.js';
+import { loadPdf, savePdf, exportPages, inView, koreanFont, drawTextAt, mm } from '../core/pdf.js';
 import { previewRun } from '../core/ui.js';
 
 const def = {
@@ -26,7 +26,7 @@ const def = {
   async run({ files, opts, progress }) {
     const doc = await loadPdf(files[0]);
     const pages = doc.getPages();
-    const idx = opts._preview ? [0] : [...new Set(parsePages(opts.pages, pages.length))].sort((a, b) => a - b);
+    const idx = opts._preview ? [0] : [...new Set(exportPages(opts.pages, pages.length))].sort((a, b) => a - b);
     const count = opts._preview ? (files[0]._totalPages || pages.length) : idx.length;
     const tpl = opts.format === 'custom' ? (opts.custom || '{n}') : opts.format;
     const last = opts.start + count - 1;

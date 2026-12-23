@@ -322,6 +322,12 @@ async function selectedPreview(PDFDocument) {
     const saved = await renderPage(actual, 17, { width: cap.width });
     check(saved.toDataURL() === cap.toDataURL(), '표지 제외 시 17쪽 머리글 미리 보기와 원본 쪽 번호 일치');
   } finally { await actual.destroy(); }
+  for (const action of ['preview','run']) {
+    const opts = optionsForm(pageNumbers.options, { pages: '18-21' }).values;
+    let error;
+    try { await pageNumbers[action]({files, opts, progress(){}}); } catch (e) { error=e; }
+    check(error?.name==='UserError' && error.message.includes('20쪽'), '쪽 번호 범위 초과 시 처리 중단 '+action);
+  }
   const number = optionsForm(pageNumbers.options, { pages: '19, 17-18, 17', format: '{n} / {N}' }).values;
   check(await sameAsSaved(pageNumbers, number, 17), '쪽 번호 미리 보기에 실제 첫 대상 쪽과 중복을 뺀 전체 수 반영');
   const original = { ...number, format: 'custom', custom: '{n}/{N} ({page}/{pages})' };
