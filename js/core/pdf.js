@@ -501,7 +501,7 @@ export async function headPages(file, n = 1, range = '', keepOrder = false) {
     const total = src.getPageCount();
     if (!range && total <= n) return file;
     // 먼저 원본에서 대상을 고르고, 그중 미리 보기에 필요한 쪽만 복사합니다.
-    let indices = range ? parsePages(range, total) : null;
+    let indices = range ? exportPages(range, total) : null;
     if (indices && !keepOrder) indices = [...new Set(indices)].sort((a, b) => a - b);
     const first = indices ? indices.slice(0, n) : Array.from({ length: n }, (_, i) => i);
     const d = await newPdf();

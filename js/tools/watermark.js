@@ -1,6 +1,6 @@
 // 워터마크 — 글자나 이미지를 쪽마다 깔기
 import { ACCEPT, baseName, UserError } from '../core/files.js';
-import { loadPdf, savePdf, parsePages, inView, koreanFont, drawTextAt, embedCanvas } from '../core/pdf.js';
+import { loadPdf, savePdf, exportPages, inView, koreanFont, drawTextAt, embedCanvas } from '../core/pdf.js';
 import { fileToCanvas } from '../core/image.js';
 import { previewRun } from '../core/ui.js';
 
@@ -30,7 +30,7 @@ const def = {
   async run({ files, opts, progress }) {
     const doc = await loadPdf(files[0]);
     const pages = doc.getPages();
-    const idx = opts._preview ? [0] : [...new Set(parsePages(opts.pages, pages.length))];
+    const idx = opts._preview ? [0] : [...new Set(exportPages(opts.pages, pages.length))];
     const L = window.PDFLib;
     const opacity = opts.opacity / 100;
     let font, img, ratio;                         // ratio = 높이 ÷ 너비

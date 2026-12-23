@@ -1,6 +1,6 @@
 // 쪽을 이미지로 바꾸는 도구 셋: 이미지 PDF로(rasterize) · 흑백으로(grayscale) · 색 반전(invert)
 import { baseName, tick } from '../core/files.js';
-import { openDoc, renderPage, rasterizePdf, parsePages, newPdf, savePdf } from '../core/pdf.js';
+import { openDoc, renderPage, rasterizePdf, exportPages, newPdf, savePdf } from '../core/pdf.js';
 import { PIXEL } from '../core/image.js';
 import { previewRun, mountSimpleTool } from '../core/ui.js';
 
@@ -78,7 +78,7 @@ const def = {
     if (opts._preview) pages = [0];
     else if (String(opts.pages || '').trim()) {
       const d = await openDoc(file);
-      try { pages = [...new Set(parsePages(opts.pages, d.numPages))].sort((a, b) => a - b); } finally { d.destroy(); }
+      try { pages = [...new Set(exportPages(opts.pages, d.numPages))].sort((a, b) => a - b); } finally { d.destroy(); }
     }
     const dpi = +opts.dpi || 150;
     let bytes;

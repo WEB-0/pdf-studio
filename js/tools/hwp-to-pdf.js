@@ -1,6 +1,6 @@
 // 한글(HWP·HWPX)을 PDF로 — rhwp 로 문서를 그려서 PDF·이미지로 저장하거나 인쇄합니다
 import { baseName, readBytes, padNum, UserError, describeError, tick } from '../core/files.js';
-import { newPdf, savePdf, parsePages, canvasBlob } from '../core/pdf.js';
+import { newPdf, savePdf, exportPages, canvasBlob } from '../core/pdf.js';
 import { flatten } from '../core/image.js';
 import { lib } from '../core/libs.js';
 import { h, fill, icon, toast } from '../core/dom.js';
@@ -131,7 +131,7 @@ export default {
     progress(null, LOADING);
     const hw = await openHwp(files[0]);
     try {
-      const idx = [...new Set(parsePages(opts.pages, hw.count))].sort((a, b) => a - b);
+      const idx = [...new Set(exportPages(opts.pages, hw.count))].sort((a, b) => a - b);
       const base = baseName(files[0].name);
       if (opts.output === 'png') return await toPngs(hw, idx, opts.dpi || 200, base, progress);
       return { name: base + '.pdf', bytes: await toPdf(hw, idx, opts.dpi || 200, progress) };
@@ -167,7 +167,7 @@ export default {
 
     function showDoc() {
       const form = optionsForm(OPTIONS, {});
-      const selected = () => [...new Set(parsePages(form.values.pages, hw.count))].sort((a, b) => a - b);
+      const selected = () => [...new Set(exportPages(form.values.pages, hw.count))].sort((a, b) => a - b);
       const base = baseName(file.name);
 
       // 쪽 미리 보기: 화면에 들어올 때 SVG 를 그림으로 만들어 넣습니다.

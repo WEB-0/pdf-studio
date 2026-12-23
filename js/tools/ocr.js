@@ -1,6 +1,6 @@
 // 글자 인식(OCR) — 스캔한 PDF의 글자를 읽어, 원래 쪽 위에 보이지 않는 글자 층을 얹습니다(검색·복사 가능).
 import { baseName, UserError, tick } from '../core/files.js';
-import { openDoc, renderPage, pageText, loadPdf, savePdf, parsePages, inView, koreanFont } from '../core/pdf.js';
+import { openDoc, renderPage, pageText, loadPdf, savePdf, exportPages, inView, koreanFont } from '../core/pdf.js';
 import { lib } from '../core/libs.js';
 
 const LANGS = { 'kor+eng': ['kor', 'eng'], kor: ['kor'], eng: ['eng'] };
@@ -61,7 +61,7 @@ export default {
     const T = await lib.tesseract();
     const workers = [];
     try {
-      const idx = [...new Set(parsePages(opts.pages, doc.numPages))].sort((a, b) => a - b);
+      const idx = [...new Set(exportPages(opts.pages, doc.numPages))].sort((a, b) => a - b);
       const res = new Array(idx.length);       // { lines, text, scale } | { skipped, text }
       const part = new Array(idx.length).fill(0);
       let stage = '';

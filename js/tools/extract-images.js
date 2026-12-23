@@ -1,7 +1,7 @@
 // PDF 속 이미지 꺼내기 — 문서에 들어 있는 사진·그림을 파일로 저장합니다.
 // JPG 사진은 PDF에 들어 있는 원본 그대로 꺼내고, 나머지는 pdf.js 가 풀어 준 화소를 PNG/JPG 로 저장합니다.
 import { baseName, UserError, tick } from '../core/files.js';
-import { openDoc, loadPdf, parsePages } from '../core/pdf.js';
+import { openDoc, loadPdf, exportPages } from '../core/pdf.js';
 import { encode, newCanvas } from '../core/image.js';
 import { lib } from '../core/libs.js';
 import { imageInfo, pageImageStreams, hashBytes } from './_op-pdfimg.js';
@@ -83,7 +83,7 @@ export default {
     if (opts.format === 'auto') { try { pdf = await loadPdf(file); } catch { /* 원본 꺼내기 없이 진행 */ } }
     const out = [], seen = new Set();
     try {
-      const idx = [...new Set(parsePages(opts.pages, doc.numPages))].sort((a, b) => a - b);
+      const idx = [...new Set(exportPages(opts.pages, doc.numPages))].sort((a, b) => a - b);
       const pdfPages = pdf ? pdf.getPages() : [];
       for (let k = 0; k < idx.length; k++) {
         progress(k / idx.length, `${k + 1} / ${idx.length}쪽 살피는 중`);
