@@ -44,6 +44,17 @@ async function plan(file, opts) {
   const groups = [];
   if (mode === 'each') {
     for (let i = 0; i < total; i++) groups.push({ label: padNum(i + 1, total), pages: [i] });
+  } else if (mode === 'parts') {
+    const count = opts.parts;
+    if (!Number.isInteger(count) || count < 2 || count > total) {
+      throw new UserError(`파일 수는 2~${total} 사이의 정수로 입력하세요.`);
+    }
+    let start = 0;
+    for (let i = 0; i < count; i++) {
+      const size = Math.floor(total / count) + (i < total % count ? 1 : 0);
+      groups.push({ label: span(start, start + size - 1), pages: range(start, start + size - 1) });
+      start += size;
+    }
   } else if (mode === 'every') {
     const n = Math.max(1, Math.floor(opts.n) || 1);
     for (let a = 0; a < total; a += n) { const b = Math.min(total, a + n) - 1; groups.push({ label: span(a, b), pages: range(a, b) }); }
@@ -91,8 +102,9 @@ const def = {
   options: [
     {
       id: 'mode', type: 'select', label: '나누는 방법', default: 'each',
-      choices: [['each', '한 쪽씩 모두 나누기'], ['every', '몇 쪽씩 묶어서 나누기'], ['ranges', '범위 지정'], ['oddeven', '홀수 쪽 · 짝수 쪽으로'], ['outline', '책갈피(목차) 기준으로'], ['half', '앞 · 뒤 두 파일로']],
+      choices: [['each', '한 쪽씩 모두 나누기'], ['every', '몇 쪽씩 묶어서 나누기'], ['parts', '파일 개수로 균등 분할'], ['ranges', '범위 지정'], ['oddeven', '홀수 쪽 · 짝수 쪽으로'], ['outline', '책갈피(목차) 기준으로'], ['half', '앞 · 뒤 두 파일로']],
     },
+    { id: 'parts', type: 'number', label: '만들 파일 수', default: 2, min: 2, max: 9999, hint: '남는 쪽은 앞 파일부터 한 쪽씩 더 담습니다.', showIf: o => o.mode === 'parts' },
     { id: 'n', type: 'number', label: '한 파일에 담을 쪽 수', default: 2, min: 1, max: 9999, unit: '쪽', showIf: o => o.mode === 'every' },
     { id: 'ranges', type: 'textarea', rows: 3, label: '범위', default: '', placeholder: '1-3 7\n4-6', showIf: o => o.mode === 'ranges',
       hint: '쉼표나 줄바꿈으로 파일을 나누세요. 1-3 7처럼 띄어 쓰면 1~3쪽과 7쪽을 한 파일에 담습니다.' },
