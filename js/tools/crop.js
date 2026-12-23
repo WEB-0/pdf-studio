@@ -5,6 +5,11 @@ import { openDoc, renderPage, loadPdf, savePdf, parsePages, viewInfo, viewRectTo
 import { dropzone, withProgress, showResult } from '../core/ui.js';
 import { boxEditor } from '../core/boxes.js';
 
+export function cropTargets(range, total) {
+  if (!range.trim()) throw new UserError('적용할 쪽 범위를 적어 주세요. 예: 2-5, 8');
+  return [...new Set(parsePages(range, total, { strict: true }))].sort((a, b) => a - b);
+}
+
 /** 낮은 해상도로 그려 흰색이 아닌 부분의 범위를 찾습니다. → { x, y, w, h } (0~1) | null(빈 쪽) */
 async function contentBox(doc, n) {
   const c = await renderPage(doc, n, { width: 300 });
@@ -148,8 +153,7 @@ export default {
     function targets() {
       if (st.apply === 'cur') return [st.n - 1];
       if (st.apply === 'range') {
-        if (!rangeInp.value.trim()) throw new UserError('적용할 쪽 범위를 적어 주세요. 예: 2-5, 8');
-        return [...new Set(parsePages(rangeInp.value, total()))].sort((a, b) => a - b);
+        return cropTargets(rangeInp.value, total());
       }
       return Array.from({ length: total() }, (_, i) => i);
     }
