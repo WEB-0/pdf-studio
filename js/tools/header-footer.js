@@ -56,7 +56,7 @@ const def = {
     const d = new Date();
     const date = `${d.getFullYear()}. ${d.getMonth() + 1}. ${d.getDate()}.`;
     const file = baseName(files[0].name);
-    const fillIn = (t, n) => t.replaceAll('{n}', n).replaceAll('{N}', total).replaceAll('{date}', date).replaceAll('{file}', file);
+    const fillIn = (t, n) => t.replaceAll('{n}', n).replaceAll('{N}', total).replaceAll('{date}', date).replaceAll('{file}', () => file);
     const all = slots.map(s => fillIn(s[1], 0)).join('');
     const font = /^[\x20-\x7e]*$/.test(all) ? await doc.embedFont(window.PDFLib.StandardFonts.Helvetica) : await koreanFont(doc, all);
     const size = num(opts.size, 4, 72, 10), m = mm(num(opts.margin, 0, 80, 10));
