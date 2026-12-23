@@ -1,3 +1,4 @@
+import { cropTargets } from '../js/tools/crop.js';
 import pdfXlsx from '../js/tools/pdf-to-xlsx.js';
 import pdfDocx from '../js/tools/pdf-to-docx.js';
 import pdfPptx from '../js/tools/pdf-to-pptx.js';
@@ -272,6 +273,12 @@ async function extractedTextSummary(PDFDocument) {
 }
 
 async function selectedPreview(PDFDocument) {
+  for (const range of ['2-7', '7-2', '-', ' ', '1, 4-9']) {
+    let error;
+    try { cropTargets(range, 4); } catch (e) { error = e; }
+    check(error?.name === 'UserError', '자르기 범위 오류 거부 ' + range);
+  }
+  check(cropTargets('4, 2-, 3', 4).join() === '1,2,3', '자르기 열린 범위를 중복 없이 적용');
   const mixed = await PDFDocument.create();
   for (const width of [200, 200, 500, 200]) mixed.addPage([width, 300]);
   mixed.getPage(0).setRotation(window.PDFLib.degrees(180));
