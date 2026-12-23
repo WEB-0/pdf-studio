@@ -507,6 +507,8 @@ export async function headPages(file, n = 1, range = '', keepOrder = false) {
     const d = await newPdf();
     (await d.copyPages(src, first)).forEach(p => d.addPage(p));
     const f = new File([await d.save()], file.name, { type: 'application/pdf' });
+    f._sourcePages = total;
+    f._sourceFirst = first[0] + 1;
     f._totalPages = indices ? indices.length : total;
     return f;
   })();

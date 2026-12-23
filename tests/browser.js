@@ -317,6 +317,12 @@ async function selectedPreview(PDFDocument) {
   } finally { await actual.destroy(); }
   const number = optionsForm(pageNumbers.options, { pages: '19, 17-18, 17', format: '{n} / {N}' }).values;
   check(await sameAsSaved(pageNumbers, number, 17), '쪽 번호 미리 보기에 실제 첫 대상 쪽과 중복을 뺀 전체 수 반영');
+  const original = { ...number, format: 'custom', custom: '{n}/{N} ({page}/{pages})' };
+  check(await sameAsSaved(pageNumbers, original, 17), '원본 쪽 번호를 쓴 미리 보기와 저장 결과가 일치');
+  const stamped = await openDoc((await pageNumbers.run({ files, opts: original, progress() {} })).bytes);
+  try {
+    check((await pageText(stamped, 18)).includes('2/3 (18/20)'), '선택 순번과 원본 쪽 번호를 동시에 표시');
+  } finally { await stamped.destroy(); }
   const padded = { ...number, digits: 3, start: 8 };
   const numbered = await pageNumbers.run({ files, opts: padded, progress() {} });
   const numberedDoc = await openDoc(numbered.bytes);
