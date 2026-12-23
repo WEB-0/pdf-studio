@@ -1,3 +1,4 @@
+import { catalogMatcher, searchWords } from './search.js';
 import { english, uiText } from './lang.js';
 // 홈과 도구 목록은 같은 검색·분류 상태를 사용합니다.
 import { CATEGORIES, TOOLS, SCENARIOS, getTool } from './registry.js';
@@ -9,7 +10,7 @@ const library = { category: '', query: '' };
 const saved = { category: '', query: '' };
 let expanded = false;
 const categoryOf = id => CATEGORIES.find(category => category.id === id);
-const normalize = value => value.toLowerCase().replace(/\s+/g, '');
+const normalize = value => searchWords(value).join('');
 const toolUrl = tool => tool.href || '#/' + tool.id;
 const keywords = new Map(TOOLS.map(tool => {
   const scenario = SCENARIOS.find(item => item.id === tool.id);
@@ -105,8 +106,9 @@ export function renderHome(app, mode, { isFav, toggleFav }) {
   }
 
   function paint() {
-    const query = normalize(state.query);
-    const hit = TOOLS.filter(tool => (!favorites || isFav(tool.id)) && (!state.category || tool.cat === state.category) && keywords.get(tool.id).includes(query));
+    const query = state.query.trim();
+    const matches = catalogMatcher(query);
+    const hit = TOOLS.filter(tool => (!favorites || isFav(tool.id)) && (!state.category || tool.cat === state.category) && matches(keywords.get(tool.id)));
     const label = state.category ? categoryOf(state.category).title : favorites ? uiText('즐겨찾기') : uiText('전체');
     summary.textContent = (query ? uiText('검색 결과') : label) + ' · ' + hit.length + (english && hit.length === 1 ? ' tool' : uiText('개'));
     let empty;
