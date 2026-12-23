@@ -39,9 +39,13 @@ export async function readInfo(file) {
   const doc = await loadPdf(file);
   const L = window.PDFLib;
   const N = s => L.PDFName.of(s);
-  const groups = new Map();
+  const groups = new Map(), rotations = new Map();
   for (const [index, p] of doc.getPages().entries()) {
     const v = viewInfo(p);
+    if (v.rot) {
+      if (!rotations.has(v.rot)) rotations.set(v.rot, []);
+      rotations.get(v.rot).push(index);
+    }
     const key = paperName(toMm(v.W), toMm(v.H));
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key).push(index);
@@ -58,6 +62,7 @@ export async function readInfo(file) {
   return {
     info, doc,
     pages: doc.getPageCount(), sizes,
+    rotations: [...rotations].map(([angle, indices]) => [angle, formatPages(indices)]),
     version: (/%PDF-(\d\.\d)/.exec(head) || [, '?'])[1],
     encrypted: /\/Encrypt\b/.test(tail) || /\/Encrypt\b/.test(head),
     xmp: !!doc.catalog.get(N('Metadata')),
@@ -146,6 +151,8 @@ export default {
         row('파일 크기', fmtBytes(file.size)),
         row('쪽 수', `${d.pages}쪽`),
         row('쪽 크기', sizeText),
+        row('쪽 회전 설정', d.rotations.length ? h('div', null, d.rotations.map(([angle, range]) =>
+          h('div', null, `${angle}° · 원본 ${range}쪽`))) : '없음'),
         row('PDF 버전', d.version),
         row('암호', d.encrypted ? '걸려 있음 (저장하면 암호가 풀린 파일이 됩니다)' : '없음'),
         row('책갈피', d.marks ? (d.marks > 0 ? `${d.marks}개` : '있음') : '없음'),
