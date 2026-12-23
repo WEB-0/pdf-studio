@@ -195,6 +195,15 @@ async function joinPages(PDFDocument) {
   blue.drawRectangle({ width: 60, height: 120, color: rgb(0, 0, 1) });
   const files = [new File([await src.save()], '합성.pdf')];
   const opts = { join: true, dpi: 72, format: 'png', pages: '2, 1, 2' };
+  for (const [join, pages] of [[false, '1-3'], [true, '3-1'], [false, '-']]) {
+    let failure, started = false;
+    try {
+      await pdfImage.run({ files, opts: { ...opts, join, pages }, progress() { started = true; } });
+    } catch (e) { failure = e; }
+    check(failure?.name === 'UserError' && !started, `잘못된 이미지 변환 범위 ${pages}는 처리 전에 중단`);
+  }
+  const all = await pdfImage.run({ files, opts: { ...opts, join: false, pages: '  ' }, progress() {} });
+  check(all.length === 2, '이미지 변환에서 빈 범위는 전체 쪽으로 처리');
   const out = await pdfImage.run({ files, opts, progress() {} });
   const image = await createImageBitmap(out.blob);
   const canvas = document.createElement('canvas');
