@@ -9,6 +9,7 @@ import svgEditor from '../js/tools/svg-edit.js';
 import pdfText from '../js/tools/pdf-to-text.js';
 import pdfImage from '../js/tools/pdf-to-image.js';
 import nup from '../js/tools/nup.js';
+import { readInfo } from '../js/tools/metadata.js';
 import headerFooter from '../js/tools/header-footer.js';
 import pageNumbers from '../js/tools/page-numbers.js';
 import merge from '../js/tools/merge.js';
@@ -267,6 +268,11 @@ async function extractedTextSummary(PDFDocument) {
 }
 
 async function selectedPreview(PDFDocument) {
+  const mixed = await PDFDocument.create();
+  for (const width of [200, 200, 500, 200]) mixed.addPage([width, 300]);
+  const info = await readInfo(await mixed.save());
+  check(info.sizes[0][2] === '1-2, 4' && info.sizes[1][2] === '3',
+    '문서 정보에서 용지 크기별로 연속·비연속 원본 쪽 번호 확인');
   const source = await PDFDocument.create();
   for (let i = 1; i <= 20; i++) {
     const page = source.addPage([240, 320]);
