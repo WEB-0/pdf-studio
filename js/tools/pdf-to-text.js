@@ -1,6 +1,6 @@
 // PDF 글자 추출 — 본문 글자만 뽑아 TXT로
 import { baseName, UserError, tick } from '../core/files.js';
-import { openDoc, pageText, parsePages } from '../core/pdf.js';
+import { openDoc, pageText, parsePages, formatPages } from '../core/pdf.js';
 import { h } from '../core/dom.js';
 
 /** 한 쪽의 글자. 줄마다 빈 줄이 끼어 나오는 문서는 빈 줄을 걷어 냅니다. */
@@ -42,19 +42,23 @@ export default {
     try {
       const idx = parsePages(opts.pages, doc.numPages);
       const parts = [];
-      let found = 0, empty = 0;
+      const empty = [];
+      let count = 0;
       for (let k = 0; k < idx.length; k++) {
         if (k % 5 === 0) { progress(k / idx.length, `${k + 1} / ${idx.length}쪽 읽는 중`); await tick(); }
         const t = await readPage(doc, idx[k] + 1);
-        if (t) found++; else empty++;
+        // 합친 TXT가 아닌 원본에서 읽은 본문만 셉니다.
+        if (!t) empty.push(idx[k]);
+        for (const char of t) if (!/\s/.test(char)) count++;
         if (opts.marks) parts.push(`── ${idx[k] + 1}쪽 ──` + (t ? '\n' + t : ''));
         else if (t) parts.push(t);
       }
-      if (!found) throw new UserError('추출할 수 있는 글자가 없습니다. 스캔한 문서라면 ‘글자 인식 (OCR)’ 도구를 먼저 써 주세요.');
+      if (!count) throw new UserError('추출할 수 있는 글자가 없습니다. 스캔한 문서라면 ‘글자 인식 (OCR)’ 도구를 먼저 써 주세요.');
       const text = parts.join('\n\n') + '\n';
       return {
         name: baseName(file.name) + '.txt', text,
-        note: `글자 ${text.replace(/\s/g, '').length.toLocaleString('ko-KR')}자` + (empty ? ` · 글자가 없는 쪽 ${empty}개` : ''),
+        note: `본문 ${count.toLocaleString('ko-KR')}자 (공백 제외)`
+          + (empty.length ? ` · 추출된 글자가 없는 쪽: ${formatPages(empty)}쪽` : ''),
       };
     } finally { doc.destroy(); }
   },
