@@ -56,6 +56,7 @@ function newShape(svg, type) {
 function mount(root, ctx) {
   let svg, name, opened = 0, saved, nodes = [], selected = 0, history = [], step = 0;
   let applyFields = () => {};
+  let hasDraft = () => false;
   const canvas = svgCanvas({ choose, commit: record });
   ctx.onCleanup(() => { opened++; canvas.destroy(); });
 
@@ -71,9 +72,14 @@ function mount(root, ctx) {
   const props = h('div', { class: 'svg-properties' });
   const fileTitle = h('strong', { class: 'svg-filename' });
   const button = (label, glyph, action, cls = '') => h('button', { type: 'button', class: 'btn ' + cls, onclick: action }, icon(glyph), label);
-  const undo = button(uiText('실행 취소'), 'undo', () => restore(step - 1), 'btn-sm');
+  const undo = button(uiText('실행 취소'), 'undo', undoChange, 'btn-sm');
   const redo = button(uiText('다시 실행'), 'redo', () => restore(step + 1), 'btn-sm');
-  const remove = button(uiText('선택 요소 삭제'), 'trash', () => { if (nodes[selected]) { nodes[selected].remove(); record(); } }, 'btn-sm');
+  const remove = button(uiText('선택 요소 삭제'), 'trash', () => {
+    if (!nodes[selected]) return;
+    applyFields();
+    nodes[selected].remove();
+    record();
+  }, 'btn-sm');
   const addButtons = [['rect', uiText('사각형'), 'square'], ['circle', uiText('원'), 'circle'], ['text', uiText('글자'), 'text']].map(([type, label, glyph]) =>
     button(label, glyph, () => {
       applyFields();
@@ -111,10 +117,25 @@ function mount(root, ctx) {
     }) : h('option', null, uiText('도형이나 글자를 추가하세요')));
     pick.selectedIndex = selected;
     pick.disabled = remove.disabled = !nodes.length;
-    undo.disabled = step === 0;
-    redo.disabled = step === history.length - 1;
     canvas.show(svg, nodes, selected);
     showProperties();
+  }
+
+  function updateHistoryButtons() {
+    const pending = hasDraft();
+    undo.disabled = !pending && step === 0;
+    redo.disabled = pending || step === history.length - 1;
+  }
+
+  function undoChange() {
+    if (!hasDraft()) return restore(step - 1);
+    // 입력 중인 속성을 하나의 단계로 남기고, 직전 상태로 돌아갑니다.
+    // 값이 바뀌지 않거나 이력 상한으로 앞부분이 잘려도 같은 항목을 찾습니다.
+    const current = history[step];
+    applyFields();
+    const previous = history.indexOf(current);
+    if (previous < 0) history = [current];
+    restore(Math.max(0, previous));
   }
 
   function record() {
@@ -139,9 +160,12 @@ function mount(root, ctx) {
   function showProperties() {
     const el = nodes[selected];
     applyFields = () => {};
+    hasDraft = () => false;
+    updateHistoryButtons();
     if (!el) { fill(props); return; }
     const fields = [];
     const controls = [];
+    const changes = [];
     const labelFor = (text, control, wide = false) =>
       h('label', { class: 'svg-field' + (wide ? ' wide' : '') }, h('span', null, text), control);
     function field(key) {
@@ -159,8 +183,10 @@ function mount(root, ctx) {
         widget = h('div', { class: 'svg-paint' }, input, color);
       }
       fields.push(labelFor(title, widget, isText || ['d', 'points', 'transform'].includes(key)));
+      const read = () => isText ? input.value : input.value.trim();
+      changes.push(() => read() !== old);
       controls.push(() => {
-        const value = isText ? input.value : input.value.trim();
+        const value = read();
         if (value === old) return false;
         if (isText) el.textContent = value;
         else if (!value) { el.style.removeProperty(key); el.removeAttribute(key); }
@@ -176,6 +202,7 @@ function mount(root, ctx) {
       field('stroke'); field('stroke-width');
     }
     const apply = h('button', { type: 'submit', class: 'btn' }, uiText('변경 적용'));
+    hasDraft = () => changes.some(changed => changed());
     applyFields = () => {
       let changed = false;
       for (const applyField of controls) {
@@ -183,7 +210,7 @@ function mount(root, ctx) {
       }
       if (changed) record();
     };
-    fill(props, h('form', { class: 'svg-fields', onsubmit: event => {
+    fill(props, h('form', { class: 'svg-fields', oninput: updateHistoryButtons, onsubmit: event => {
       event.preventDefault();
       applyFields();
     } }, fields, apply));
@@ -223,6 +250,7 @@ function mount(root, ctx) {
   }
   function start() {
     opened++; canvas.clear(); history = []; nodes = []; svg = null; saved = null; applyFields = () => {};
+    hasDraft = () => false;
     fill(root, dropzone({ accept: '.svg,image/svg+xml', title: uiText('편집할 SVG 열기'),
       hint: uiText('SVG 파일 한 개를 여기에 놓거나 선택하세요.'), onFiles: read }),
       h('div', { class: 'svg-start' }, button(uiText('빈 SVG로 시작'), 'plus', () => { opened++; open(BLANK, uiText('그림.svg')); })));
