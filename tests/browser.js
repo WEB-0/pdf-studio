@@ -152,11 +152,52 @@ async function editSvg() {
     click('다시 실행');
     click('SVG 저장');
     check(downloads.length === 1 && (await readSvg(downloads.pop())).querySelector('text')?.textContent === '보충 학습', '다시 실행 후 SVG 저장 버튼으로 같은 내용 저장');
+    const redo = [...root.querySelectorAll('button')].find(b => b.textContent.trim() === '다시 실행');
+    const prop = name => root.querySelector(`.svg-fields [name="${name}"]`);
+    const oldX = prop('x').value;
+    type(textField(), '새 초안');
+    type(prop('x'), '123');
+    click('실행 취소');
+    check(textField()?.value === '보충 학습' && prop('x').value === oldX, '미적용 글자와 좌표만 한 번에 취소하고 마지막 저장 상태 유지');
+    click('다시 실행');
+    check(textField()?.value === '새 초안' && prop('x').value === '123', '미적용 변경을 다시 실행해 두 속성 복원');
+    click('실행 취소');
+    type(textField(), '다른 초안');
+    check(redo.disabled, '새 초안이 있으면 이전 다시 실행으로 덮어쓰지 않음');
+    type(textField(), '보충 학습');
+    check(!redo.disabled, '입력을 원래대로 되돌리면 다시 실행 가능');
+    type(textField(), '삭제 직전');
+    click('선택 요소 삭제');
+    click('실행 취소');
+    check(textField()?.value === '삭제 직전', '삭제를 취소하면 직전까지 입력한 글자 복원');
+    click('실행 취소');
+    check(textField()?.value === '보충 학습', '한 번 더 취소하면 저장된 글자로 복원');
   } finally {
     for (const fn of cleanup) fn();
   }
   check(!key(document, 's', { ctrlKey: true }) && !downloads.length, '편집기를 닫으면 단축키 해제');
   root.replaceChildren();
+
+  const imported = new File(['<svg xmlns="http://www.w3.org/2000/svg"><text x="10" y="30">첫 글자</text></svg>'],
+    '원본.svg', { type: 'image/svg+xml' });
+  const close = [];
+  try {
+    svgEditor.mount(root, { initialFiles: [imported], onCleanup: fn => close.push(fn) });
+    await waitFor(() => textField());
+    const undo = [...root.querySelectorAll('button')].find(b => b.textContent.trim() === '실행 취소');
+    check(undo.disabled, '원본을 열면 실행 취소 비활성화');
+    type(textField(), '첫 수정');
+    check(!undo.disabled, '원본의 첫 수정도 적용 전에 취소 가능');
+    click('실행 취소');
+    check(textField()?.value === '첫 글자' && undo.disabled, '첫 수정 취소 후 원본 및 이력 상태 복원');
+    click('다시 실행');
+    click('SVG 저장');
+    check(downloads.length === 1 && (await readSvg(downloads.pop())).querySelector('text')?.textContent === '첫 수정',
+      '다시 실행한 첫 수정이 저장 파일에 반영됨');
+  } finally {
+    for (const fn of close) fn();
+    root.replaceChildren();
+  }
 }
 
 async function findInViewer(PDFDocument) {
