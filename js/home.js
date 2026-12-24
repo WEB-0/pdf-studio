@@ -84,7 +84,7 @@ export function renderHome(app, mode, { isFav, toggleFav }) {
 
   function tile(tool) {
     const mark = h('button', {
-      type: 'button', class: 'save-tool', 'aria-label': tool.title + uiText(' 즐겨찾기'),
+      type: 'button', class: 'save-tool', dataset: { tool: tool.id }, 'aria-label': tool.title + uiText(' 즐겨찾기'),
       title: uiText('즐겨찾기'), 'aria-pressed': String(isFav(tool.id)),
       onclick() {
         toggleFav(tool.id);
@@ -135,4 +135,21 @@ export function renderHome(app, mode, { isFav, toggleFav }) {
       h('label', { class: 'tool-search' }, icon('search'), search, h('kbd', { 'aria-hidden': 'true' }, '/'))),
     h('div', { class: 'catalog-controls' }, filters, selector, summary), list);
   fill(app, landing ? hero() : null, landing ? shortcuts() : null, directory);
+  return () => {
+    if (!favorites) {
+      for (const mark of list.querySelectorAll('.save-tool')) {
+        mark.setAttribute('aria-pressed', String(isFav(mark.dataset.tool)));
+      }
+      return;
+    }
+    const active = document.activeElement;
+    const focused = list.contains(active);
+    const id = active.closest('.tool-tile')?.querySelector('.save-tool')?.dataset.tool;
+    paint();
+    if (focused) {
+      const tile = [...list.querySelectorAll('.save-tool')].find(mark => mark.dataset.tool === id);
+      const target = active.matches('.tool-link') ? tile?.parentElement.querySelector('.tool-link') : tile;
+      (target || search).focus({ preventScroll: true });
+    }
+  };
 }
