@@ -16,7 +16,18 @@ const store = {
   get(k, d) { try { const v = JSON.parse(localStorage.getItem('ps:' + k)); return v ?? d; } catch { return d; } },
   set(k, v) { try { localStorage.setItem('ps:' + k, JSON.stringify(v)); } catch { /* 저장 못 해도 동작에는 지장 없음 */ } },
 };
-let favs = store.get('fav', null) || [...DEFAULT_FAVORITES];
+function readFavorites() {
+  const ids = store.get('fav', null);
+  return Array.isArray(ids) ? ids : [...DEFAULT_FAVORITES];
+}
+let favs = readFavorites();
+let refreshFavorites;
+window.addEventListener('storage', event => {
+  if (event.key !== 'ps:fav' && event.key !== null) return;
+  if (event.storageArea !== localStorage) return;
+  favs = readFavorites();
+  refreshFavorites?.();
+});
 const isFav = id => favs.includes(id);
 function toggleFav(id) {
   favs = isFav(id) ? favs.filter(x => x !== id) : [...favs, id];
@@ -55,7 +66,7 @@ function route() {
   if (isTool) renderTool(tool);
   else {
     document.title = view === 'favorites' ? uiText('즐겨찾기 — ') + SITE.name : SITE.name + ' — ' + SITE.tagline;
-    renderHome(app, view, { isFav, toggleFav });
+    refreshFavorites = renderHome(app, view, { isFav, toggleFav });
     window.scrollTo({ top: scrollPositions.get(view) || 0, behavior: 'instant' });
   }
 }
@@ -66,9 +77,13 @@ async function renderTool(tool) {
   pushRecent(tool.id);
   const c = catOf(tool.cat);
   const root = h('div', { class: 'tool-body' }, h('div', { class: 'tool-loading' }, h('div', { class: 'spinner' }), uiText('도구를 불러오는 중…')));
+  refreshFavorites = () => {
+    star.classList.toggle('on', isFav(tool.id));
+    star.setAttribute('aria-pressed', String(isFav(tool.id)));
+  };
   const star = h('button', {
     class: 'btn btn-sm fav-btn' + (isFav(tool.id) ? ' on' : ''), 'aria-pressed': String(isFav(tool.id)),
-    onclick: () => { toggleFav(tool.id); star.classList.toggle('on', isFav(tool.id)); star.setAttribute('aria-pressed', String(isFav(tool.id))); toast(isFav(tool.id) ? uiText('즐겨찾기에 넣었습니다.') : uiText('즐겨찾기에서 뺐습니다.'), 'ok', 1600); },
+    onclick: () => { toggleFav(tool.id); refreshFavorites(); toast(isFav(tool.id) ? uiText('즐겨찾기에 넣었습니다.') : uiText('즐겨찾기에서 뺐습니다.'), 'ok', 1600); },
   }, icon('star'), uiText('즐겨찾기'));
   const helpBox = h('div', { id: 'tool-help', class: 'help-box', hidden: true });
   const helpBtn = h('button', { class: 'btn btn-sm', hidden: true, 'aria-controls': 'tool-help', 'aria-expanded': 'false', onclick: () => {
