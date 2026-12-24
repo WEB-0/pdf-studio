@@ -32,3 +32,19 @@ test('사용할 수 없는 글자까지 처리한 뒤 이름을 정하고 파일
   assert.ok(files.every(f => f.type === 'application/pdf'));
   assert.deepEqual(outputNames(files), names);
 });
+
+test('Windows 장치 이름과 이름 끝의 마침표를 정리한 후 ZIP 안의 충돌을 해소한다', () => {
+  const names = ['CON.pdf', '_con.PDF', 'aux.scan.pdf', 'Lpt².png', '자료. ', '자료', '...', 'COM10.pdf'];
+  const out = normOutputs(results(names));
+  const actual = out.map(o => o.name);
+  assert.deepEqual(actual.slice(0, 6), ['_CON.pdf', '_con (2).PDF', '_aux.scan.pdf', '_Lpt².png', '자료', '자료 (2)']);
+  assert.ok(actual[6] && !actual[6].endsWith('.'));
+  assert.equal(actual[7], 'COM10.pdf');
+  assert.deepEqual(outputNames(out), actual);
+});
+
+test('사용자가 바꾼 장치 이름도 확장자를 유지하며 일반 단어는 건드리지 않는다', () => {
+  const out = normOutputs(results(['a.pdf', 'b.pdf', 'c.pdf', 'd.pdf']));
+  assert.deepEqual(outputNames(out, ['NuL.PDF', 'COM1', 'console', 'print.2']),
+    ['_NuL.pdf', '_COM1.pdf', 'console.pdf', 'print.2.pdf']);
+});

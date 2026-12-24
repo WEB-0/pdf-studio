@@ -41,8 +41,13 @@ export const MIME = {
 
 export const extOf = name => (/\.([^.\/\\]+)$/.exec(name || '') || [, ''])[1].toLowerCase();
 export const baseName = name => String(name || uiText('파일')).replace(/\.[^.\/\\]+$/, '');
-/** 파일 이름에 쓸 수 없는 글자를 지웁니다. */
-export const safeName = name => String(name).replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_').trim() || uiText('파일');
+// ZIP을 Windows에서 풀 때도 장치 이름과 끝의 공백·마침표로 인한 충돌을 피합니다.
+const deviceName = /^(?:con|prn|aux|nul|(?:com|lpt)[1-9¹²³]) *(?:\.|$)/i;
+export function safeName(name) {
+  const cleaned = String(name).replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_')
+    .trim().replace(/[. ]+$/u, '') || uiText('파일');
+  return deviceName.test(cleaned) ? '_' + cleaned : cleaned;
+}
 
 export function fmtBytes(n) {
   if (n == null || isNaN(n)) return '';
