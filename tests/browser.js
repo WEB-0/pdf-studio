@@ -9,6 +9,7 @@ import editor from '../js/tools/editor.js';
 import svgEditor from '../js/tools/svg-edit.js';
 import pdfText from '../js/tools/pdf-to-text.js';
 import pdfImage from '../js/tools/pdf-to-image.js';
+import photoAlbum from '../js/tools/image-to-hwpx.js';
 import hwpBatch from '../js/tools/hwp-batch.js';
 import halve from '../js/tools/halve.js';
 import booklet from '../js/tools/booklet.js';
@@ -539,6 +540,42 @@ async function hangulSample() {
   } finally { doc.free(); }
 }
 
+async function photoReport() {
+  const { HwpDocument } = await lib.rhwp();
+  const files = [];
+  for (const [name, color, w, h] of [['첫 장', 'red', 180, 90], ['둘째', 'lime', 120, 260], ['마지막', 'blue', 80, 80]]) {
+    const c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    const g = c.getContext('2d');
+    g.fillStyle = color;
+    g.fillRect(0, 0, w, h);
+    if (name === '마지막') g.clearRect(0, 0, 5, 5);
+    files.push(new File([await new Promise(resolve => c.toBlob(resolve))], name + '.png', { type: 'image/png' }));
+  }
+  for (const caption of ['name', 'none', 'number']) {
+    const out = await photoAlbum.run({ files, opts: { caption, width: 140 }, progress() {} });
+    const doc = new HwpDocument(out.bytes);
+    try {
+      check(doc.pageCount() === 3 && out.name === '첫 장.hwpx', '사진 한 장당 한 쪽 유지 ' + caption);
+      for (const [i, file] of files.entries()) {
+        const heading = caption === 'name' ? file.name.slice(0, -4) : caption === 'number' ? '사진 ' + (i + 1) : '';
+        check(JSON.parse(doc.getPageText(i)).trim() === heading, '사진 위 제목을 문서 글자로 유지 ' + i);
+        const svg = new DOMParser().parseFromString(doc.renderPageSvg(i), 'image/svg+xml');
+        const images = svg.querySelectorAll('image');
+        const href = images[0]?.getAttribute('href') || images[0]?.getAttribute('xlink:href');
+        check(images.length === 1 && href?.startsWith('data:image/'), '사진이 한 쪽에 하나씩 포함됨 ' + i);
+        const image = new Image();
+        image.src = href;
+        await image.decode();
+        const g = document.createElement('canvas').getContext('2d');
+        g.drawImage(image, 0, 0, 10, 10);
+        const rgb = g.getImageData(5, 5, 1, 1).data;
+        check(rgb[i] > 220 && rgb[(i + 1) % 3] < 30, '저장한 사진의 순서 유지 ' + i);
+      }
+    } finally { doc.free(); }
+  }
+}
+
 async function batchHangul(PDFDocument) {
   const [one, two] = await hangulSample();
   const run = (files, opts) => hwpBatch.run({ files, opts, progress() {} });
@@ -725,6 +762,7 @@ start.onclick = async () => {
     await rename(file);
     await editSvg();
     await splitPdf(PDFDocument);
+    await photoReport();
     await batchHangul(PDFDocument);
     await mixedPacket(PDFDocument);
     await duplexMerge(PDFDocument);
