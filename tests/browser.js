@@ -424,6 +424,22 @@ async function selectedPreview(PDFDocument) {
       (await pageText(numberedDoc, 16)) === '16', '선택한 쪽에만 시작 번호와 마지막 번호의 빈 자리를 0으로 채움');
   } finally { await numberedDoc.destroy(); }
   check(await sameAsSaved(pageNumbers, padded, 17), '앞자리를 채운 쪽 번호와 미리 보기 일치');
+  for (const [numerals, expected] of [['lower', 'iv/v (18/20)'], ['upper', 'IV/V (18/20)']]) {
+    const roman = { ...original, numerals, start: 3, digits: 4 };
+    const output = await openDoc((await pageNumbers.run({ files, opts: roman, progress() {} })).bytes);
+    try {
+      check((await pageText(output, 18)).includes(expected), '원본 쪽 수는 유지하고 선택 순번만 로마 숫자로 표시 ' + numerals);
+    } finally { await output.destroy(); }
+    check(await sameAsSaved(pageNumbers, roman, 17), '로마 숫자 미리 보기와 저장 결과 일치 ' + numerals);
+  }
+  for (const start of [0, 3998]) {
+    for (const action of ['preview', 'run']) {
+      let error;
+      try { await pageNumbers[action]({ files, opts: { ...number, numerals: 'lower', start }, progress() {} }); }
+      catch (e) { error = e; }
+      check(error?.name === 'UserError' && error.message.includes('3999'), '로마 숫자 범위 초과 안내 ' + start + ' ' + action);
+    }
+  }
   number.pages = '2-';
   check(await sameAsSaved(pageNumbers, number, 2), '범위를 바꾸면 표지를 제외한 새 미리 보기 표시');
 }
