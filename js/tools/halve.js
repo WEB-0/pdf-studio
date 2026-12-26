@@ -56,6 +56,8 @@ const def = {
     { id: 'order', type: 'seg', label: uiText('순서'), default: 'first', choices: [['first', uiText('왼쪽·위 먼저')], ['second', uiText('오른쪽·아래 먼저')]], hint: uiText('오른쪽에서 왼쪽으로 넘기는 책은 ‘오른쪽 먼저’를 고르세요.') },
     { id: 'pages', type: 'pages', label: uiText('자를 쪽'), hint: uiText('비워 두면 모든 쪽. 여기에 없는 쪽은 자르지 않고 그대로 둡니다.') },
     { id: 'skipFirst', type: 'check', label: uiText('첫 쪽은 자르지 않기'), hint: uiText('표지가 한 쪽짜리일 때 켭니다.'), default: false },
+    { id: 'seam', type: 'range', label: uiText('자르는 위치'), default: 50, min: 10, max: 90, unit: '%',
+      hint: uiText('화면의 왼쪽 또는 위쪽부터 잽니다. 50%는 정중앙입니다.') },
     { id: 'gutter', type: 'number', label: uiText('가운데 여유 (잘라 버릴 폭)'), default: 0, min: 0, max: 30, unit: 'mm', hint: uiText('접힌 자국이나 그림자가 있으면 가운데를 조금 잘라 냅니다.') },
   ],
   preview: previewOut(() => def, {
@@ -71,16 +73,19 @@ const def = {
     if (opts.skipFirst) set.delete(0);
     if (!set.size) throw new UserError(uiText('자를 쪽이 없습니다. ‘자를 쪽’과 ‘첫 쪽은 자르지 않기’를 확인해 주세요.'));
     const g = mm(num(opts.gutter, 0, 40, 0)) / 2;
+    const ratio = num(opts.seam, 10, 90, 50) / 100;
     // 뒤에서부터 하면 쪽을 끼워 넣어도 앞쪽 번호가 밀리지 않습니다.
     for (let i = pages.length - 1; i >= 0; i--) {
       if (!set.has(i)) continue;
       const page = pages[i], v = viewInfo(page);
       const lr = opts.dir !== 'tb';
-      const half = (lr ? v.W : v.H) / 2 - g;
-      if (half < 10) throw new UserError(uiText('가운데 여유가 너무 커서 남는 부분이 없습니다.'));
+      const span = lr ? v.W : v.H;
+      const cut = span * ratio;
+      const first = cut - g, secondSize = span - cut - g;
+      if (Math.min(first, secondSize) < 10) throw new UserError(uiText('가운데 여유가 너무 커서 남는 부분이 없습니다.'));
       // “보이는 대로” 기준: 왼쪽(또는 위)이 첫째
-      let a = lr ? { x: 0, y: 0, width: half, height: v.H } : { x: 0, y: v.H - half, width: v.W, height: half };
-      let b = lr ? { x: v.W - half, y: 0, width: half, height: v.H } : { x: 0, y: 0, width: v.W, height: half };
+      let a = lr ? { x: 0, y: 0, width: first, height: v.H } : { x: 0, y: v.H - first, width: v.W, height: first };
+      let b = lr ? { x: v.W - secondSize, y: 0, width: secondSize, height: v.H } : { x: 0, y: 0, width: v.W, height: secondSize };
       if (opts.order === 'second') [a, b] = [b, a];
       const second = dupPage(doc, page, i + 1);
       const ra = setBox(page, v, a), rb = setBox(second, v, b);
