@@ -1317,6 +1317,8 @@ export default {
   "16쪽": "16 pages",
   "원본과 같게": "Same as source",
   "용지 방향": "Paper orientation",
+  "같은 쪽으로 한 장 채우기": "Fill each sheet with copies of one page",
+  "선택한 쪽마다 한 장씩 만듭니다. 낱말 카드나 배부용 쪽지를 여러 장씩 인쇄할 때 쓰세요.": "Print one sheet per selected page. Useful for cutting out flashcards or handouts.",
   "놓는 순서": "Page order",
   "가로로 먼저 →": "Across →",
   "세로로 먼저 ↓": "Down ↓",

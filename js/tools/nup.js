@@ -19,7 +19,9 @@ const def = {
     { id: 'per', type: 'select', label: uiText('한 장에 담을 쪽 수'), default: 2, choices: [[2, uiText('2쪽')], [4, uiText('4쪽')], [6, uiText('6쪽')], [8, uiText('8쪽')], [9, uiText('9쪽')], [16, uiText('16쪽')]] },
     { id: 'paper', type: 'select', label: uiText('용지'), default: 'A4', choices: [...PAPER_CHOICES, ['same', uiText('원본과 같게')]] },
     { id: 'orient', type: 'seg', label: uiText('용지 방향'), default: 'auto', choices: [['auto', uiText('자동')], ['p', uiText('세로')], ['l', uiText('가로')]] },
-    { id: 'order', type: 'seg', label: uiText('놓는 순서'), default: 'z', choices: [['z', uiText('가로로 먼저 →')], ['n', uiText('세로로 먼저 ↓')]] },
+    { id: 'repeat', type: 'check', label: uiText('같은 쪽으로 한 장 채우기'), default: false,
+      hint: uiText('선택한 쪽마다 한 장씩 만듭니다. 낱말 카드나 배부용 쪽지를 여러 장씩 인쇄할 때 쓰세요.') },
+    { id: 'order', type: 'seg', showIf: o => !o.repeat, label: uiText('놓는 순서'), default: 'z', choices: [['z', uiText('가로로 먼저 →')], ['n', uiText('세로로 먼저 ↓')]] },
     { id: 'margin', type: 'number', label: uiText('바깥 여백'), default: 8, min: 0, max: 40, unit: 'mm' },
     { id: 'gap', type: 'number', label: uiText('쪽 사이 간격'), default: 4, min: 0, max: 30, unit: 'mm' },
     { id: 'border', type: 'check', label: uiText('쪽마다 테두리 선 긋기'), default: false },
@@ -53,18 +55,21 @@ const def = {
     const out = await newPdf();
     const embs = await embedAll(out, src, idx);
     const grey = L.rgb(0.6, 0.63, 0.68);
+    // 같은 그림을 다시 그리므로 반복 횟수만큼 원본 PDF를 복제할 필요가 없습니다.
+    const slots = opts.repeat ? embs.length * per : embs.length;
+    const sheets = Math.ceil(slots / per);
     let page;
-    for (let k = 0; k < embs.length; k++) {
+    for (let k = 0; k < slots; k++) {
       const j = k % per;
       if (j === 0) {
         page = out.addPage([lay.W, lay.H]);
-        progress(k / embs.length, uiText`${Math.floor(k / per) + 1} / ${Math.ceil(embs.length / per)}장`);
+        progress(k / slots, uiText`${Math.floor(k / per) + 1} / ${sheets}장`);
         await tick();
       }
       const col = opts.order === 'n' ? Math.floor(j / lay.rows) : j % lay.cols;
       const row = opts.order === 'n' ? j % lay.rows : Math.floor(j / lay.cols);
       const box = { x: m + col * (lay.cw + g), y: lay.H - m - (row + 1) * lay.ch - row * g, width: lay.cw, height: lay.ch };
-      const r = drawPageIn(page, embs[k], box);
+      const r = drawPageIn(page, embs[opts.repeat ? Math.floor(k / per) : k], box);
       if (opts.border) page.drawRectangle({ x: r.x, y: r.y, width: r.width, height: r.height, borderColor: grey, borderWidth: 0.5 });
     }
     progress(1, uiText('저장 중'));

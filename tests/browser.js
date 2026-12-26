@@ -394,6 +394,18 @@ async function selectedPreview(PDFDocument) {
   }
   const layout = optionsForm(nup.options, { per: 4, pages: '20-19, 3, 3, 18' }).values;
   check(await sameAsSaved(nup, layout, 1), '모아 찍기에서 16쪽 뒤의 범위와 역순·중복이 저장한 첫 장과 일치');
+  const copies = { ...layout, repeat: true, border: true };
+  check(await sameAsSaved(nup, copies, 1), '한 쪽 반복 인쇄에서 미리 보기와 저장한 첫 장이 일치');
+  const handouts = await openDoc((await nup.run({ files, opts: copies, progress() {} })).bytes);
+  try {
+    const expected = [20, 19, 3, 3, 18];
+    check(handouts.numPages === expected.length, '반복 인쇄는 중복을 포함한 선택 쪽마다 한 장 생성');
+    for (const [i, n] of expected.entries()) {
+      const labels = (await pageText(handouts, i + 1)).match(/\d+/g);
+      check(labels?.length === 4 && labels.every(label => label === String(n)),
+        '반복 인쇄 ' + (i + 1) + '장에 원본 ' + n + '쪽을 네 번 배치');
+    }
+  } finally { await handouts.destroy(); }
   const special = "Budget $$ $& $' 2026";
   const named = new File([files[0]], special + '.pdf');
   const header = await headerFooter.run({
