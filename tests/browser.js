@@ -9,6 +9,7 @@ import editor from '../js/tools/editor.js';
 import svgEditor from '../js/tools/svg-edit.js';
 import pdfText from '../js/tools/pdf-to-text.js';
 import pdfImage from '../js/tools/pdf-to-image.js';
+import booklet from '../js/tools/booklet.js';
 import nup from '../js/tools/nup.js';
 import { readInfo } from '../js/tools/metadata.js';
 import headerFooter from '../js/tools/header-footer.js';
@@ -232,6 +233,23 @@ async function findInViewer(PDFDocument) {
     root.replaceChildren();
   }
   check(!key(document, 'f', { metaKey: true }), 'PDF 뷰어를 닫으면 찾기 단축키 해제');
+}
+
+async function foldedSections(PDFDocument) {
+  const src = await PDFDocument.create();
+  for (let i=1; i<=10; i++) src.addPage([200,300]).drawText('P'+i,{x:30,y:80});
+  const files = [new File([await src.save()], 'chapters.pdf')];
+  for (const preview of [true, false]) {
+    const opts = { sheets:2, paper:'A4', _preview:preview };
+    const out = await booklet.run({files, opts, progress() {}});
+    const doc = await openDoc(out.bytes);
+    try {
+      const text = [];
+      for (let i=1; i<=doc.numPages; i++) text.push((await pageText(doc,i)).replace(/\s/g,''));
+      const expected = ['P8P1','P2P7','P6P3','P4P5','P9','P10'];
+      check(text.join() === expected.slice(0,preview ? 2 : 6).join(), '소책자 묶음별 실제 배치 확인 · '+(preview?'미리 보기':'전체'));
+    } finally { doc.destroy(); }
+  }
 }
 
 async function joinPages(PDFDocument) {
@@ -590,6 +608,7 @@ start.onclick = async () => {
     await interleaveScans(PDFDocument);
     await extractedTextSummary(PDFDocument);
     await selectedPreview(PDFDocument);
+    await foldedSections(PDFDocument);
     await joinPages(PDFDocument);
     await selectPageRange(PDFDocument);
     await findInViewer(PDFDocument);
