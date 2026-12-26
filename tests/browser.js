@@ -477,6 +477,11 @@ async function splitPdf(PDFDocument) {
   const outputs = await split.run({ ...input, progress() {} });
   check(outputs.length === 4 && names.length === 4 && outputs.every((o, i) => o.name === names[i]),
     '줄바꿈과 전각 쉼표로 나눈 파일 4개의 이름이 미리 보기와 일치');
+  const chapters = { files: [file], opts: { mode: 'starts', starts: '4, 7' } };
+  const chapterNames = [...(await split.preview(chapters)).querySelectorAll('.og-plan-name')].map(n => n.textContent);
+  const sections = await split.run({ ...chapters, progress() {} });
+  check(JSON.stringify(await readGroups(sections)) === '[[1,2,3],[4,5,6],[7,8]]'
+    && sections.every((out, i) => out.name === chapterNames[i]), '장 시작 쪽으로 나눈 모든 쪽과 파일명 확인');
   const parts = await split.run({ files:[file], opts:{mode:'parts',parts:3}, progress(){} });
   check(JSON.stringify(await readGroups(parts)) === '[[1,2,3],[4,5,6],[7,8]]', '8쪽을 3파일로 균등 분배');
   async function readGroups(results) {
