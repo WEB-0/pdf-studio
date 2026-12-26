@@ -4,7 +4,7 @@
 
 [![PDF Studio with two sample worksheets](assets/studio-en.png)](https://web-0.github.io/pdf-studio/about/)
 
-Prepare class handouts with 70 PDF and image tools. Documents are processed in your browser. Some tools download libraries, fonts or language data when you first open them.
+Prepare class handouts with 70 tools for Hangul documents, PDFs and images. Drop files on the home page to see actions for the whole selection. Open Word, Excel and text files one at a time. Documents are processed in your browser. Some tools download libraries, fonts or language data when you first open them.
 
 ## Make your first handout
 
@@ -27,3 +27,5 @@ Run `npm run check` and `npm test` with a recent Node.js release. Open [the brow
 [Images to HWPX](https://web-0.github.io/pdf-studio/?lang=en#/image-to-hwpx) puts one photo on each page. Optional headings use photo numbers or file names and remain editable as text.
 
 [Fill an HWP template](https://web-0.github.io/pdf-studio/?lang=en#/hwp-copies) makes a separate HWPX file for each line. Enter the exact placeholder, such as `{{class}}`, then one class name per line. Check the formatting before sharing.
+
+With Chrome and playwright-core available, run `node tests/start.cjs http://localhost:4173/` against the local site. It checks a three-format PDF merge, sidebar navigation, selection and file handoff at five screen widths. The recent list stores tool IDs only.

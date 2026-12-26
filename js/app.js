@@ -3,6 +3,7 @@ import { english, uiText } from './lang.js';
 import { SITE, CATEGORIES, TOOLS, DEFAULT_FAVORITES, getTool, moduleOf } from './registry.js';
 import { h, fill, icon, toast } from './core/dom.js';
 import { toolArt } from './core/tool-art.js';
+import { mountRail } from './rail.js';
 import { renderHome, resetHome } from './home.js';
 import { mountSimpleTool } from './core/ui.js';
 import { describeError } from './core/files.js';
@@ -34,7 +35,8 @@ function toggleFav(id) {
   store.set('fav', favs);
 }
 function pushRecent(id) {
-  const r = [id, ...store.get('recent', []).filter(x => x !== id)].slice(0, 8);
+  const saved = store.get('recent', []);
+  const r = [id, ...(Array.isArray(saved) ? saved : []).filter(x => x !== id)].slice(0, 8);
   store.set('recent', r);
 }
 
@@ -55,18 +57,21 @@ function route() {
   const id = decodeURIComponent(location.hash.replace(/^#\/?/, '').split('?')[0]);
   const tool = id && getTool(id);
   const isTool = !!(tool && !tool.href);
-  const nextView = isTool ? 'tool' : ['tools', 'favorites'].includes(id) ? id : 'home';
+  const category = id.startsWith('tools/') && catOf(id.slice(6));
+  const directory = category || ['tools', 'favorites', 'recent', 'school'].includes(id);
+  const nextView = isTool ? 'tool' : directory ? id : 'home';
   if (view && view !== 'tool') scrollPositions.set(view, window.scrollY);
   view = nextView;
   document.body.classList.toggle('on-tool', isTool);
-  document.querySelectorAll('.top-nav a').forEach(link => {
-    if (link.hash === '#/' + id) link.setAttribute('aria-current', 'page');
-    else link.removeAttribute('aria-current');
-  });
+  const title = rail.select(isTool ? 'tools/' + tool.cat : view, tool);
+  const finder = document.getElementById('finder');
+  fill(finder);
   if (isTool) renderTool(tool);
   else {
-    document.title = view === 'favorites' ? uiText('즐겨찾기 — ') + SITE.name : SITE.name + ' — ' + SITE.tagline;
-    refreshFavorites = renderHome(app, view, { isFav, toggleFav });
+    document.title = view === 'home' ? SITE.name + ' — ' + SITE.tagline : title + ' — ' + SITE.name;
+    refreshFavorites = renderHome(app, view, {
+      isFav, toggleFav, go, category, title, finder, recent: store.get('recent', []), store,
+    });
     window.scrollTo({ top: scrollPositions.get(view) || 0, behavior: 'instant' });
   }
 }
@@ -90,7 +95,7 @@ async function renderTool(tool) {
     helpBox.hidden = !helpBox.hidden;
     helpBtn.setAttribute('aria-expanded', String(!helpBox.hidden));
   } }, icon('help'), uiText('사용법'));
-  const related = TOOLS.filter(t => t.cat === tool.cat && t.id !== tool.id).slice(0, 8);
+  const related = TOOLS.filter(t => (t.cat === tool.cat || t.also?.includes(tool.cat)) && t.id !== tool.id).slice(0, 8);
 
   fill(app,
     h('div', { class: 'tool-page hue-' + c.hue },
@@ -169,16 +174,13 @@ document.getElementById('brand').addEventListener('click', () => {
     if (location.hash === '#/') route();
   }
 });
-document.getElementById('brand-name').textContent = SITE.name;
 const language = document.getElementById('language');
 if (english) {
   document.documentElement.lang = 'en';
-  document.querySelector('meta[name=description]').content = 'Work with PDFs and images in your browser. No file uploads or sign-up.';
+  document.querySelector('meta[name=description]').content = 'Work with Hangul documents, PDFs and images in your browser. No file uploads or sign-up.';
   document.querySelector('.skip-link').textContent = 'Skip to content';
   document.querySelector('#brand').setAttribute('aria-label', 'PDF Studio home');
   document.querySelector('.top-nav').setAttribute('aria-label', 'Main navigation');
-  document.querySelector('.top-nav a').textContent = 'All tools';
-  document.querySelector('.top-nav a:last-child').textContent = 'Favorites';
   document.querySelector('.foot-brand').lastChild.nodeValue = ' PDF Studio';
   document.querySelector('#credit').textContent = 'Yeouido Middle School · 김가현';
   language.textContent = '한국어';
@@ -187,10 +189,11 @@ if (english) {
   document.querySelector('#about').textContent = '소개';
   document.querySelector('#about').lang = 'ko';
 }
+const rail = mountRail();
 language.onclick = () => {
-  if (view === 'tool' && !confirm(english
-    ? 'Switching languages reloads this tool. Save your work first. Continue?'
-    : '언어를 바꾸면 도구를 다시 엽니다. 저장하지 않은 작업이 사라집니다. 계속할까요?')) return;
+  if ((view === 'tool' || document.querySelector('.start-row')) && !confirm(english
+    ? 'Switching languages clears your selection and unsaved work. Continue?'
+    : '언어를 바꾸면 선택한 파일과 저장하지 않은 작업이 사라집니다. 계속할까요?')) return;
   const next = english ? 'ko' : 'en';
   try { localStorage.setItem('ps:language', next); } catch { /* explicit link still works */ }
   const url = new URL(location.href);
@@ -200,6 +203,14 @@ language.onclick = () => {
 window.addEventListener('hashchange', route);
 // “/” 를 누르면 검색 칸으로
 window.addEventListener('keydown', e => {
+  if (document.querySelector('dialog:modal')) return;
+  if (view === 'home' && (e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'o') {
+    e.preventDefault();
+    const search = document.querySelector('.search-inp');
+    if (search?.value) { search.value = ''; search.dispatchEvent(new Event('input')); }
+    document.querySelector('.studio-hero input')?.click();
+    return;
+  }
   if (e.key !== '/' || e.ctrlKey || e.metaKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.isContentEditable) return;
   const inp = document.querySelector('.search-inp');
   if (inp) { e.preventDefault(); inp.focus(); }

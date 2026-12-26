@@ -6,7 +6,7 @@ import { uiText, english } from './lang.js';
 
 export const SITE = {
   name: uiText('내 마음대로 PDF'),
-  tagline: uiText('학교에서 쓰는 PDF·이미지 도구 모음'),
+  tagline: uiText('한글·PDF·이미지 작업실'),
 };
 
 export const CATEGORIES = [
@@ -23,7 +23,7 @@ export const CATEGORIES = [
 
 export const TOOLS = [
   // ── 정리 ──
-  { id: 'merge', cat: 'organize', icon: 'merge', title: uiText('PDF 합치기'), desc: uiText('PDF·한글·사진을 한 파일로'), kw: 'hwp hwpx 한컴 사진 병합 결합 붙이기 묶기 양면 스캔 앞면 뒷면 교차 번갈아 merge interleave' },
+  { id: 'merge', also: ['hangul'], cat: 'organize', icon: 'merge', title: uiText('PDF 합치기'), desc: uiText('PDF·한글·사진을 한 파일로'), kw: 'hwp hwpx 한컴 사진 병합 결합 붙이기 묶기 양면 스캔 앞면 뒷면 교차 번갈아 merge interleave' },
   { id: 'split', cat: 'organize', icon: 'split', title: uiText('PDF 나누기'), desc: uiText('쪽 수·범위·책갈피 기준으로 분할'), kw: '분할 쪼개기 split 나눔' },
   { id: 'organize', cat: 'organize', icon: 'grid', title: uiText('PDF 쪽 정리'), desc: uiText('순서 바꾸기·삭제·회전·끼워 넣기'), kw: '페이지 구성 편집 순서 정렬 삽입 빈 쪽 organize' },
   { id: 'extract-pages', mod: 'organize', preset: { mode: 'extract' }, cat: 'organize', icon: 'extract', title: uiText('쪽 추출'), desc: uiText('고른 쪽만 새 PDF로 저장'), kw: '페이지 추출 뽑기 extract' },
@@ -66,10 +66,10 @@ export const TOOLS = [
   { id: 'web-optimize', mod: 'qpdf-ops', preset: { op: 'linearize' }, cat: 'optimize', icon: 'globe', title: uiText('웹용 최적화'), desc: uiText('홈페이지에서 빨리 열리게'), kw: '웹 최적화 빠른 웹 보기 linearize 홈페이지 게시' },
 
   // ── PDF로 변환 ──
-  { id: 'image-to-pdf', cat: 'to-pdf', icon: 'image-to-pdf', title: uiText('이미지를 PDF로'), desc: uiText('JPG·PNG·HEIC 사진을 PDF로 묶기'), kw: 'JPG PNG HEIC WEBP SVG 사진 이미지 PDF로 변환 jpg를 pdf로' },
-  { id: 'hwp-to-pdf', cat: 'hangul', icon: 'hwp', title: uiText('한글(HWP)을 PDF로'), desc: uiText('HWP·HWPX 파일을 열어 PDF로'), kw: '한글 한컴 hwp hwpx 변환 보기 뷰어 아래아한글' },
+  { id: 'image-to-pdf', also: ['image'], cat: 'to-pdf', icon: 'image-to-pdf', title: uiText('이미지를 PDF로'), desc: uiText('JPG·PNG·HEIC 사진을 PDF로 묶기'), kw: 'JPG PNG HEIC WEBP SVG 사진 이미지 PDF로 변환 jpg를 pdf로' },
+  { id: 'hwp-to-pdf', also: ['to-pdf'], cat: 'hangul', icon: 'hwp', title: uiText('한글(HWP)을 PDF로'), desc: uiText('HWP·HWPX 파일을 열어 PDF로'), kw: '한글 한컴 hwp hwpx 변환 보기 뷰어 아래아한글' },
   { id: 'hwp-copies', cat: 'hangul', icon: 'hwpx', title: uiText('한글 양식 채우기'), desc: uiText('문구를 바꿔 반별 사본 만들기'), kw: '한컴 가정통신문 학급 안내장 이름표 치환 찾기 바꾸기 메일 머지 hwp hwpx template fill copies replace class mail merge' },
-  { id: 'hwp-batch', cat: 'hangul', icon: 'hwp', title: uiText('한글 일괄 변환'), desc: uiText('HWP·HWPX를 PDF, PNG, TXT로'), kw: '한컴 아래아한글 여러 파일 일괄 본문 글자 추출 텍스트 이미지 변환 batch hangul text extract zip' },
+  { id: 'hwp-batch', also: ['to-pdf'], cat: 'hangul', icon: 'hwp', title: uiText('한글 일괄 변환'), desc: uiText('HWP·HWPX를 PDF, PNG, TXT로'), kw: '한컴 아래아한글 여러 파일 일괄 본문 글자 추출 텍스트 이미지 변환 batch hangul text extract zip' },
   { id: 'doc-to-pdf', cat: 'to-pdf', icon: 'doc', title: uiText('문서를 PDF로'), desc: uiText('Word·Excel·텍스트·마크다운을 PDF로'), kw: 'word docx excel xlsx csv txt 텍스트 markdown html 워드 엑셀 변환' },
   { id: 'camera', cat: 'to-pdf', icon: 'camera', title: uiText('카메라로 스캔'), desc: uiText('태블릿·노트북 카메라로 찍어 PDF로'), kw: '카메라 촬영 스캔 scan 실물' },
 
@@ -77,14 +77,14 @@ export const TOOLS = [
   { id: 'pdf-to-image', cat: 'from-pdf', icon: 'jpg', title: uiText('PDF를 이미지로'), desc: uiText('쪽마다 JPG·PNG로 저장'), kw: 'PDF를 JPG로 PNG로 이미지 변환 그림 캡처' },
   { id: 'pdf-to-pptx', cat: 'from-pdf', icon: 'ppt', title: uiText('PDF를 PPT로'), desc: uiText('쪽마다 슬라이드 한 장으로'), kw: '파워포인트 powerpoint pptx 슬라이드 발표 수업' },
   { id: 'pdf-to-docx', cat: 'from-pdf', icon: 'word', title: uiText('PDF를 Word로'), desc: uiText('글자를 뽑아 고칠 수 있는 문서로'), kw: '워드 word docx 변환 편집' },
-  { id: 'pdf-to-hwpx', cat: 'from-pdf', icon: 'hwpx', title: uiText('PDF를 한글(HWPX)로'), desc: uiText('한글에서 고칠 수 있게 변환 (시험판)'), kw: '한글 hwp hwpx 변환 한컴 아래아한글' },
+  { id: 'pdf-to-hwpx', also: ['hangul'], cat: 'from-pdf', icon: 'hwpx', title: uiText('PDF를 한글(HWPX)로'), desc: uiText('한글에서 고칠 수 있게 변환 (시험판)'), kw: '한글 hwp hwpx 변환 한컴 아래아한글' },
   { id: 'pdf-to-xlsx', cat: 'from-pdf', icon: 'xlsx', title: uiText('PDF 표를 Excel로'), desc: uiText('표의 글자를 칸에 맞춰 옮기기'), kw: '엑셀 excel xlsx 표 추출 명렬표 성적' },
   { id: 'pdf-to-text', cat: 'from-pdf', icon: 'text', title: uiText('PDF 글자 추출'), desc: uiText('본문 글자만 복사하거나 TXT로'), kw: '텍스트 추출 복사 txt 글자 text' },
   { id: 'extract-images', cat: 'from-pdf', icon: 'image', title: uiText('PDF 속 이미지 꺼내기'), desc: uiText('문서에 들어 있는 사진을 원본대로'), kw: '이미지 추출 사진 꺼내기 extract images' },
 
   // ── 이미지 ──
   { id: 'svg-edit', cat: 'image', icon: 'svg-edit', title: uiText('SVG 이미지 편집'), desc: uiText('벡터 그림의 도형·색·글자를 고치기'), kw: 'svg 벡터 일러스트 아이콘 로고 도형 패스 그리기 편집' },
-  { id: 'image-to-hwpx', cat: 'image', icon: 'hwpx', title: uiText('사진을 한글(HWPX)로'), desc: uiText('한 쪽에 사진 한 장과 제목 넣기'), kw: '이미지 한글 사진첩 보고서 현장학습 한컴 hwp hwpx photo album pictures hangul report' },
+  { id: 'image-to-hwpx', also: ['hangul'], cat: 'image', icon: 'hwpx', title: uiText('사진을 한글(HWPX)로'), desc: uiText('한 쪽에 사진 한 장과 제목 넣기'), kw: '이미지 한글 사진첩 보고서 현장학습 한컴 hwp hwpx photo album pictures hangul report' },
   { id: 'image-compress', cat: 'image', icon: 'image-compress', title: uiText('이미지 용량 줄이기'), desc: uiText('‘500KB 이하’처럼 목표 용량에 맞추기'), kw: '이미지 압축 용량 줄이기 사진 크기 kb 업로드 제한 나이스' },
   { id: 'image-convert', cat: 'image', icon: 'swap', title: uiText('이미지 형식 바꾸기'), desc: uiText('HEIC·WEBP·PNG·JPG 서로 변환'), kw: 'HEIC를 JPG로 WEBP PNG JPG 변환 아이폰 사진 svg convert' },
   { id: 'image-resize', cat: 'image', icon: 'shrink', title: uiText('이미지 크기 바꾸기'), desc: uiText('픽셀·비율로 한꺼번에 줄이기'), kw: '리사이즈 크기 조절 픽셀 해상도 resize' },
@@ -112,8 +112,10 @@ export const TOOLS = [
 /** 홈 화면의 “학교에서 자주 하는 일” */
 export const SCENARIOS = [
   { text: uiText('한글·PDF·사진을 한 파일로'), id: 'merge' },
-  { text: uiText('학습지 두 쪽을 종이 한 장에'), id: 'nup' },
+  { text: uiText('한 쪽에 사진 한 장씩'), id: 'image-to-hwpx' },
   { text: uiText('가정통신문을 배포용 PDF로'), id: 'hwp-to-pdf' },
+  { text: uiText('쪽 순서 바꾸기와 삭제'), id: 'organize' },
+  { text: uiText('학습지 두 쪽을 종이 한 장에'), id: 'nup' },
   { text: uiText('스캔한 명단에서 이름·번호 지우기'), id: 'redact' },
   { text: uiText('용량이 커서 안 보내지는 PDF 줄이기'), id: 'compress' },
   { text: uiText('사진을 500KB 이하로 줄이기'), id: 'image-compress' },
