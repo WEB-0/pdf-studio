@@ -17,7 +17,7 @@ export function startPanel(go) {
     icon('plus'), uiText('파일 선택'), h('kbd', null, mac ? '⌘ O' : 'Ctrl O'));
   const intro = h('div', { class: 'hero-intro' },
     h('div', { class: 'sheets', 'aria-hidden': 'true' },
-      h('span', null, icon('hwp')), h('span', null, icon('badge:PDF')), h('span', null, icon('image'))),
+      h('span', null, h('b', null, '한')), h('span', null, 'PDF'), h('span', null, icon('image'))),
     h('h1', null, uiText('파일을 여기에 놓으세요')),
     h('p', null, uiText('한글(HWP·HWPX), PDF, 이미지, Word, Excel')),
     pick, h('small', { class: 'local-note' }, icon('lock'), uiText('내 기기에서 파일 처리')));

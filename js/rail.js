@@ -1,5 +1,5 @@
 import { uiText } from './lang.js';
-import { h, icon } from './core/dom.js';
+import { h, icon, fill } from './core/dom.js';
 import { CATEGORIES, TOOLS } from './registry.js';
 
 export function mountRail() {
@@ -62,7 +62,11 @@ export function mountRail() {
         else link.removeAttribute('aria-current');
       }
       const title = links.get(id).title;
-      document.getElementById('view-name').textContent = tool ? tool.title : title;
+      const heading = document.getElementById('view-name');
+      if (tool) {
+        fill(heading, h('a', { href: '#/tools' }, uiText('전체 도구')), h('span', { 'aria-hidden': 'true' }, '/'),
+          h('a', { href: '#/' + id }, title));
+      } else heading.textContent = title;
       return title;
     },
   };
