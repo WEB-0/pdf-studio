@@ -1,5 +1,11 @@
 // Only static interface strings. @1, @2, … refer to template arguments.
 export default {
+  "합칠 자료를 골라 주세요": "Choose files to merge",
+  "PDF · 한글(HWP·HWPX) · 이미지를 함께 넣을 수 있어요.": "Drop PDFs, HWP or HWPX documents and images together.",
+  "PDF, 한글 문서, 이미지를 한 번에 넣습니다.": "Add PDFs, HWP or HWPX documents and images together.",
+  "한글 문서는 각 쪽을 그림으로 변환합니다. 글꼴과 줄바꿈을 확인하세요.": "HWP and HWPX pages become images. Check the fonts and line breaks.",
+  "PDF·한글·사진을 한 파일로": "Combine PDFs, HWP files and photos",
+  "한글·PDF·사진을 한 파일로": "Combine HWP, PDFs and photos",
   "즐겨찾기 — ": "Favorites — ",
   "도구를 불러오는 중…": "Loading tool…",
   "즐겨찾기에 넣었습니다.": "Added to favorites.",

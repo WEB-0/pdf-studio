@@ -525,6 +525,43 @@ async function interleaveScans(PDFDocument) {
   }
 }
 
+async function hangulSample() {
+  const { HwpDocument } = await lib.rhwp();
+  const doc = HwpDocument.createEmpty();
+  try {
+    doc.createBlankDocument();
+    doc.insertText(0, 0, 0, '학습지 One');
+    const first = new File([doc.exportHwp()], '학습지.HWP');
+    doc.insertPageBreak(0, 0, 7);
+    doc.insertText(0, 1, 0, '두 번째 Two');
+    return [first, new File([doc.exportHwpx()], '정답.hwpx')];
+  } finally { doc.free(); }
+}
+
+async function mixedPacket(PDFDocument) {
+  const [hwp, hwpx] = await hangulSample();
+  const pdf = await PDFDocument.create();
+  pdf.addPage([300, 400]).drawText('EXTRA', { x: 40, y: 80 });
+  const insert = new File([await pdf.save()], '자료.pdf');
+  const canvas = document.createElement('canvas');
+  canvas.getContext('2d').fillRect(0, 0, 100, 50);
+  const image = new File([await new Promise(resolve => canvas.toBlob(resolve))], '사진.png');
+  const result = await merge.run({ files: [hwp, insert, hwpx, image], opts: { duplex: true, outline: true }, progress() {} });
+  const doc = await openDoc(result.bytes);
+  try {
+    check(doc.numPages === 7, '한글·PDF·HWPX·사진 혼합 출력과 양면 인쇄 빈 쪽');
+    const marks = await readOutline(doc);
+    check(marks.map(m => m.title).join() === '학습지,자료,정답,사진' &&
+      marks.map(m => m.page).join() === '0,2,4,6', '한글 문서의 실제 쪽 수를 반영한 책갈피');
+    check((await pageText(doc, 3)).includes('EXTRA'), '혼합 자료에서 원본 PDF 글자 유지');
+    for (const n of [1, 5, 6]) {
+      const c = await renderPage(doc, n, { width: 640 });
+      check(c.getContext('2d').getImageData(0, 0, c.width, c.height).data.some(v => v < 190),
+        '한글 문서가 빈 쪽으로 출력되지 않음 ' + n);
+    }
+  } finally { await doc.destroy(); }
+}
+
 async function duplexMerge(PDFDocument) {
   const front = await PDFDocument.create();
   const page = front.addPage([400, 600]);
@@ -668,6 +705,7 @@ start.onclick = async () => {
     await rename(file);
     await editSvg();
     await splitPdf(PDFDocument);
+    await mixedPacket(PDFDocument);
     await duplexMerge(PDFDocument);
     await unevenSpreads(PDFDocument);
     await interleaveScans(PDFDocument);

@@ -12,7 +12,7 @@
 
 | 이런 일이 있을 때 | 바로 열기 |
 | --- | --- |
-| 여러 선생님이 보내 준 학습지를 수업 순서대로 묶고 싶어요. | [PDF 합치기](https://web-0.github.io/pdf-studio/#/merge) |
+| 한글(HWP·HWPX) 학습지와 PDF, 사진을 수업 순서대로 묶고 싶어요. | [PDF 합치기](https://web-0.github.io/pdf-studio/#/merge) |
 | 종이를 아끼려고 학습지 두 쪽을 한 장에 인쇄하고 싶어요. | [모아 찍기](https://web-0.github.io/pdf-studio/#/nup) |
 | 가정통신문 한글 파일을 PDF로 배포하고 싶어요. | [한글 → PDF](https://web-0.github.io/pdf-studio/#/hwp-to-pdf) |
 | 스캔한 명단에서 이름과 전화번호를 가리고 싶어요. | [개인정보 가리기](https://web-0.github.io/pdf-studio/#/redact) |
@@ -55,6 +55,7 @@
 <details>
 <summary>변환·인쇄 전에 알아 두면 좋은 점</summary>
 
+- PDF 합치기에 한글 문서를 넣으면 해당 쪽은 이미지로 들어갑니다. 기존 PDF의 글자는 유지됩니다.
 - 한글 문서는 기기에 설치된 글꼴에 따라 줄바꿈이 달라질 수 있습니다. 배포 전에 인쇄 미리보기를 확인하세요.
 - PDF를 Word·한글·PPT로 옮길 때는 선택한 방식에 따라 글자나 쪽 이미지로 변환됩니다. PDF → 한글(HWPX)은 시험판입니다.
 - 개인정보 가리기처럼 쪽을 그림으로 저장하는 작업을 거치면 해당 쪽의 글자를 검색할 수 없습니다. 검색이 필요하면 [글자 인식(OCR)](https://web-0.github.io/pdf-studio/#/ocr)을 이어서 실행하세요.

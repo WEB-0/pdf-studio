@@ -19,3 +19,5 @@ The header remembers your language choice in this browser. Save your work before
 From the repository root, run `npm start` and open [the English app](http://localhost:4173/?lang=en) or [the introduction](http://localhost:4173/about/). You need Python 3 for the local server. No build step is required.
 
 Run `npm run check` and `npm test` with a recent Node.js release. Open [the browser checks](http://localhost:4173/tests/browser.html) in a fresh browser profile and start the suite. See the [Korean guide](README.md) for library and asset details.
+
+[Merge files](https://web-0.github.io/pdf-studio/?lang=en#/merge) accepts HWP, HWPX, PDFs and photos in the same list. HWP pages become images. Check line breaks before distributing a packet.

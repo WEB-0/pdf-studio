@@ -70,8 +70,8 @@ async function pageCanvas(hw, i, dpi) {
   return out;
 }
 
-async function toPdf(hw, idx, dpi, progress) {
-  const pdf = await newPdf();
+// Draw straight into the destination to avoid building and reparsing an intermediate PDF.
+async function appendPages(pdf, hw, idx, dpi, progress) {
   for (let k = 0; k < idx.length; k++) {
     progress(k / idx.length, uiText`${k + 1} / ${idx.length}쪽 그리는 중`);
     const i = idx[k], c = await pageCanvas(hw, i, dpi);
@@ -85,6 +85,19 @@ async function toPdf(hw, idx, dpi, progress) {
     pdf.addPage([w, hgt]).drawImage(img, { x: 0, y: 0, width: w, height: hgt });
     await tick();
   }
+}
+
+export async function appendHwp(pdf, file, progress) {
+  progress(0, LOADING);
+  const hw = await openHwp(file);
+  try {
+    await appendPages(pdf, hw, hw.sizes.map((_, i) => i), 200, progress);
+  } finally { hw.doc.free(); }
+}
+
+async function toPdf(hw, idx, dpi, progress) {
+  const pdf = await newPdf();
+  await appendPages(pdf, hw, idx, dpi, progress);
   progress(1, uiText('저장 중'));
   return savePdf(pdf);
 }
