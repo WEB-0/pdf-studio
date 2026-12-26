@@ -1,22 +1,13 @@
-// 큰 그림과 작은 도구 목록에서 같은 작업을 같은 사물로 표시합니다.
-import { h } from './dom.js';
+// Use the same line icons on shortcuts, catalog cards and individual tools.
+import { icon } from './dom.js';
 
-const paintings = new Set(['merge', 'nup', 'hwp', 'redact']);
-const atlas = new URL('../../assets/icons/tools.svg', import.meta.url);
+const aliases = {
+  hwpx: 'badge:HWPX', word: 'badge:DOC', xlsx: 'badge:XLS', ppt: 'slides', jpg: 'badge:JPG',
+  'image-compress': 'shrink', 'image-crop': 'crop', 'image-ocr': 'ocr', 'image-rotate': 'rotate',
+  'image-to-pdf': 'image', 'image-watermark': 'droplet', 'qr-read': 'scan', 'remove-bg': 'eraser',
+  'svg-edit': 'pen', invert: 'flip',
+};
 
 export function toolArt(name) {
-  if (paintings.has(name)) {
-    const src = new URL(name + '.webp', atlas);
-    return h('img', { class: 'tool-art', src: src.href, alt: '', draggable: false });
-  }
-  const ns = 'http://www.w3.org/2000/svg';
-  const svg = document.createElementNS(ns, 'svg');
-  svg.setAttribute('viewBox', '0 0 40 40');
-  svg.setAttribute('class', 'tool-art');
-  svg.setAttribute('aria-hidden', 'true');
-  svg.setAttribute('focusable', 'false');
-  const shape = document.createElementNS(ns, 'use');
-  shape.setAttribute('href', atlas.href + '#' + name);
-  svg.append(shape);
-  return svg;
+  return icon(aliases[name] || name, 'tool-art');
 }
