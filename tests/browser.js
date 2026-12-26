@@ -112,7 +112,13 @@ async function rename(file) {
   row.querySelector('button').click();
   check(downloads.pop().name === expected, '개별 저장 이름');
   root.querySelector('.next button').click();
-  check(next[1].name === expected, '다음 도구에 전달한 이름');
+  check(next[1].name === expected && next.length === 3, '다음 도구에 전달한 이름');
+  const pick = root.querySelector('.next select');
+  check(pick.options[2].textContent === expected, '이어 하기 선택 목록에도 이름 변경 반영');
+  pick.selectedIndex = 2;
+  pick.dispatchEvent(new Event('change'));
+  root.querySelector('.next button').click();
+  check(next.length === 1 && next[0].name === expected, '선택한 결과만 다음 도구에 전달');
   root.querySelector('.result-all button').click();
   await waitFor(() => downloads.length);
   const JSZip = await lib.jszip();

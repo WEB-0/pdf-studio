@@ -1,4 +1,5 @@
 import { uiText } from '../lang.js';
+import { actionsFor } from './file-actions.js';
 // 도구 화면의 공통 부품: 파일 놓는 곳 · 옵션 양식 · 진행 표시 · 결과 · 쪽 고르기
 // 그리고 대부분의 도구가 쓰는 “파일 넣기 → 옵션 → 실행 → 내려받기” 기본 화면(mountSimpleTool)
 import { h, fill, icon, toast, debounce } from './dom.js';
@@ -248,9 +249,6 @@ export function fileMeta(file) {
 }
 
 // ── 결과 화면 ──────────────────────────────────────────────────────────
-const NEXT_PDF = ['compress', 'organize', 'page-numbers', 'watermark', 'protect', 'pdf-to-image', 'edit'];
-const NEXT_IMG = ['image-compress', 'image-resize', 'image-crop', 'image-convert', 'image-to-pdf'];
-
 /**
  * 결과 목록과 내려받기 단추.
  * resultView({ outputs, inputs, ctx, onBack, onReset, saving, note }) → 요소
@@ -271,6 +269,7 @@ export function resultView({ outputs, inputs = [], ctx, onBack, onReset, saving 
     return suffix ? h('span', { class: 'ext' }, suffix) : null;
   });
   let names = outputNames(outputs);
+  let picker;
   const hints = outputs.map(() => h('div', { class: 'name-hint', role: 'status' }));
   function rename(index, value) {
     edits[index] = value;
@@ -280,6 +279,7 @@ export function resultView({ outputs, inputs = [], ctx, onBack, onReset, saving 
     names = outputNames(outputs, edits);
     // 이름 하나를 바꾸면 다른 행의 중복 번호도 바뀔 수 있습니다.
     hints.forEach((hint, i) => {
+      if (picker) picker.options[i + 1].textContent = names[i];
       const label = extLabels[i];
       const expected = edits[i] + (label && !label.hidden ? label.textContent : '');
       const message = names[i] === expected ? '' : uiText('저장할 이름 · ') + names[i];
@@ -321,12 +321,27 @@ export function resultView({ outputs, inputs = [], ctx, onBack, onReset, saving 
   // 이 결과로 다른 도구 이어 하기
   let next = null;
   if (ctx && ctx.go) {
-    const allPdf = outputs.every(o => extOf(o.name) === 'pdf');
-    const allImg = outputs.every(o => /^(jpe?g|png|webp)$/.test(extOf(o.name)));
-    const ids = (allPdf ? NEXT_PDF : allImg ? NEXT_IMG : []).filter(id => id !== ctx.id && ctx.tool(id));
-    if (ids.length) {
-      next = h('div', { class: 'next' }, h('span', { class: 'next-lab' }, uiText('이 결과로 이어서')),
-        ids.map(id => h('button', { class: 'chip', onclick: () => ctx.go(id, namedOutputs().map(toFile)) }, ctx.tool(id).title)));
+    const available = files => actionsFor(files).filter(id => id !== ctx.id && ctx.tool(id));
+    const all = available(outputs);
+    if (all.length || (outputs.length > 1 && outputs.some(o => available([o]).length))) {
+      const buttons = h('div', { class: 'next-buttons' });
+      function suggest() {
+        const i = (picker?.selectedIndex || 0) - 1;
+        const ids = i < 0 ? all : available([outputs[i]]);
+        fill(buttons, ids.length ? ids.map(id => h('button', {
+          class: 'chip', onclick() {
+            const files = namedOutputs();
+            ctx.go(id, (i < 0 ? files : [files[i]]).map(toFile));
+          },
+        }, ctx.tool(id).title)) : h('span', { role: 'status' },
+          i < 0 ? uiText('이어서 작업할 파일 하나를 고르세요.') : uiText('이 형식에 맞는 다음 도구가 없습니다.')));
+      }
+      if (outputs.length > 1) {
+        picker = h('select', { class: 'inp', 'aria-label': uiText('이어서 작업할 파일'), onchange: suggest },
+          h('option', null, uiText('결과 전체')), names.map(name => h('option', null, name)));
+      }
+      suggest();
+      next = h('div', { class: 'next' }, h('span', { class: 'next-lab' }, uiText('이 결과로 이어서')), picker, buttons);
     }
   }
 
