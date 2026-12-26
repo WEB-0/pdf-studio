@@ -6,7 +6,7 @@
 
 수업 전에 여러 학습지를 한 파일로 묶거나, 학급 소식을 올리기 전에 사진 속 이름표를 가려야 할 때가 있습니다. **내 마음대로 PDF**는 이런 일을 브라우저에서 바로 처리하는 학교용 한글·PDF·이미지 작업실입니다. 설치나 회원가입 없이 70가지 도구를 쓸 수 있습니다.
 
-[![내 마음대로 PDF 첫 화면. 학교 업무 바로가기와 도구 검색을 제공합니다.](assets/studio-preview.webp)](https://web-0.github.io/pdf-studio/)
+[![내 마음대로 PDF 첫 화면. 파일을 열거나 사이드바에서 한글·PDF·이미지 도구를 고릅니다.](assets/studio-preview.png)](https://web-0.github.io/pdf-studio/)
 
 ## 오늘 할 일에서 시작하세요
 
