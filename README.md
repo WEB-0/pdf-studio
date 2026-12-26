@@ -4,7 +4,7 @@
 
 **사이트 주소** · <https://web-0.github.io/pdf-studio/>
 
-수업 전에 여러 학습지를 한 파일로 묶거나, 학급 소식을 올리기 전에 사진 속 이름표를 가려야 할 때가 있습니다. **내 마음대로 PDF**는 이런 일을 브라우저에서 바로 처리하는 학교용 PDF·이미지 작업실입니다. 설치나 회원가입 없이 69가지 도구를 쓸 수 있습니다.
+수업 전에 여러 학습지를 한 파일로 묶거나, 학급 소식을 올리기 전에 사진 속 이름표를 가려야 할 때가 있습니다. **내 마음대로 PDF**는 이런 일을 브라우저에서 바로 처리하는 학교용 PDF·이미지 작업실입니다. 설치나 회원가입 없이 70가지 도구를 쓸 수 있습니다.
 
 [![내 마음대로 PDF 첫 화면. 학교 업무 바로가기와 도구 검색을 제공합니다.](assets/studio-preview.webp)](https://web-0.github.io/pdf-studio/)
 
@@ -15,6 +15,7 @@
 | 한글(HWP·HWPX) 학습지와 PDF, 사진을 수업 순서대로 묶고 싶어요. | [PDF 합치기](https://web-0.github.io/pdf-studio/#/merge) |
 | 종이를 아끼려고 학습지 두 쪽을 한 장에 인쇄하고 싶어요. | [모아 찍기](https://web-0.github.io/pdf-studio/#/nup) |
 | 여러 한글 문서를 각각 PDF로 바꾸거나 본문만 복사하고 싶어요. | [한글 일괄 변환](https://web-0.github.io/pdf-studio/#/hwp-batch) |
+| 안내문에 있는 `{{학급}}`을 반 이름으로 바꿔 반마다 한 부씩 만들고 싶어요. | [한글 양식 채우기](https://web-0.github.io/pdf-studio/#/hwp-copies) |
 | 가정통신문 한글 파일을 PDF로 배포하고 싶어요. | [한글 → PDF](https://web-0.github.io/pdf-studio/#/hwp-to-pdf) |
 | 스캔한 명단에서 이름과 전화번호를 가리고 싶어요. | [개인정보 가리기](https://web-0.github.io/pdf-studio/#/redact) |
 | 학급 활동 사진에서 얼굴이나 이름표를 가리고 싶어요. | [모자이크·가리기](https://web-0.github.io/pdf-studio/#/image-mosaic) |

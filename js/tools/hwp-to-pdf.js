@@ -12,7 +12,7 @@ const ACCEPT = '.hwp,.hwpx';
 const LOADING = uiText('한글 문서 엔진을 불러오는 중… (처음 한 번, 약 8MB)');
 
 /** 문서를 엽니다. → { doc, count, sizes: [{ w, h }] (px, 96dpi), fonts } */
-async function openHwp(file) {
+export async function openHwp(file) {
   const mod = await lib.rhwp();
   const bytes = await readBytes(file);
   let doc;
