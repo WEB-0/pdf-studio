@@ -9,6 +9,7 @@ import editor from '../js/tools/editor.js';
 import svgEditor from '../js/tools/svg-edit.js';
 import pdfText from '../js/tools/pdf-to-text.js';
 import pdfImage from '../js/tools/pdf-to-image.js';
+import hwpBatch from '../js/tools/hwp-batch.js';
 import halve from '../js/tools/halve.js';
 import booklet from '../js/tools/booklet.js';
 import nup from '../js/tools/nup.js';
@@ -538,6 +539,25 @@ async function hangulSample() {
   } finally { doc.free(); }
 }
 
+async function batchHangul(PDFDocument) {
+  const [one, two] = await hangulSample();
+  const run = (files, opts) => hwpBatch.run({ files, opts, progress() {} });
+  const texts = await run([one, two], { output: 'txt', marks: true });
+  check(texts[0].text === '── 1쪽 ──\n학습지 One\n' && texts[1].text.endsWith('── 2쪽 ──\n두 번째 Two\n'),
+    'HWP와 HWPX 본문 추출과 원본 번호, 줄바꿈 보존');
+  const single = await run([two], { output: 'txt', pages: '2' });
+  check(single[0].text === '두 번째 Two\n', '한글 문서의 선택한 쪽만 텍스트로 저장');
+  const pdfs = await run([one, new File([two], '학습지.hwpx')], { output: 'pdf', pages: '1', dpi: 150 });
+  const outputs = normOutputs(pdfs);
+  check(outputs[0].name === '학습지.pdf' && outputs[1].name === '학습지 (2).pdf' &&
+    (await PDFDocument.load(pdfs[1].bytes)).getPageCount() === 1, '문서마다 한 쪽씩 PDF로 저장하고 동명 파일 구분');
+  const png = await run([two], { output: 'png', pages: '2', dpi: 150 });
+  check(png.length === 1 && png[0].blob.type === 'image/png', '한글 문서에서 선택한 쪽을 PNG로 저장');
+  let error;
+  try { await run([two, one], { output: 'txt', pages: '2' }); } catch (e) { error = e; }
+  check(error?.name === 'UserError' && error.message.includes(one.name), '범위가 맞지 않는 원본의 이름 안내');
+}
+
 async function mixedPacket(PDFDocument) {
   const [hwp, hwpx] = await hangulSample();
   const pdf = await PDFDocument.create();
@@ -705,6 +725,7 @@ start.onclick = async () => {
     await rename(file);
     await editSvg();
     await splitPdf(PDFDocument);
+    await batchHangul(PDFDocument);
     await mixedPacket(PDFDocument);
     await duplexMerge(PDFDocument);
     await unevenSpreads(PDFDocument);
