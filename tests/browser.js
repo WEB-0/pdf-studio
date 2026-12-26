@@ -265,12 +265,27 @@ async function joinPages(PDFDocument) {
   check(canvas.width === 120 && canvas.height === 220 && pixel(60, 30) === '0,0,255' &&
     pixel(60, 110) === '255,0,0' && pixel(60, 190) === '0,0,255' && pixel(10, 110) === '255,255,255',
     '세로로 이은 PNG의 회전·순서·반복·가운데 정렬 확인');
+  const side = await pdfImage.run({ files, opts: { ...opts, direction: 'horizontal' }, progress() {} });
+  const strip = await createImageBitmap(side.blob);
+  canvas.width = strip.width;
+  canvas.height = strip.height;
+  ctx.drawImage(strip, 0, 0);
+  strip.close();
+  check(canvas.width === 320 && canvas.height === 100 && pixel(60, 50) === '0,0,255' &&
+    pixel(160, 50) === '255,0,0' && pixel(260, 50) === '0,0,255' && pixel(60, 10) === '255,255,255',
+    '가로로 이은 PNG의 회전·순서·반복·가운데 정렬 확인');
   let error, renders = 0;
   try {
     await pdfImage.run({ files, opts: { ...opts, pages: '1 '.repeat(321) },
       progress(_, label) { if (label.includes('그리는 중')) renders++; } });
   } catch (e) { error = e; }
   check(error?.name === 'UserError' && renders === 0, '32,000px를 넘는 이미지 합성은 첫 쪽을 그리기 전에 중단');
+  error = null;
+  try {
+    await pdfImage.run({ files, opts: { ...opts, direction: 'horizontal', pages: '2 '.repeat(267) },
+      progress(_, label) { if (label.includes('그리는 중')) renders++; } });
+  } catch (e) { error = e; }
+  check(error?.name === 'UserError' && renders === 0, '너비 한도를 넘는 가로 합성도 그리기 전에 중단');
 }
 
 async function extractedTextSummary(PDFDocument) {
