@@ -9,6 +9,7 @@ import editor from '../js/tools/editor.js';
 import svgEditor from '../js/tools/svg-edit.js';
 import pdfText from '../js/tools/pdf-to-text.js';
 import pdfImage from '../js/tools/pdf-to-image.js';
+import copies from '../js/tools/hwp-copies.js';
 import photoAlbum from '../js/tools/image-to-hwpx.js';
 import hwpBatch from '../js/tools/hwp-batch.js';
 import halve from '../js/tools/halve.js';
@@ -540,6 +541,38 @@ async function hangulSample() {
   } finally { doc.free(); }
 }
 
+async function classCopies() {
+  const { HwpDocument } = await lib.rhwp();
+  const d = HwpDocument.createEmpty();
+  const inputs = [];
+  try {
+    d.createBlankDocument();
+    d.insertText(0, 0, 0, '{{학급}} 알림장 · {{학급}}');
+    inputs.push(new File([d.exportHwp()], '안내문.hwp'), new File([d.exportHwpx()], '안내문.hwpx'));
+  } finally { d.free(); }
+  for (const original of inputs) {
+    const request = { files: [original], opts: { marker: '{{학급}}', values: '1반\r\n\n2반' }, progress() {} };
+    const view = await copies.preview(request);
+    check(view.textContent.includes('바뀔 곳 2개 · 사본 2개'), '중복 문구와 빈 줄을 반영한 사본 미리 보기');
+    const results = await copies.run(request);
+    check(results.length === 2, '양식 하나에서 사본 두 개 생성');
+    for (const [i, item] of results.entries()) {
+      const saved = new HwpDocument(item.bytes);
+      try {
+        const text = JSON.parse(saved.getPageText(0)).trim();
+        check(text === (i + 1) + '반 알림장 · ' + (i + 1) + '반' && item.name === '안내문_0' + (i + 1) + '.hwpx',
+          '각 사본에 해당 반만 넣고 파일명에는 순번만 사용');
+      } finally { saved.free(); }
+    }
+    for (const opts of [{ marker: '없는글', values: '1반' }, { marker: ' ', values: '반' },
+      { marker: '{{학급}}', values: '\n' }, { marker: '{{학급}}', values: '{{학급}} 새 문구' }]) {
+      let error;
+      try { await copies.run({ ...request, opts }); } catch (e) { error = e; }
+      check(error?.name === 'UserError', '잘못된 양식 입력으로 사본을 만들지 않음');
+    }
+  }
+}
+
 async function photoReport() {
   const { HwpDocument } = await lib.rhwp();
   const files = [];
@@ -762,6 +795,7 @@ start.onclick = async () => {
     await rename(file);
     await editSvg();
     await splitPdf(PDFDocument);
+    await classCopies();
     await photoReport();
     await batchHangul(PDFDocument);
     await mixedPacket(PDFDocument);

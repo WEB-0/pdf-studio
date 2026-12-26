@@ -4,7 +4,7 @@
 
 [![PDF Studio with two sample worksheets](assets/studio-en.png)](https://web-0.github.io/pdf-studio/about/)
 
-Prepare class handouts with 69 PDF and image tools. Documents are processed in your browser. Some tools download libraries, fonts or language data when you first open them.
+Prepare class handouts with 70 PDF and image tools. Documents are processed in your browser. Some tools download libraries, fonts or language data when you first open them.
 
 ## Make your first handout
 
@@ -25,3 +25,5 @@ Run `npm run check` and `npm test` with a recent Node.js release. Open [the brow
 [Batch HWP conversion](https://web-0.github.io/pdf-studio/?lang=en#/hwp-batch) exports a PDF or plain text file per document, or a PNG per selected page. Download the results together as a ZIP.
 
 [Images to HWPX](https://web-0.github.io/pdf-studio/?lang=en#/image-to-hwpx) puts one photo on each page. Optional headings use photo numbers or file names and remain editable as text.
+
+[Fill an HWP template](https://web-0.github.io/pdf-studio/?lang=en#/hwp-copies) makes a separate HWPX file for each line. Enter the exact placeholder, such as `{{class}}`, then one class name per line. Check the formatting before sharing.
