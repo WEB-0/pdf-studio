@@ -22,6 +22,8 @@ export default {
   options: [
     { id: 'pages', type: 'pages', label: uiText('추출할 쪽'), hint: uiText('비워 두면 모든 쪽에서 추출합니다.') },
     { id: 'separate', type: 'check', label: uiText('쪽마다 TXT 파일 만들기'), hint: uiText('선택 순서와 원본 쪽 번호를 파일 이름에 넣습니다. 빈 쪽도 유지합니다.'), default: false },
+    { id: 'formFeed', type: 'check', label: uiText('쪽 사이에 페이지 나눔 문자 넣기'), default: false,
+      showIf: o => !o.separate, hint: uiText('한 TXT 파일에서 빈 쪽까지 구분합니다. 페이지 나눔 문자(FF)는 편집기에 따라 보이지 않을 수 있습니다.') },
     { id: 'marks', type: 'check', label: uiText('쪽 구분 표시 넣기'), hint: uiText('쪽이 바뀌는 곳에 “── 3쪽 ──” 줄을 넣습니다.'), default: false },
   ],
   note: uiText('스캔한 문서처럼 글자가 그림으로 들어 있는 PDF에서는 추출되지 않습니다. 그럴 때는 ‘글자 인식 (OCR)’ 도구를 써 주세요. 표나 여러 단으로 된 문서는 글자 순서가 원본과 다를 수 있습니다.'),
@@ -52,7 +54,7 @@ export default {
         if (!t) empty.push(idx[k]);
         for (const char of t) if (!/\s/.test(char)) count++;
         if (opts.marks) parts.push(uiText`── ${idx[k] + 1}쪽 ──` + (t ? '\n' + t : ''));
-        else if (t || opts.separate) parts.push(t);
+        else if (t || opts.separate || opts.formFeed) parts.push(t);
       }
       if (!count) throw new UserError(uiText('추출할 수 있는 글자가 없습니다. 스캔한 문서라면 ‘글자 인식 (OCR)’ 도구를 먼저 써 주세요.'));
       if (opts.separate) {
@@ -62,7 +64,8 @@ export default {
           text: part ? part + '\n' : '',
         }));
       }
-      const text = parts.join('\n\n') + '\n';
+      // 마지막 쪽이 비어 있으면 끝의 FF 뒤에 줄바꿈을 덧붙이지 않는다.
+      const text = opts.formFeed ? parts.join('\f') : parts.join('\n\n') + '\n';
       return {
         name: baseName(file.name) + '.txt', text,
         note: uiText`본문 ${count.toLocaleString('ko-KR')}자 (공백 제외)`

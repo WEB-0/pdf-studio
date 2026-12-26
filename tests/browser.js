@@ -333,9 +333,19 @@ async function extractedTextSummary(PDFDocument) {
   check(splitText.length === 3 && splitText[0].text === 'C\n' && splitText[1].text === ''
     && splitText[2].text === 'C\n' && splitText[0].name.endsWith('_1_p4.txt')
     && splitText[2].name.endsWith('_3_p4.txt'), '쪽별 TXT에서 중복 선택과 빈 쪽의 위치 보존');
+  const withBreaks = await pdfText.run({ files, opts: { pages: '2,4,3,2,1,4,3', formFeed: true }, progress() {} });
+  const [download] = normOutputs(withBreaks);
+  check(await download.blob.text() === '\fC\f\f\fA B\fC\f',
+    '한 TXT의 페이지 나눔 문자로 처음·중간·끝의 빈 쪽과 중복 선택을 복원');
+  const withLabels = await pdfText.run({ files, opts: { pages: '4-1', marks: true, formFeed: true }, progress() {} });
+  check(withLabels.text.split('\f').length === 4 && withLabels.text.split('\f')[1] === '── 3쪽 ──',
+    '페이지 나눔 문자와 원본 쪽 구분 표시를 함께 사용');
+  const perPage = await pdfText.run({ files, opts: { pages: '4,2,4', separate: true, formFeed: true }, progress() {} });
+  check(JSON.stringify(perPage) === JSON.stringify(splitText), '쪽마다 TXT를 저장하면 페이지 나눔 설정 무시');
   const plain = await extract('4-1', false);
   const marked = await extract('4-1', true);
   check(plain.text === 'C\n\nA B\n' && marked.text.includes('── 3쪽 ──'), '역순 본문과 빈 쪽의 구분 표시를 TXT에 유지');
+  check(plain.note === withLabels.note, '페이지 나눔 문자는 글자 수에서 제외');
   check(plain.note === marked.note && marked.note.startsWith('본문 3자 '), '공백과 쪽 구분 표시를 빼고 본문 글자만 집계');
   check(marked.note.includes('2-3쪽'), '추출한 글자가 없는 원본 쪽 범위 안내');
   const repeated = await extract('4, 2, 2, 4', true);
