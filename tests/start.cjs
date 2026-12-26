@@ -98,6 +98,16 @@ const assert = require('node:assert/strict');
         await p.locator('.catalog-empty').waitFor();
       }
     }
+    await p.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
+    await p.click('#brand');
+    await p.locator('.hero-cta').waitFor();
+    assert.match(await p.locator('#brand img').evaluate(el => getComputedStyle(el).colorScheme), /light/);
+    const chooser = p.waitForEvent('filechooser');
+    await p.keyboard.press('Control+o');
+    assert.ok((await chooser).isMultiple());
+    await p.click('.tool-link[href="#/merge"]');
+    await p.click('#view-name a[href="#/tools/organize"]');
+    await p.locator('.tool-link[href="#/split"]').waitFor();
     assert.deepEqual(errors, []);
     console.log('Home selection, mixed three-page export, responsive layout and batch handoff passed');
   } finally { await browser.close(); }

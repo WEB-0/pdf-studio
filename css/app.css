@@ -59,11 +59,6 @@ a{color:inherit;text-decoration:none}
 
 /* ── 도구 화면 ── */
 .tool-page{padding-top:20px}
-.crumbs{display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--muted)}
-.crumbs a{display:inline-flex;align-items:center;gap:5px;color:var(--ink-2);font-weight:550;padding:5px 10px 5px 6px;border-radius:8px;margin-left:-6px}
-.crumbs a:hover{background:#fff;color:var(--blue)}
-.crumbs a .ui-icon{width:16px;height:16px}
-.crumbs span::before{content:"/";margin-right:10px;color:#d4d4d8}
 .tool-head{display:flex;align-items:center;gap:16px;margin:18px 0 24px}
 .tool-head-text{flex:1;min-width:0}
 .tool-head h1{font-size:clamp(23px,2.3vw,31px);font-weight:680;letter-spacing:-.9px;line-height:1.25}

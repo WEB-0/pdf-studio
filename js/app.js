@@ -99,7 +99,6 @@ async function renderTool(tool) {
 
   fill(app,
     h('div', { class: 'tool-page hue-' + c.hue },
-      h('nav', { class: 'crumbs' }, h('a', { href: '#/tools' }, icon('arrowL'), uiText('전체 도구')), h('span', null, c.title)),
       h('header', { class: 'tool-head' },
         h('span', { class: 'card-icon lg' }, toolArt(tool.icon)),
         h('div', { class: 'tool-head-text' }, h('h1', null, tool.title), h('p', null, tool.desc)),
