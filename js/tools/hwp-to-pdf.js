@@ -102,6 +102,23 @@ async function toPdf(hw, idx, dpi, progress) {
   return savePdf(pdf);
 }
 
+async function toText(hw, idx, base, marks, progress) {
+  const pages = [];
+  let hasText = false;
+  for (const [k, i] of idx.entries()) {
+    if (k % 10 === 0) {
+      progress(k / idx.length, uiText`${k + 1} / ${idx.length}쪽 읽는 중`);
+      await tick();
+    }
+    // rhwp 0.9.1 returns a JSON-encoded string, including line breaks.
+    const text = JSON.parse(hw.doc.getPageText(i)).replace(/\r\n?/g, '\n').replace(/\n+$/, '');
+    if (text.trim()) hasText = true;
+    pages.push(marks ? uiText`── ${i + 1}쪽 ──` + (text ? '\n' + text : '') : text);
+  }
+  if (!hasText) throw new UserError(uiText('선택한 쪽에서 글자를 찾지 못했습니다. 그림 문서는 PDF로 저장한 뒤 OCR을 이용하세요.'));
+  return { name: base + '.txt', text: pages.join('\n\n') + '\n', note: uiText`${idx.length}쪽` };
+}
+
 async function toPngs(hw, idx, dpi, base, progress) {
   const out = [];
   for (let k = 0; k < idx.length; k++) {
@@ -140,13 +157,14 @@ export default {
     uiText('‘PDF로 저장’을 누르면 보이는 모양 그대로 PDF가 만들어집니다.'),
     uiText('PDF에서 글자를 선택·검색해야 하면 ‘인쇄해서 PDF로 저장’을 쓰세요.'),
   ],
-  // 화면 없이 실행(점검·다른 도구에서 넘겨받을 때): opts.output = 'pdf' | 'png'
+  // 화면 없이 실행(점검·다른 도구에서 넘겨받을 때): opts.output = 'pdf' | 'png' | 'txt'
   async run({ files, opts = {}, progress = () => {} }) {
     progress(null, LOADING);
     const hw = await openHwp(files[0]);
     try {
       const idx = [...new Set(exportPages(opts.pages, hw.count))].sort((a, b) => a - b);
       const base = baseName(files[0].name);
+      if (opts.output === 'txt') return await toText(hw, idx, base, opts.marks, progress);
       if (opts.output === 'png') return await toPngs(hw, idx, opts.dpi || 200, base, progress);
       return { name: base + '.pdf', bytes: await toPdf(hw, idx, opts.dpi || 200, progress) };
     } finally { hw.doc.free(); }

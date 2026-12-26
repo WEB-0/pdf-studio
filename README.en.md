@@ -4,7 +4,7 @@
 
 [![PDF Studio with two sample worksheets](assets/studio-en.png)](https://web-0.github.io/pdf-studio/about/)
 
-Prepare class handouts with 67 PDF and image tools. Documents are processed in your browser. Some tools download libraries, fonts or language data when you first open them.
+Prepare class handouts with 68 PDF and image tools. Documents are processed in your browser. Some tools download libraries, fonts or language data when you first open them.
 
 ## Make your first handout
 
@@ -21,3 +21,5 @@ From the repository root, run `npm start` and open [the English app](http://loca
 Run `npm run check` and `npm test` with a recent Node.js release. Open [the browser checks](http://localhost:4173/tests/browser.html) in a fresh browser profile and start the suite. See the [Korean guide](README.md) for library and asset details.
 
 [Merge files](https://web-0.github.io/pdf-studio/?lang=en#/merge) accepts HWP, HWPX, PDFs and photos in the same list. HWP pages become images. Check line breaks before distributing a packet.
+
+[Batch HWP conversion](https://web-0.github.io/pdf-studio/?lang=en#/hwp-batch) exports a PDF or plain text file per document, or a PNG per selected page. Download the results together as a ZIP.

@@ -67,6 +67,7 @@ export const TOOLS = [
   // ── PDF로 변환 ──
   { id: 'image-to-pdf', cat: 'to-pdf', icon: 'image-to-pdf', title: uiText('이미지를 PDF로'), desc: uiText('JPG·PNG·HEIC 사진을 PDF로 묶기'), kw: 'JPG PNG HEIC WEBP SVG 사진 이미지 PDF로 변환 jpg를 pdf로' },
   { id: 'hwp-to-pdf', cat: 'to-pdf', icon: 'hwp', title: uiText('한글(HWP)을 PDF로'), desc: uiText('HWP·HWPX 파일을 열어 PDF로'), kw: '한글 한컴 hwp hwpx 변환 보기 뷰어 아래아한글' },
+  { id: 'hwp-batch', cat: 'to-pdf', icon: 'hwp', title: uiText('한글 일괄 변환'), desc: uiText('HWP·HWPX를 PDF, PNG, TXT로'), kw: '한컴 아래아한글 여러 파일 일괄 본문 글자 추출 텍스트 이미지 변환 batch hangul text extract zip' },
   { id: 'doc-to-pdf', cat: 'to-pdf', icon: 'doc', title: uiText('문서를 PDF로'), desc: uiText('Word·Excel·텍스트·마크다운을 PDF로'), kw: 'word docx excel xlsx csv txt 텍스트 markdown html 워드 엑셀 변환' },
   { id: 'camera', cat: 'to-pdf', icon: 'camera', title: uiText('카메라로 스캔'), desc: uiText('태블릿·노트북 카메라로 찍어 PDF로'), kw: '카메라 촬영 스캔 scan 실물' },
 

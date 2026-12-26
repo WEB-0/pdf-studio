@@ -1,5 +1,17 @@
 // Only static interface strings. @1, @2, … refer to template arguments.
 export default {
+  "한글 일괄 변환": "Batch HWP conversion",
+  "HWP·HWPX를 PDF, PNG, TXT로": "Save HWP and HWPX as PDF, PNG or TXT",
+  "문서별로 변환하기": "Convert files",
+  "변환할 한글 파일을 골라 주세요": "Choose HWP or HWPX files",
+  "HWP · HWPX 여러 개를 함께 넣어도 됩니다.": "Add one or more HWP or HWPX files.",
+  "한글 문서를 넣고 문서마다 받을 파일 형식을 고릅니다.": "Add documents and choose an output format.",
+  "문서마다 같은 쪽을 뽑으려면 범위를 적습니다. 비워 두면 전부 변환합니다.": "Enter a page range for every document or leave blank for all pages.",
+  "변환한 파일을 하나씩 받거나 ZIP으로 한꺼번에 받습니다.": "Download files individually or together as a ZIP.",
+  "문서별 저장 형식": "Output format",
+  "모든 문서에 같은 범위를 적용합니다. 첫 쪽만 필요하면 1을 입력하세요.": "Applies to each document. Enter 1 for just the first page.",
+  "PDF는 문서별로, PNG는 쪽별로 저장합니다. TXT는 본문 글자를 추출하며 표와 그림의 배치는 유지되지 않습니다. 스캔한 그림의 글자는 OCR을 이용하세요.": "Get one PDF per document or one PNG per page. TXT extracts text without table or image layout. Use OCR for scanned images.",
+  "선택한 쪽에서 글자를 찾지 못했습니다. 그림 문서는 PDF로 저장한 뒤 OCR을 이용하세요.": "No text found on the selected pages. For scans, save as PDF first and use OCR.",
   "합칠 자료를 골라 주세요": "Choose files to merge",
   "PDF · 한글(HWP·HWPX) · 이미지를 함께 넣을 수 있어요.": "Drop PDFs, HWP or HWPX documents and images together.",
   "PDF, 한글 문서, 이미지를 한 번에 넣습니다.": "Add PDFs, HWP or HWPX documents and images together.",
