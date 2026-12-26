@@ -1577,6 +1577,8 @@ export default {
   "비워 두면 모든 쪽에서 추출합니다.": "Leave blank to extract all pages.",
   "쪽마다 TXT 파일 만들기": "One TXT per page",
   "선택 순서와 원본 쪽 번호를 파일 이름에 넣습니다. 빈 쪽도 유지합니다.": "File names include selection order and source page number. Blank pages are kept.",
+  "쪽 사이에 페이지 나눔 문자 넣기": "Separate pages with form feeds",
+  "한 TXT 파일에서 빈 쪽까지 구분합니다. 페이지 나눔 문자(FF)는 편집기에 따라 보이지 않을 수 있습니다.": "Keep blank pages in a single TXT file. Some editors hide form feed (FF) characters.",
   "쪽 구분 표시 넣기": "Add page markers",
   "쪽이 바뀌는 곳에 “── 3쪽 ──” 줄을 넣습니다.": "Insert a divider like “── Page 3 ──”.",
   "스캔한 문서처럼 글자가 그림으로 들어 있는 PDF에서는 추출되지 않습니다. 그럴 때는 ‘글자 인식 (OCR)’ 도구를 써 주세요. 표나 여러 단으로 된 문서는 글자 순서가 원본과 다를 수 있습니다.": "Use OCR for image-only scans. Tables and columns may change reading order.",
