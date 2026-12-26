@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { UserError } from '../js/core/files.js';
 import { parsePages, exportPages } from '../js/core/pdf.js';
-import { splitRanges } from '../js/tools/split.js';
+import { splitRanges, splitAtStarts } from '../js/tools/split.js';
 
 test('전각 숫자와 쉼표, 문서에서 복사한 여러 범위 기호를 읽는다', () => {
   assert.deepEqual(parsePages('１ ～ ３，５、７', 8), [0, 1, 2, 4, 6]);
@@ -75,5 +75,15 @@ test('문서 변환은 빈칸과 열린 범위를 허용하고 일부만 유효�
   assert.deepEqual(exportPages('3-1, 2-', 3), [2, 1, 0, 1, 2]);
   for (const value of ['1-4', '4-1', '1,4', '4-', '-']) {
     assert.throws(() => exportPages(value, 3), UserError);
+  }
+});
+
+test('새 파일의 시작 쪽만 입력해도 표지부터 마지막 쪽까지 한 번씩 포함한다', () => {
+  assert.deepEqual(splitAtStarts('２，５\n８', 8), [
+    { label: '1', pages: [0] }, { label: '2-4', pages: [1, 2, 3] },
+    { label: '5-7', pages: [4, 5, 6] }, { label: '8', pages: [7] },
+  ]);
+  for (const bad of ['', '1', '3,3', '4 2', '9', '2-4', '2.5', '0x3']) {
+    assert.throws(() => splitAtStarts(bad, 8), UserError);
   }
 });
