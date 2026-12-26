@@ -9,6 +9,7 @@ import editor from '../js/tools/editor.js';
 import svgEditor from '../js/tools/svg-edit.js';
 import pdfText from '../js/tools/pdf-to-text.js';
 import pdfImage from '../js/tools/pdf-to-image.js';
+import halve from '../js/tools/halve.js';
 import booklet from '../js/tools/booklet.js';
 import nup from '../js/tools/nup.js';
 import { readInfo } from '../js/tools/metadata.js';
@@ -454,6 +455,31 @@ async function selectedPreview(PDFDocument) {
   check(await sameAsSaved(pageNumbers, number, 2), '범위를 바꾸면 표지를 제외한 새 미리 보기 표시');
 }
 
+async function unevenSpreads(PDFDocument) {
+  const doc = await PDFDocument.create();
+  const spread = doc.addPage([680, 460]);
+  spread.setCropBox(20, 30, 600, 400);
+  const rotated = doc.addPage([400, 600]);
+  rotated.setRotation(window.PDFLib.degrees(90));
+  const files = [new File([await doc.save()], '펼침면.pdf')];
+  const run = async opts => {
+    const result = await halve.run({ files, opts, progress() {} });
+    return (await PDFDocument.load(result.bytes)).getPages().map(p => p.getCropBox());
+  };
+  const half = await run({ pages: '1' });
+  check(half.length === 3 && half[0].width === 300 && half[1].x === 320, '기존 설정은 펼침면 정중앙에서 자름');
+  const lr = await run({ seam: 40, order: 'second', gutter: 12.7 });
+  check(lr[0].x === 278 && lr[0].width === 342 && lr[1].x === 20 && lr[1].width === 222,
+    '옆으로 치우친 제본선 양쪽 여백 제거 후 오른쪽부터 배치');
+  check(lr[2].height === 342 && lr[3].height === 222, '회전한 스캔도 화면 기준으로 제본선 조정');
+  const tb = await run({ pages: '1', dir: 'tb', seam: 25 });
+  check(tb[0].y === 330 && tb[0].height === 100 && tb[1].y === 30 && tb[1].height === 300,
+    '위아래 자르기는 보이는 위쪽부터 측정');
+  let err;
+  try { await run({ dir: 'tb', gutter: 30, seam: 10 }); } catch (e) { err = e; }
+  check(err?.name === 'UserError', '좁은 쪽이 여백으로 사라지면 저장 중단');
+}
+
 async function interleaveScans(PDFDocument) {
   async function scan(name, numbers) {
     const doc = await PDFDocument.create();
@@ -631,6 +657,7 @@ start.onclick = async () => {
     await editSvg();
     await splitPdf(PDFDocument);
     await duplexMerge(PDFDocument);
+    await unevenSpreads(PDFDocument);
     await interleaveScans(PDFDocument);
     await extractedTextSummary(PDFDocument);
     await selectedPreview(PDFDocument);

@@ -728,6 +728,8 @@ export default {
   "비워 두면 모든 쪽. 여기에 없는 쪽은 자르지 않고 그대로 둡니다.": "Leave blank for all. Other pages remain intact.",
   "첫 쪽은 자르지 않기": "Skip first page",
   "표지가 한 쪽짜리일 때 켭니다.": "Use for single-page covers.",
+  "자르는 위치": "Split position",
+  "화면의 왼쪽 또는 위쪽부터 잽니다. 50%는 정중앙입니다.": "Measured from the visible left or top edge. Use 50% for the center.",
   "가운데 여유 (잘라 버릴 폭)": "Center strip to remove",
   "접힌 자국이나 그림자가 있으면 가운데를 조금 잘라 냅니다.": "Trim the fold or shadow in the middle.",
   "결과 @1쪽": "@1 output pages",
