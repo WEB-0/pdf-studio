@@ -25,7 +25,7 @@ export function describeError(e) {
 
 export const ACCEPT = {
   pdf: '.pdf,application/pdf',
-  image: 'image/*,.heic,.heif,.jpg,.jpeg,.png,.webp,.gif,.bmp,.svg',
+  image: 'image/*,.heic,.heif,.jpg,.jpeg,.png,.webp,.gif,.bmp,.svg,.avif',
 };
 
 export const MIME = {

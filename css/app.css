@@ -414,3 +414,6 @@ input[type=range]{width:100%;accent-color:var(--blue);height:22px;margin:0}
 .qrr-link:hover{text-decoration-color:var(--ink)}
 .qrr-text{font-size:14px;white-space:pre-wrap;word-break:break-all}
 .qrr-card .result-item{align-items:center}
+
+.next select.inp{width:auto;max-width:min(100%,22rem)}
+.next-buttons{display:flex;gap:6px;flex-wrap:wrap;font-size:13px;color:var(--muted)}

@@ -1,5 +1,9 @@
 // Only static interface strings. @1, @2, … refer to template arguments.
 export default {
+  "이어서 작업할 파일 하나를 고르세요.": "Choose one file to continue.",
+  "결과 전체": "All results",
+  "이어서 작업할 파일": "Results to use",
+  "이 형식에 맞는 다음 도구가 없습니다.": "No further tools for this format.",
   "한글": "Hangul",
   "한글 문서를 열고 만들고 변환합니다": "Open, create and convert Hangul documents",
   "한글 양식 채우기": "Fill an HWP template",

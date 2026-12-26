@@ -6,7 +6,7 @@ import { h, fill, icon, toast, debounce } from '../core/dom.js';
 import { dropzone, optionsForm, withProgress } from '../core/ui.js';
 import { esc, frameHtml, makeFrame, printFrame } from './_cv-print.js';
 
-const OK = ['docx', 'xlsx', 'xls', 'csv', 'txt', 'md', 'markdown', 'html', 'htm'];
+import { documents as OK } from '../core/file-actions.js';
 const HWP = ['hwp', 'hwpx'];
 const ELSE = ['doc', 'ppt', 'pptx'];
 const ACCEPT = [...OK, ...HWP, ...ELSE].map(e => '.' + e).join(',');
