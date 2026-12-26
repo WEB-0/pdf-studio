@@ -2,7 +2,7 @@
 
 [Open PDF Studio](https://web-0.github.io/pdf-studio/?lang=en) · [Tour the tools](https://web-0.github.io/pdf-studio/about/) · [한국어](README.md)
 
-[![PDF Studio with two sample worksheets](assets/studio-en.png)](https://web-0.github.io/pdf-studio/about/)
+[![PDF Studio workspace with file selection, tool categories and favorites](assets/studio-en.png)](https://web-0.github.io/pdf-studio/about/)
 
 Prepare class handouts with 70 tools for Hangul documents, PDFs and images. Drop files on the home page to see actions for the whole selection. Open Word, Excel and text files one at a time. Documents are processed in your browser. Some tools download libraries, fonts or language data when you first open them.
 

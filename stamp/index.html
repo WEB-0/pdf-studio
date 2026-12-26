@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="icon" href="../favicon.svg" type="image/svg+xml">
-<meta name="theme-color" content="#faf9f5">
+<link rel="icon" href="../favicon.svg?v=6" type="image/svg+xml">
+<meta name="theme-color" content="#fff">
 <title>서명·도장 만들기 — 내 마음대로 PDF</title>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -290,18 +290,18 @@ details.help[open] summary::before{content:"− "}
 @media (prefers-reduced-motion:reduce){
   *{animation-duration:.001ms !important;transition-duration:.001ms !important}
 }
-.creator-credit{padding:16px 24px 24px;text-align:center;color:#66685e;font-size:12px}
+.creator-credit{padding:16px 24px 24px;text-align:center;color:#68686d;font-size:12px}
 .creator-credit a{color:inherit;margin-inline:5px}
 </style>
 
 <style id="ps-theme">
-@font-face{font-family:"Studio Batang";src:url("../assets/studio-headings.woff2") format("woff2");font-weight:700;font-display:swap}
+.ps-brand img{color-scheme:only light}
 :root{
-  --paper:#faf9f5;--wash:#f2f1eb;--ink:#242520;--ink-2:#494b43;--ink-3:#66685e;
-  --rule:#dddcd3;--rule-soft:#e9e7df;--radius:12px;--action:#ad3c20
+  --paper:#fff;--wash:#f4f4f6;--ink:#19191b;--ink-2:#404043;--ink-3:#68686d;
+  --rule:#e4e4e7;--rule-soft:#eeeef0;--radius:12px;--action:#202022
 }
 body{letter-spacing:-.01em;word-break:keep-all}
-.ps-top{position:sticky;top:0;z-index:50;border-bottom:1px solid var(--rule);background:var(--paper)}
+.ps-top{position:sticky;top:0;z-index:50;border-bottom:1px solid var(--rule);background:#ffffffea;backdrop-filter:blur(18px)}
 .ps-top-in,.ps-crumbs,.masthead-in,.shell{max-width:1320px;margin-inline:auto;padding-inline:clamp(18px,4.5vw,64px)}
 .ps-top-in{display:flex;align-items:center;justify-content:space-between;gap:16px;height:68px}
 .ps-brand{display:inline-flex;align-items:center;gap:10px;font-size:19px;font-weight:760;letter-spacing:-.055em;color:var(--ink);text-decoration:none}
@@ -312,15 +312,15 @@ body{letter-spacing:-.01em;word-break:keep-all}
 .ps-crumbs span:before{content:"/";margin-right:14px}
 .masthead{border:0;background:transparent}.masthead-in{align-items:center;padding-block:16px 24px}
 .hero-seal .cap,.sec-title,.lab .val{font-family:var(--ui);letter-spacing:0;text-transform:none}
-h1{font-family:"Studio Batang","AppleMyungjo",Batang,serif;font-size:clamp(28px,3vw,40px);letter-spacing:-.05em}
-.hero-seal{background:#f8eedc}.hero-seal .cap{font-size:12px}
+h1{font:700 clamp(27px,2.8vw,36px)/1.2 var(--ui);letter-spacing:-.05em}
+.hero-seal{background:#f5f5f7}.hero-seal .cap{font-size:12px}
 .shell{gap:18px;padding-bottom:60px;align-items:start}.stage{padding:0;min-width:0}
-.sidebar{border:1px solid var(--rule);border-radius:var(--radius);top:84px;max-height:calc(100vh - 100px)}
+.sidebar{border:1px solid var(--rule);border-radius:var(--radius);top:84px;max-height:calc(100vh - 100px);box-shadow:0 8px 28px -14px #17172024}
 .sec-title{font-size:14px;font-weight:650}.sec-title .num{color:var(--action)}
-.btn-seal,.btn-ink,.track.on{background:var(--action);color:white;border-color:var(--action)}
-.btn-seal:hover,.btn-ink:hover{background:#88301b;color:white;border-color:#88301b}
+.btn-seal,.btn-ink,.track.on{background:linear-gradient(#414144,#1c1c1e);box-shadow:inset 0 1px #ffffff45,0 2px 4px #13131a18;color:white;border-color:var(--action)}
+.btn-seal:hover,.btn-ink:hover{background:#17171a;color:white;border-color:#17171a}
 input[type=range]{accent-color:var(--action)}
-:focus-visible{outline:3px solid #996440;outline-offset:2px}
+:focus-visible{outline:3px solid #444447;outline-offset:2px}
 @media(max-width:1000px){.sidebar{position:static;max-height:none}}
 @media(max-width:620px){.ps-top-in{height:57px}.ps-brand{font-size:16px}.ps-brand img{width:28px;height:28px}.ps-right .ps-link:first-child{display:none}}
 </style>
@@ -331,8 +331,8 @@ input[type=range]{accent-color:var(--action)}
 <!-- 도구 모음 사이트와 같은 위쪽 막대 -->
 <div class="ps-top"><div class="ps-top-in">
   <a href="../" class="ps-brand" aria-label="처음 화면으로">
-    <img src="../favicon.svg" width="34" height="34" alt="">
-    <span>내 마음대로 PDF</span>
+    <img src="../favicon.svg?v=6" width="28" height="28" alt="">
+    <span>PDF Studio</span>
   </a>
   <div class="ps-right">
     <a href="../#/image-remove-bg" class="ps-link">도장 사진 배경 지우기</a>
