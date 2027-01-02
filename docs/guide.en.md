@@ -22,9 +22,9 @@ Switching languages keeps the selected files but can interrupt a task. Save your
 
 ## Rename files
 
-Starting with **Fileply 2.2.2 for Windows**, select HOX or ODT files in File Explorer and press `/` to rename them in Fileply. While you wait for the update, use **Choose files** or drag the files into the workspace.
+On Windows, install or update Fileply through [Microsoft Store](https://apps.microsoft.com/detail/9P96N0CDM12D). In **version 2.2.2.0 or later**, select HOX or ODT files in File Explorer and press `/` to rename them in Fileply. In the [web app](https://fileply.kr/?lang=en) or an older version, use **Choose files** or drag the files into the workspace.
 
-The direct EXE downloads updates automatically when **앱 자동 업데이트** is on. Right-click the Fileply icon in the notification area. When you see **종료할 때 앱 업데이트 적용** (update on exit), save your work, choose **종료** (Exit) and reopen Fileply. If you installed Fileply through Microsoft Store, use the Store to update once the new version is published.
+If you’re switching from the standalone app to the Store version, export any notes and attachments you want to keep first. The two apps use separate storage.
 
 [Clean up official document names](https://fileply.kr/?lang=en#/official-rename) removes the sender and document number from Korean filenames while keeping parentheses in the title.
 

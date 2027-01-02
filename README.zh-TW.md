@@ -35,9 +35,8 @@
 
 桌面版應用程式執行時，在檔案總管或 Finder 中選取檔案，再按 `/` 就能開啟工作區。在瀏覽器或網頁 App 的工作區內按 `/` 可以搜尋工具。
 
-- 在 Windows 上，從 [Microsoft Store](https://apps.microsoft.com/detail/9P96N0CDM12D) 安裝 Fileply 後，從「開始」功能表啟動一次即可，無須另外下載 EXE。
-- 從 [Windows 版安裝頁面](https://fileply.kr/?lang=zh-TW&install=windows)直接下載的 Fileply.exe 沒有發行者簽章，Windows 可能會封鎖執行。
-- 在檔案總管中選取 HOX 或 ODT 檔案，按 `/` 開啟並批次重新命名，需使用直接下載版 2.2.2 以上或商店版 2.2.2.0 以上。
+- 在 Windows 上，從 [Microsoft Store](https://apps.microsoft.com/detail/9P96N0CDM12D) 安裝 Fileply 後，從「開始」功能表啟動一次即可。使用[網頁 App](https://fileply.kr/?lang=zh-TW) 時，請將檔案拖曳到工作區。
+- 在檔案總管中選取 HOX 或 ODT 檔案，按 `/` 開啟並批次重新命名，需使用商店版 2.2.2.0 以上。
 - [Mac 版](https://fileply.kr/?lang=zh-TW&install=mac)需要 macOS 15 或更新版本，尚未通過 Apple 公證。使用快速鍵需要授予輔助使用權限。如果系統要求允許控制 Finder，請先確認用途。[首次開啟時的安全提示](https://fileply.kr/?lang=zh-TW&install=mac&help=open)
 
 ## 儲存與隱私

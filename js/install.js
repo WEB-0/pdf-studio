@@ -98,51 +98,51 @@ function macChoices(button) {
     webInstallHelp());
 }
 
-function windowsChoices(button, step, checksum) {
+function windowsChoices() {
   const web=h('div',null,h('div',{class:'setup-browser'},desktopWebButton()),
     h('small',null,t('탐색기 단축키 없음','No Explorer shortcut','エクスプローラー連携なし','无资源管理器快捷键','無檔案總管快速鍵')));
-  const desktopChoice=h('div',null,storeUrl ?
+  const store=storeUrl && h('div',null,
     h('a',{class:'btn btn-primary setup-store',href:storeUrl,target:'_blank',rel:'noopener noreferrer'},
       t('Microsoft Store에서 설치','Get it on Microsoft Store','Microsoft Store で入手',
-        '从 Microsoft Store 获取','從 Microsoft Store 取得'),' ↗') : button,
+        '从 Microsoft Store 获取','從 Microsoft Store 取得'),' ↗'),
     h('small',null,t('탐색기 단축키 지원','Explorer shortcut','エクスプローラーに対応','支持资源管理器快捷键','支援檔案總管快速鍵'),
       ' ',h('kbd',{'data-shortcut':''},'/')));
-  const caution=h('p',{class:'setup-exe-warning'},t(
-    'Fileply.exe는 게시자 서명이 없어 Windows에서 실행이 차단될 수 있습니다. 출처가 불확실하면 열지 마세요.',
-    'Fileply.exe is unsigned and Windows may block it. Only open files from a source you trust.',
-    'Fileply.exe は未署名のため Windows が起動をブロックする場合があります。入手元が不明な場合は開かないでください。',
-    'Fileply.exe 未经发布者签名，Windows 可能会阻止运行。请勿打开来源不明的文件。',
-    'Fileply.exe 沒有發行者簽章，Windows 可能會阻止執行。請勿開啟來源不明的檔案。'));
-  const portable=[h('p',{class:'setup-steps'},step,' ',t(
-    '탐색기 단축키로 HOX·ODT 파일도 불러와 이름을 바꿀 수 있습니다.',
-    'Use the Explorer shortcut to bring HOX and ODT files into Fileply for renaming.',
-    'エクスプローラーのショートカットで HOX・ODT ファイルを読み込み、名前を変更できます。',
-    '可用文件资源管理器快捷键导入 HOX 和 ODT 文件并重命名。',
-    '可用檔案總管快速鍵匯入 HOX 和 ODT 檔案並重新命名。')),
-    h('small',{class:'setup-note'},'Fileply.exe 2.4.1 · ',checksum)];
   return h('div',{class:'setup-windows'},
     !storeUrl && h('div',{class:'setup-notice'},
       h('strong',null,t('Microsoft Store 설치 링크를 사용할 수 없습니다.',
         'The Microsoft Store link is unavailable.','Microsoft Store のリンクを利用できません。',
-        'Microsoft Store 链接暂不可用。','Microsoft Store 連結目前無法使用。')),
-      caution),
-    h('div',{class:'setup-choices'},...(storeUrl ? [desktopChoice,web] : [web,desktopChoice])),
-    webInstallHelp(),
-    storeUrl ? h('details',{class:'setup-help setup-portable'},
-      h('summary',null,t('직접 다운로드 (Fileply.exe)','Direct download (Fileply.exe)','直接ダウンロード（Fileply.exe）',
-        '直接下载（Fileply.exe）','直接下載（Fileply.exe）')),
-      caution,button,...portable) : portable);
+        'Microsoft Store 链接暂不可用。','Microsoft Store 連結目前無法使用。'))),
+    h('div',{class:'setup-choices'},store,web),
+    webInstallHelp());
 }
 
 function desktop(os) {
   const mac = os === 'mac';
-  const file = mac ? 'Fileply.dmg' : 'Fileply.exe';
-  const build = mac ? 240 : 241;
+  if (!mac && !storeUrl) return [windowsChoices()];
+  const pick = mac ? t('Finder에서 파일 선택','Select files in Finder','Finder でファイルを選択','在访达中选择文件','在 Finder 中選取檔案')
+    : t('탐색기에서 파일 선택','Select files in Explorer','エクスプローラーでファイルを選択','在资源管理器中选择文件','在檔案總管中選取檔案');
+  const hint = !mac ? t(
+    '스토어에서 설치한 뒤 시작 메뉴에서 Fileply를 한 번 실행하세요.',
+    'After installing from the Store, open Fileply once from Start.',
+    'ストアからインストールしたら、スタートメニューから Fileply を一度起動してください。',
+    '从商店安装后，在开始菜单中启动一次 Fileply。',
+    '從商店安裝後，請從開始功能表啟動一次 Fileply。'
+  ) : t('Fileply가 실행 중이면 선택한 파일이 작업창에 열립니다.',
+    'Keep Fileply running to use the shortcut.',
+    'Fileply の起動中に使えます。',
+    'Fileply 运行时可使用此快捷键。','Fileply 執行時可使用此快速鍵。');
+  const demo = os === system ? external(locale === 'ko' ? './about/ko.html#shortcut' : './about/#shortcut',
+    t('7초 사용법 보기','Watch the 7s demo','7秒の使い方動画（英語）','观看 7 秒演示（英语）','觀看 7 秒示範（英語）')) : null;
+  const shortcut=h('div',{class:'setup-shortcut'},h('div',null,h('strong',null,pick),
+    h('span',{'aria-hidden':'true'},'→'),h('kbd',{'data-shortcut':''},'/')),h('p',null,hint,demo && [' ',demo]));
+  if (!mac) return [windowsChoices(),shortcut,windowsHelp(),updateHelp(false)];
+
+  const file = 'Fileply.dmg';
+  const build = 240;
   const button = h('a',{class:'btn setup-download',
     href:'./downloads/'+file+'?v='+build,download:file},
-    icon('download'),mac ? t('Mac 앱 다운로드','Download Mac app','Mac 版をダウンロード','下载 Mac 版','下載 Mac 版')
-      : t(file+' 받기','Download '+file,file+' を入手','下载 '+file,'下載 '+file));
-  const steps = mac ? [
+    icon('download'),t('Mac 앱 다운로드','Download Mac app','Mac 版をダウンロード','下载 Mac 版','下載 Mac 版'));
+  const steps = [
     t('Fileply.dmg를 열고 Fileply를 응용 프로그램 폴더로 끌어 놓으세요. 그 폴더에서 앱을 여세요.',
       'Open Fileply.dmg, drag Fileply to Applications and open it from there.',
       'Fileply.dmg を開き、Fileply を「アプリケーション」にドラッグし、そこから起動します。',
@@ -151,30 +151,8 @@ function desktop(os) {
       'If the shortcut needs access, open Accessibility and enable Fileply. If prompted, review and allow Finder control.',
       '案内が表示されたらアクセシビリティ設定で Fileply をオンにします。必要に応じて内容を確認し、Finder の制御を許可します。',
       '如有提示，请在辅助功能中开启 Fileply。如需控制访达，请确认用途后允许。','如有提示，請在輔助使用中開啟 Fileply。若需要控制 Finder，請確認用途後允許。')
-  ] : [
-    t('Fileply.exe를 PC에 저장하고 두 번 클릭하면 바로 시작합니다.',
-      'Save Fileply.exe in a local folder you can write to, then double-click it to start.',
-      '書き込み可能なローカルフォルダーに Fileply.exe を保存し、ダブルクリックして起動します。',
-      '将 Fileply.exe 保存到可写的本机文件夹，双击即可使用。','將 Fileply.exe 儲存到可寫入的本機資料夾，按兩下即可使用。')
   ];
-  const pick = mac ? t('Finder에서 파일 선택','Select files in Finder','Finder でファイルを選択','在访达中选择文件','在 Finder 中選取檔案')
-    : t('탐색기에서 파일 선택','Select files in Explorer','エクスプローラーでファイルを選択','在资源管理器中选择文件','在檔案總管中選取檔案');
-  const hint = !mac && storeUrl ? t(
-    '스토어에서 설치한 뒤 시작 메뉴에서 Fileply를 한 번 실행하세요. EXE를 따로 받을 필요가 없습니다.',
-    'After installing from the Store, open Fileply once from Start. No separate EXE is needed.',
-    'ストアからインストールしたら、スタートメニューから Fileply を一度起動してください。別途 EXE を入手する必要はありません。',
-    '从商店安装后，在开始菜单中启动一次 Fileply。无需另行下载 EXE。',
-    '從商店安裝後，請從開始功能表啟動一次 Fileply。無須另外下載 EXE。'
-  ) : t('Fileply가 실행 중이면 선택한 파일이 작업창에 열립니다.',
-    'Keep Fileply running to use the shortcut.',
-    'Fileply の起動中に使えます。',
-    'Fileply 运行时可使用此快捷键。','Fileply 執行時可使用此快速鍵。');
-  const demo = os === system ? external(locale === 'ko' ? './about/ko.html#shortcut' : './about/#shortcut',
-    t('7초 사용법 보기','Watch the 7s demo','7秒の使い方動画（英語）','观看 7 秒演示（英语）','觀看 7 秒示範（英語）')) : null;
   const checksum = external('./downloads/'+file+'.sha256?v='+build,'SHA-256');
-  const shortcut=h('div',{class:'setup-shortcut'},h('div',null,h('strong',null,pick),
-    h('span',{'aria-hidden':'true'},'→'),h('kbd',{'data-shortcut':''},'/')),h('p',null,hint,demo && [' ',demo]));
-  if (!mac) return [windowsChoices(button,steps[0],checksum),shortcut,windowsHelp(),updateHelp(false)];
   const instructions = h('details',{class:'setup-help setup-mac-steps'},
     h('summary',null,t('Mac 앱 설치와 사용법','Install and use the Mac app','Mac 版のインストールと使い方','安装和使用 Mac 版','安裝和使用 Mac 版')),
     h('ol',{class:'setup-steps'},...steps.map(text=>h('li',null,text))),shortcut);
@@ -235,7 +213,7 @@ function updateHelp(mac) {
   return h('details',{class:'setup-help setup-updates'},
     h('summary',null,t('자동 업데이트는 언제 적용되나요?','When do updates take effect?',
       '自動更新はいつ適用されますか？','何时自动更新？','何時自動更新？')),
-    !mac && storeUrl && h('p',null,t(
+    !mac && h('p',null,t(
       '스토어 앱은 Microsoft Store의 자동 업데이트 설정을 따릅니다. 서명된 작업 화면은 새 창부터 적용됩니다.',
       'The Store app uses Microsoft Store update settings. Verified workspace changes appear in new windows.',
       'ストア版は Microsoft Store の自動更新設定に従います。署名を確認した作業画面は新しいウィンドウに反映されます。',
@@ -247,24 +225,18 @@ function updateHelp(mac) {
       'Web アプリはオンラインで開き直すか再読み込みすると、最新の作業画面を取得します。',
       '联网后重新打开或刷新网页应用即可加载最新工作区。',
       '連線後重新開啟或重新整理網頁 App，即可載入最新工作區。')),
-    !mac && h('strong',null,'Fileply.exe'),
-    h('p',null,t(
+    mac && h('p',null,t(
       '서명과 무결성을 확인한 뒤 작업 화면은 새 창부터, 앱은 완전히 종료할 때 업데이트합니다. 업데이트 확인 시 선택한 파일이나 파일 정보는 보내지 않습니다.',
       'Fileply verifies each update. Workspace changes apply in new windows. The app updates when you quit. Update checks send no selected files or file details.',
       '署名と整合性を確認後、新しいウインドウから画面の更新を適用し、アプリは終了時に更新します。選択したファイルやその情報は送信しません。',
       '验证签名和完整性后，工作界面在新窗口中更新，应用在完全退出时更新。检查更新不会发送所选文件或文件信息。',
       '驗證簽章和完整性後，工作介面在新視窗中更新，應用程式在完全結束時更新。檢查更新不會傳送所選檔案或檔案資訊。')),
-    h('p',null,mac ? t(
+    mac && h('p',null,t(
       '메뉴 막대의 /를 눌러 ‘Fileply 종료’를 선택하세요. 같은 메뉴에서 ‘앱 자동 업데이트’를 끌 수 있습니다.',
       'Choose / in the menu bar, then Quit Fileply. You can turn off automatic app updates in the same menu.',
       'メニューバーの / から Fileply を終了します。同じメニューでアプリの自動更新をオフにできます。',
       '在菜单栏点击 / 并退出 Fileply。也可在该菜单中关闭应用自动更新。',
-      '在選單列按一下 / 並結束 Fileply。也可在此選單中關閉應用程式自動更新。')
-    : t('작업 표시줄 알림 영역의 Fileply 아이콘을 우클릭하고 ‘종료’를 선택하세요. 같은 메뉴에서 ‘앱 자동 업데이트’를 끌 수 있습니다.',
-      'Right-click Fileply in the system tray and choose Quit. You can turn off automatic app updates in the same menu.',
-      '通知領域の Fileply を右クリックして終了します。同じメニューでアプリの自動更新をオフにできます。',
-      '右键点击系统托盘中的 Fileply 并选择退出。也可在该菜单中关闭应用自动更新。',
-      '在系統匣的 Fileply 圖示上按右鍵並選擇結束。也可在此選單中關閉應用程式自動更新。')));
+      '在選單列按一下 / 並結束 Fileply。也可在此選單中關閉應用程式自動更新。')));
 }
 
 function macHelp() {

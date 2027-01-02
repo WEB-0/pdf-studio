@@ -21,6 +21,8 @@ const base = process.argv[2] || 'http://127.0.0.1:19743/';
       assert.match(await p.locator('.intro p').innerText(),lang==='ko'?/사용자의 기기/:/on your device/);
       assert.match(await p.locator('#privacy').textContent(),/GitHub Pages/);
       assert.match(await p.locator('#privacy').textContent(),/Cloudflare/);
+      assert.match(await p.locator('#privacy').textContent(), /Microsoft Store/);
+      assert.doesNotMatch(await p.content(), /Fileply\.exe/i);
       assert.equal(await p.locator('.safety-links a').count(),2);
       await p.locator('#privacy details').evaluateAll(list => list.forEach(d => { d.open=true; }));
       const macHelp = p.locator('#privacy [data-platform="mac"] a[href*="help=open"]');

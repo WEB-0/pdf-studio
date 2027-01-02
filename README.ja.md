@@ -39,9 +39,8 @@ Web 版の[すべてのツール](https://fileply.kr/?lang=ja#/tools)では、�
 
 デスクトップアプリの起動中に、エクスプローラーまたは Finder でファイルを選んで `/` を押すと、作業スペースが開きます。ブラウザや Web アプリでは、作業スペースで `/` を押すとツールを検索できます。
 
-- Windows では [Microsoft Store](https://apps.microsoft.com/detail/9P96N0CDM12D) から Fileply をインストールし、スタートメニューから一度起動してください。別途 EXE をダウンロードする必要はありません。
-- [インストールページ](https://fileply.kr/?lang=ja&install=windows)から直接ダウンロードする Fileply.exe には発行元の署名がないため、Windows が実行をブロックすることがあります。
-- HOX・ODT ファイルを `/` で開いて名前を一括変更するには、直接ダウンロード版 2.2.2 以降またはストア版 2.2.2.0 以降が必要です。
+- Windows では [Microsoft Store](https://apps.microsoft.com/detail/9P96N0CDM12D) から Fileply をインストールし、スタートメニューから一度起動してください。[Web アプリ](https://fileply.kr/?lang=ja)では、ファイルを作業スペースにドラッグしてください。
+- HOX・ODT ファイルを `/` で開いて名前を一括変更するには、ストア版 2.2.2.0 以降が必要です。
 - [Mac 版](https://fileply.kr/?lang=ja&install=mac)は macOS 15 以降に対応し、まだ Apple の公証を受けていません。ショートカットにはアクセシビリティの許可が必要です。Finder の制御を求められたら、目的を確認してください。[初回起動時のご案内](https://fileply.kr/?lang=ja&install=mac&help=open)
 
 ## 保存とプライバシー

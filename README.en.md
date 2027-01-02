@@ -66,11 +66,9 @@ On macOS 15 or later, open the DMG, drag Fileply to **Applications** and launch 
 
 ### [Windows installation options](https://fileply.kr/?lang=en&install=windows)
 
-**[Get Fileply for free on Microsoft Store](https://apps.microsoft.com/detail/9P96N0CDM12D)** and open it once from Start. Select files in Explorer and press <kbd>/</kbd>. No separate EXE is needed. Microsoft Store settings control app updates.
+**[Get Fileply for free on Microsoft Store](https://apps.microsoft.com/detail/9P96N0CDM12D)** and open it once from Start. Select files in Explorer and press <kbd>/</kbd>. Microsoft Store settings control app updates.
 
-The web app works without the Explorer shortcut. Opening HOX and ODT files with the shortcut requires Fileply.exe 2.2.2 or later, or Store version 2.2.2.0 or later. You can also drag the files into the workspace.
-
-The direct EXE download has no publisher code signature. If Windows blocks it or you’re unsure of its source, [use the web app](https://fileply.kr/?lang=en). [WebView2 and shortcut settings (Korean)](desktop/windows/README.md)
+Opening HOX and ODT files with the shortcut requires Store version 2.2.2.0 or later. In the [web app](https://fileply.kr/?lang=en), drag files into the workspace without using the Explorer shortcut. [WebView2 and shortcut settings (Korean)](desktop/windows/README.md)
 
 ## Files and privacy
 

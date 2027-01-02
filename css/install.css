@@ -27,19 +27,13 @@ body:has(.install-sheet[open]){overflow:hidden}
 .setup-choices small{display:block;color:var(--muted);margin-top:5px;font-size:12px}
 .setup-choices kbd{font:600 11px ui-monospace,monospace;padding:0 4px;border:1px solid var(--line-2);border-radius:5px;background:#ffffff8f;white-space:nowrap}
 .setup-choices .btn:disabled{opacity:1;color:var(--muted);background:var(--groove);box-shadow:var(--groove-edge)}
-.setup-windows>.setup-steps{font-size:13px;margin-bottom:4px}
 .setup-windows>.setup-choices:first-child{margin-top:0}
-.setup-windows .setup-exe-warning{font-size:13px;line-height:1.56}
-.setup-windows .setup-note{margin-bottom:14px}
-.setup-windows .setup-download{white-space:normal}
-.setup-portable .setup-download{margin:2px 0 10px}
-.setup-portable .setup-steps{font-size:13px}
+.setup-windows .setup-choices>:only-child{grid-column:1/-1}
 .setup-windows+.setup-shortcut{margin-bottom:14px}
 @media(max-width:480px){.setup-windows .setup-choices{grid-template-columns:1fr}}
 #web-install-help{background:var(--well);box-shadow:var(--well-edge);border-radius:18px;margin:0 0 16px;padding:13px 16px}
 @media(max-width:400px){.setup-choices{grid-template-columns:1fr}.setup-choices small{margin-top:2px}}
 .setup-steps{margin:0;padding:0;list-style:none;counter-reset:step;font-size:14px;color:var(--ink-2)}
-p.setup-steps{margin-bottom:14px}
 .setup-steps li{display:flex;align-items:baseline;gap:9px;margin-bottom:9px;counter-increment:step}
 .setup-steps li::before{content:counter(step);font-size:12px;font-weight:650;text-align:center;flex:none;border-radius:50%;background:#dbe5f2;color:#2b3a54;width:21px;height:21px;line-height:21px}
 .setup-help{border-top:1px solid var(--line);font-size:13px;line-height:1.6}

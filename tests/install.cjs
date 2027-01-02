@@ -18,7 +18,28 @@ function isolatePrompt() {
   }, {capture:true});
 }
 
+async function checkNoDesktopDownload(page) {
+  // Include hidden links, collapsed details, accessible labels and checksum URLs.
+  assert.equal(await page.locator('a[href*=".exe" i], [download*=".exe" i], .setup-portable, .setup-exe-warning').count(),0);
+  const sheet = page.locator('.install-sheet');
+  assert.equal(await sheet.locator('.setup-download, [download], a[href*="downloads/" i]').count(),0);
+  assert.doesNotMatch(await sheet.evaluate(el=>el.outerHTML),
+    /\bEXE\b|Fileply\.dmg|직접 다운로드|Direct download|直接ダウンロード|直接下载|直接下載/i);
+}
+
+async function checkStoreFallback(page) {
+  await checkNoDesktopDownload(page);
+  assert.equal(await page.locator('.setup-store, a[href^="https://apps.microsoft.com/"]').count(),0);
+  assert.equal(await page.locator('.setup-choices .btn').count(),1);
+  assert.equal(await page.locator('.setup-shortcut').count(),0);
+  const notice = page.locator('.setup-windows .setup-notice');
+  assert.ok(await notice.isVisible());
+  assert.match(await notice.innerText(),/Microsoft Store/);
+  assert.ok(await page.isVisible('.setup-windows .setup-browser button'));
+}
+
 async function checkStore(page, id) {
+  await checkNoDesktopDownload(page);
   const store = page.locator('a.setup-store');
   assert.equal(await store.count(),1,'Expected one Microsoft Store link');
   assert.equal(await page.locator('.setup-windows a[href^="https://apps.microsoft.com/"]').count(),1);
@@ -28,12 +49,12 @@ async function checkStore(page, id) {
   assert.match(await store.getAttribute('rel'),/\bnoreferrer\b/);
   assert.equal(await page.locator('.setup-windows .setup-notice').count(),0);
   assert.match(await store.innerText(),/Microsoft Store/);
-  assert.match(await page.innerText('.setup-shortcut'),/Fileply.*EXE/);
+  assert.match(await page.innerText('.setup-shortcut'),/Fileply/);
   assert.doesNotMatch(await page.innerText('.setup-windows'),/배포를 준비|is planned|配布を準備|正在准备|正在準備/);
+  assert.equal(await page.locator('.setup-choices .btn').count(),2);
   assert.equal(await page.locator('.setup-choices .btn-primary').count(),1);
   assert.ok(await page.isVisible('.setup-choices > :first-child .setup-store.btn-primary'));
   assert.ok(await page.isVisible('.setup-choices .setup-browser button'));
-  assert.ok(await page.locator('.setup-download').isHidden());
 }
 
 // Test both release states without navigating to a product or invoking a native installer.
@@ -53,29 +74,23 @@ async function storeChoices(browser) {
     await p.route(/\/js\/install\.js(?:\?v=\d+)?$/,route=>route.fulfill({
       contentType:'text/javascript',body:js.replace(setting,'const storeProductId = '+JSON.stringify(product)+';')
     }));
-    const store = p.locator('.setup-store');
-    const direct = p.locator('.setup-download');
     const testId='9TEST0000001';
     for (const value of ['',testId+'/other',testId]) {
       product=value;
       await p.goto(base+'?lang=ko&install=windows&storeProductId=9INVALIDXXXX');
       await p.waitForSelector('.setup-windows');
-      assert.equal(await direct.getAttribute('download'),'Fileply.exe');
-      assert.match(await p.textContent('.setup-exe-warning'),/게시자 서명/);
       if (value!==testId) {
-        assert.equal(await store.count(),0);
-        assert.equal(await p.locator('a[href^="https://apps.microsoft.com/"]').count(),0);
+        await checkStoreFallback(p);
         assert.match(await p.innerText('.setup-notice'),/Microsoft Store 설치 링크를 사용할 수 없습니다/);
-        assert.ok(await direct.isVisible());
+        await p.click('.setup-browser .setup-web-guide');
+        assert.match(await p.innerText('#web-install-help'),channel==='msedge'?/Edge/:/Chrome/);
         continue;
       }
       await checkStore(p,testId);
       if(process.env.INSTALL_SHOTS) await p.screenshot({path:path.join(process.env.INSTALL_SHOTS,channel+'-win-store-test.png')});
-      await p.click('.setup-portable summary');
-      assert.ok(await direct.isVisible());
-      assert.ok(await p.isVisible('.setup-exe-warning'));
       await p.click('.setup-updates summary');
-      assert.match(await p.innerText('.setup-updates'),/Microsoft Store.*웹앱.*Fileply\.exe/s);
+      assert.match(await p.innerText('.setup-updates'),/Microsoft Store.*웹앱/s);
+      await checkNoDesktopDownload(p);
       for(const width of [320,414,1060]) {
         await p.setViewportSize({width,height:780});
         assert.ok(await p.locator('.install-sheet').evaluate(el=>el.scrollWidth<=el.clientWidth));
@@ -95,20 +110,20 @@ async function storeChoices(browser) {
     const shot = async name => {
       if (process.env.INSTALL_SHOTS) await page.screenshot({path:path.join(process.env.INSTALL_SHOTS, channel+'-'+name+'.png')});
     };
-    async function download(name) {
+    async function checkMacDownload() {
       const link = page.locator('.setup-download');
-      const build = name.endsWith('.dmg') ? 240 : 241;
+      const name = 'Fileply.dmg', build = 240;
       assert.equal(await link.getAttribute('download'), name);
       assert.equal(await link.getAttribute('href'), './downloads/'+name+'?v='+build);
       assert.equal(await page.locator('.setup-note a').getAttribute('href'), './downloads/'+name+'.sha256?v='+build);
       assert.match(await page.innerText('.setup-updates summary'), /자동 업데이트/);
       const copy = await page.textContent('.install-sheet');
       assert.doesNotMatch(copy, /2\.[01]|기존 사용자|이전 버전|업그레이드|교체하세요/);
-      assert.doesNotMatch(copy, name.endsWith('.dmg') ? /Windows|탐색기|파일 탐색기|WebView2|Fileply\.exe|HOX|ODT/ : /Mac|Finder|손쉬운 사용|Fileply\.dmg/);
+      assert.doesNotMatch(copy, /Windows|탐색기|파일 탐색기|WebView2|Fileply\.exe|HOX|ODT/);
       await page.click('.setup-updates summary');
       assert.match(await page.innerText('.setup-updates'), /서명과 무결성.*새 창.*완전히 종료/);
       assert.match(await page.innerText('.setup-updates'), /선택한 파일이나 파일 정보는 보내지 않습니다/);
-      assert.match(await page.innerText('.setup-updates'), name.endsWith('.dmg') ? /메뉴 막대.*Fileply 종료/ : /알림 영역.*종료/);
+      assert.match(await page.innerText('.setup-updates'), /메뉴 막대.*Fileply 종료/);
       assert.match(await page.innerText('.setup-updates'), /앱 자동 업데이트.*끌 수 있습니다/);
       await page.click('.setup-updates summary');
       const file = await ctx.request.get(await link.evaluate(a=>a.href));
@@ -116,6 +131,9 @@ async function storeChoices(browser) {
       assert.ok(fs.readFileSync(path.join(__dirname,'../downloads',name)).equals(await file.body()));
       const sum = await ctx.request.get(await page.locator('.setup-note a').evaluate(a=>a.href));
       assert.equal(await sum.text(), fs.readFileSync(path.join(__dirname,'../downloads',name+'.sha256'),'utf8'));
+      await checkShortcut();
+    }
+    async function checkShortcut() {
       assert.equal(await page.innerText('.setup-shortcut kbd'), '/');
       const demo = page.locator('.setup-shortcut a');
       assert.equal(await demo.getAttribute('href'), './about/ko.html#shortcut');
@@ -161,7 +179,7 @@ async function storeChoices(browser) {
     assert.deepEqual(files,['Fileply.dmg']);
     assert.equal(await dmg.failure(),null);
     assert.ok(await page.isVisible('.setup-mac-steps[open] .setup-shortcut'));
-    await download('Fileply.dmg');
+    await checkMacDownload();
     await page.click('.setup-mac-steps summary');
     const first = page.locator('.setup-first-open');
     assert.equal(await first.evaluate(el=>el.open),false);
@@ -216,8 +234,12 @@ async function storeChoices(browser) {
     await page.locator('.setup-windows').waitFor();
     // Use the served module, before any fixture intercepts a request.
     const hasStore = await page.locator('.setup-store').count() > 0;
-    if (requireStore || hasStore) await checkStore(page,publishedId);
-    if (hasStore) assert.match(await page.innerText('.setup-shortcut'),/시작 메뉴에서 Fileply를 한 번 실행/);
+    if (requireStore || hasStore) {
+      await checkStore(page,publishedId);
+      assert.match(await page.innerText('.setup-shortcut'), /탐색기/);
+      assert.match(await page.innerText('.setup-shortcut'),/시작 메뉴에서 Fileply를 한 번 실행/);
+      await checkShortcut();
+    } else await checkStoreFallback(page);
     await shot('win');
     await offerWeb('dismissed');
     await page.click('.setup-browser .setup-cta');
@@ -225,15 +247,9 @@ async function storeChoices(browser) {
     assert.match(await page.innerText('#web-install-help'),channel==='msedge'?/Edge/:/Chrome/);
     await page.click('.setup-web-guide');
     assert.deepEqual(files,['Fileply.dmg']);
-    if(hasStore) await page.click('.setup-portable summary');
-    assert.ok(await page.isVisible('.setup-exe-warning'));
+    await checkNoDesktopDownload(page);
     assert.equal(await first.count(),0);
     assert.equal(await page.locator('.setup-mac').count(),0);
-    assert.match(await page.innerText('.setup-shortcut'), /탐색기/);
-    assert.match(await page.innerText('.setup-steps'), /Fileply\.exe.*두 번 클릭/);
-    assert.match(await page.innerText('.setup-steps'), /탐색기 단축키.*HOX.*ODT.*이름/);
-    assert.match(await page.innerText('.setup-note'), /Fileply\.exe 2\.4\.1/);
-    await download('Fileply.exe');
     for (const width of [320, 768, 1024, 1440]) {
       await page.setViewportSize({width,height:780});
       assert.ok(await page.locator('.install-sheet').evaluate(el => el.scrollWidth <= el.clientWidth));
@@ -255,6 +271,7 @@ async function storeChoices(browser) {
     await page.click('#desktop-install');
     await page.locator('.setup-windows').waitFor();
     assert.equal(await page.evaluate(()=>window.requests),1);
+    await checkNoDesktopDownload(page);
     await page.click('.setup-platform');
     assert.equal(await page.locator('.setup-download').getAttribute('download'),'Fileply.dmg');
     assert.equal(await page.locator('.setup-cta').count(),0);
@@ -270,17 +287,19 @@ async function storeChoices(browser) {
       assert.doesNotMatch(await page.textContent('.install-sheet'),/2\.[01]|Windows|Fileply\.exe/);
       await page.click('.setup-close');
       await page.click('#desktop-install');
-      assert.equal(await page.locator('.setup-download').getAttribute('download'),'Fileply.exe');
-      assert.match(await page.textContent('.setup-windows .setup-steps'), /HOX.*ODT/);
+      await page.locator('.setup-windows').waitFor();
       if (requireStore || hasStore) await checkStore(page,publishedId);
+      else await checkStoreFallback(page);
       assert.doesNotMatch(await page.textContent('.install-sheet'),/2\.[01]|Mac|Finder|Fileply\.dmg/);
     }
-    const shortcut = await ctx.newPage();
-    await shortcut.route('**/assets/desktop-settings.json', route =>
-      route.fulfill({contentType:'application/json',body:'{"shortcut":"shift-slash"}'}));
-    await shortcut.goto(base+'?lang=ko&install=windows');
-    await shortcut.locator('.setup-shortcut kbd').filter({hasText:'Shift + /'}).waitFor({timeout:8000});
-    await shortcut.close();
+    if (hasStore) {
+      const shortcut = await ctx.newPage();
+      await shortcut.route('**/assets/desktop-settings.json', route =>
+        route.fulfill({contentType:'application/json',body:'{"shortcut":"shift-slash"}'}));
+      await shortcut.goto(base+'?lang=ko&install=windows');
+      await shortcut.locator('.setup-shortcut kbd').filter({hasText:'Shift + /'}).waitFor({timeout:8000});
+      await shortcut.close();
+    }
     await storeChoices(ctx.browser());
 
     const tablet = await ctx.newPage();
@@ -288,13 +307,17 @@ async function storeChoices(browser) {
       Object.defineProperty(navigator,'userAgentData',{value:{platform:'macOS'}});
       Object.defineProperty(navigator,'maxTouchPoints',{value:5});
     });
-    await tablet.goto(base+'?lang=ko&install=1');
-    await tablet.locator('.install-sheet[open]').waitFor();
-    assert.equal(await tablet.locator('.setup-download,.setup-platform').count(),0);
-    assert.equal(await tablet.locator('#desktop-install').isVisible(),false);
-    assert.doesNotMatch(await tablet.textContent('.install-sheet'),/Fileply\.(exe|dmg)|Windows|Finder/);
+    for (const target of ['1','windows']) {
+      await tablet.goto(base+'?lang=ko&install='+target);
+      await tablet.locator('.install-sheet[open]').waitFor();
+      await checkNoDesktopDownload(tablet);
+      assert.equal(await tablet.locator('.setup-store,.setup-platform').count(),0);
+      assert.equal(await tablet.locator('#desktop-install').isVisible(),false);
+      assert.doesNotMatch(await tablet.textContent('.install-sheet'),/Microsoft Store|Windows|Finder/);
+      assert.match(await tablet.innerText('.setup-browser'),/Safari/);
+    }
     await tablet.close();
     assert.deepEqual(errors, []);
-    console.log(channel,'Store gating, standalone downloads, checksums, permissions, PWA file handlers and layout passed');
+    console.log(channel,'Store routing, web-only fallback, Mac download and checksum, permissions, PWA file handlers and layout passed');
   } finally { await ctx.close(); }
 })().catch(e => { console.error(e); process.exitCode = 1; });
